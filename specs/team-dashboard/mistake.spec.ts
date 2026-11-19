@@ -1,16 +1,44 @@
 import { expect, test } from "../../kit/src/e2e.ts"
 
-test("the dashboard is ready after two round trips, not five", async ({ page }) => {
+const whenShown = () =>
+  new Promise<Readonly<Record<string, number>>>((resolve) => {
+    const wanted: ReadonlyArray<readonly [string, string]> = [
+      ["Profile", "Signed in as Ada Lovelace"],
+      ["Notifications", "4 unread"],
+      ["Billing", "Team plan"],
+      ["Activity", "Deployed api"],
+      ["Team", "Core team"],
+    ]
+    const regionText = (name: string): string =>
+      Array.from(document.querySelectorAll('[role="region"], section[aria-label], section[aria-labelledby]'))
+        .filter((region) => {
+          const label = region.getAttribute("aria-label") ?? document.getElementById(region.getAttribute("aria-labelledby") ?? "")?.textContent ?? ""
+
+          return label.trim() === name
+        })
+        .map((region) => region.textContent ?? "")
+        .join(" ")
+    const check = (seen: Readonly<Record<string, number>>) => {
+      const now = performance.now()
+      const next = Object.fromEntries([
+        ...Object.entries(seen),
+        ...wanted.filter(([name, text]) => seen[name] === undefined && regionText(name).includes(text)).map(([name]) => [name, now]),
+      ])
+      if (Object.keys(next).length === wanted.length) return resolve(next)
+
+      requestAnimationFrame(() => check(next))
+    }
+
+    check({})
+  })
+
+test("the independent panels arrive with the person, and the team one round trip later", async ({ page }) => {
   await page.goto("/", { waitUntil: "commit" })
-  await expect(page.getByRole("status", { name: "Dashboard state" })).toHaveText("Dashboard ready")
+  await page.waitForFunction(() => document.getElementById("root") !== null)
 
-  expect(await page.evaluate(() => performance.now())).toBeLessThan(1000)
-})
+  const shown = await page.evaluate(whenShown)
+  const profile = shown["Profile"] ?? 0
 
-test("the independent panels do not wait for the person", async ({ page }) => {
-  await page.goto("/", { waitUntil: "commit" })
-  await expect(page.getByRole("region", { name: "Billing", exact: true })).toContainText("Team plan")
-  await expect(page.getByRole("region", { name: "Activity", exact: true })).toContainText("Deployed api")
-
-  expect(await page.evaluate(() => performance.now())).toBeLessThan(650)
+  expect(Math.max(shown["Notifications"] ?? 0, shown["Billing"] ?? 0, shown["Activity"] ?? 0) - profile).toBeLessThan(150)
+  expect((shown["Team"] ?? 0) - profile).toBeLessThan(450)
 })

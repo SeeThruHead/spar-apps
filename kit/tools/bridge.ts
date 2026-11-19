@@ -11,11 +11,20 @@ const storeShown = (store: Store.Inspected) =>
     log: store.log.get,
   })
 
+const loadedKey = "__corpusLoaded"
+
+const loadedEntries = (): ReadonlyArray<string> => {
+  const found: unknown = Reflect.get(globalThis, loadedKey)
+
+  return Array.isArray(found) ? found.filter((id): id is string => typeof id === "string") : []
+}
+
 const snapshot = Effect.gen(function* () {
   const registry = yield* Devtools.Registry
   const spans = yield* Spans.SpanBuffer
 
   return {
+    loaded: loadedEntries(),
     stores: yield* Effect.flatMap(registry.stores.get, Effect.forEach(storeShown)),
     moments: yield* registry.moments.get,
     ui: registry.uiState(),
@@ -45,15 +54,24 @@ const glance = Effect.gen(function* () {
   const spans = (yield* Spans.SpanBuffer).recent()
   const moments = yield* registry.moments.get
   const known = new Set(spans.map((span) => span.spanId))
+  const byId = new Map(spans.map((span) => [span.spanId, span] as const))
   const logs = yield* Effect.flatMap(
     registry.stores.get,
     Effect.forEach((store) => store.log.get),
   )
+  const byUser = (moment: { readonly kind: string; readonly name: string; readonly spanId: string }): boolean => {
+    if (moment.kind !== "refused") return false
+    if (moment.name.endsWith("/requested")) return false
+
+    const parent = byId.get(byId.get(moment.spanId)?.parentSpanId ?? "")
+
+    return parent?.name.startsWith("on ") ?? false
+  }
 
   return {
     moments: moments.length,
     lastSeq: moments.at(-1)?.seq ?? 0,
-    refused: moments.filter((moment) => moment.kind === "refused").length,
+    refused: moments.filter(byUser).length,
     entries: logs.reduce((total, log) => total + log.length, 0),
     momentsWithoutSpan: moments.filter((moment) => !known.has(moment.spanId)).length,
     spansWithoutParent:
@@ -61,6 +79,27 @@ const glance = Effect.gen(function* () {
         ? 0
         : spans.filter((span) => span.parentSpanId !== null && !known.has(span.parentSpanId)).length,
   }
+})
+
+const firstLogs = Effect.gen(function* () {
+  const registry = yield* Devtools.Registry
+  const arrived = Stream.mapEffect(registry.stores.changes, (stores) =>
+    Effect.forEach(stores, (store) => Effect.map(store.log.get, (log) => ({ key: store.key, ids: log.map((entry) => entry.id) }))),
+  )
+
+  yield* Stream.runForEach(
+    Stream.scan(
+      arrived,
+      () => new Map<string, ReadonlyArray<string>>(),
+      (seen: ReadonlyMap<string, ReadonlyArray<string>>, logs) =>
+        logs.reduce(
+          (soFar: ReadonlyMap<string, ReadonlyArray<string>>, log) =>
+            soFar.has(log.key) ? soFar : new Map([...soFar, [log.key, log.ids]]),
+          seen,
+        ),
+    ),
+    (seen) => Effect.sync(() => Reflect.set(globalThis, loadedKey, [...seen.values()].flat())),
+  )
 })
 
 const glanced = Effect.gen(function* () {
@@ -75,7 +114,9 @@ const installed = Effect.gen(function* () {
   const context = yield* Effect.context<Devtools.Registry | Spans.SpanBuffer>()
   const run = Effect.runPromiseWith(context)
 
+  yield* Effect.sync(Devtools.startInspecting)
   yield* Effect.forkScoped(glanced)
+  yield* Effect.forkScoped(firstLogs)
 
   yield* Effect.sync(() =>
     Reflect.set(globalThis, "__corpus", {

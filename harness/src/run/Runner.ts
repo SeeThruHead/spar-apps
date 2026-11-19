@@ -41,7 +41,7 @@ const commandOf = (engine: Engine): { readonly command: string; readonly args: R
     : { command: "bun", args: ["run", "e2e", ...projectsOf(engine)] }
 
 export const properties = [
-  "focusIsNeverLost",
+  "focusIsNeverLostToARemovedElement",
   "whatWasTypedIsNotLostByWaiting",
   "everyChangeOnScreenIsInTheLog",
   "aRefusedCommandIsVisible",

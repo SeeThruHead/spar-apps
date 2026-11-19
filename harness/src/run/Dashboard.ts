@@ -43,7 +43,7 @@ const allPass = (checks: ReadonlyArray<Check>): boolean =>
   checks.length > 0 && checks.every((check) => check.status === "pass")
 
 const propertyNames = [
-  "focusIsNeverLost",
+  "focusIsNeverLostToARemovedElement",
   "whatWasTypedIsNotLostByWaiting",
   "everyChangeOnScreenIsInTheLog",
   "aRefusedCommandIsVisible",

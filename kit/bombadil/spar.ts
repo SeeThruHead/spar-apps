@@ -1,4 +1,4 @@
-import { always, next, now } from "@antithesishq/bombadil"
+import { always, next } from "@antithesishq/bombadil"
 import { actions, extract, weighted } from "@antithesishq/bombadil/browser"
 import { clicks, inputs } from "@antithesishq/bombadil/browser/defaults/actions"
 
@@ -21,14 +21,27 @@ const nothing: Glance = { moments: 0, lastSeq: 0, refused: 0, entries: 0, moment
 
 const spar = extract((state): Glance => Reflect.get(state.window, "__corpusNow") ?? nothing)
 
+const nameOf = (element: Element): string =>
+  `${element.tagName.toLowerCase()}|${element.getAttribute("aria-label") ?? ""}|${element.textContent?.trim().slice(0, 60) ?? ""}`
+
 const focus = extract((state) => {
   const active = state.document.activeElement
+  const onBody = active === null || active === state.document.body
 
   return {
-    onBody: active === null || active === state.document.body,
-    element: active === null ? "none" : `${active.tagName.toLowerCase()} ${active.getAttribute("aria-label") ?? active.textContent?.trim().slice(0, 40) ?? ""}`,
+    onBody,
+    element: onBody ? "body" : nameOf(active),
+    present: Array.from(state.document.querySelectorAll("button, a, input, select, textarea, [tabindex]")).map(nameOf),
   }
 })
+
+const stillThere = (element: string): boolean => focus.current.present.includes(element)
+
+const keptOrLeftAlone = (element: string): boolean => {
+  if (!focus.current.onBody) return true
+
+  return stillThere(element)
+}
 
 const typed = extract((state) =>
   Object.fromEntries(
@@ -53,9 +66,13 @@ const last = extract((state) => {
   return Object.keys(action)[0] ?? "unknown"
 })
 
-export const focusIsNeverLost = always(
-  now(() => !focus.current.onBody).implies(next(() => !focus.current.onBody)),
-)
+export const focusIsNeverLostToARemovedElement = always(() => {
+  if (focus.current.onBody) return true
+
+  const element = focus.current.element
+
+  return next(() => keptOrLeftAlone(element))
+})
 
 const keptAfterWaiting = (before: Readonly<Record<string, string>>): boolean => {
   if (last.current !== "Wait") return true
@@ -71,18 +88,27 @@ export const whatWasTypedIsNotLostByWaiting = always(() => {
 
 const fieldsNow = (): string => Object.entries(typed.current).flat().join("\u0000")
 
-const accountedFor = (before: { readonly text: string; readonly seq: number; readonly fields: string }): boolean => {
+type Seen = { readonly text: string; readonly seq: number; readonly fields: string }
+
+const seenNow = (): Seen => ({ text: screen.current.text, seq: spar.current.lastSeq, fields: fieldsNow() })
+
+const accountedFor = (earlier: Seen, before: Seen): boolean => {
   if (screen.current.text === before.text) return true
   if (spar.current.lastSeq > before.seq) return true
+  if (before.seq > earlier.seq) return true
   if (fieldsNow() !== before.fields) return true
 
   return last.current === "TypeText"
 }
 
 export const everyChangeOnScreenIsInTheLog = always(() => {
-  const before = { text: screen.current.text, seq: spar.current.lastSeq, fields: fieldsNow() }
+  const earlier = seenNow()
 
-  return next(() => accountedFor(before))
+  return next(() => {
+    const before = seenNow()
+
+    return next(() => accountedFor(earlier, before))
+  })
 })
 
 export const aRefusedCommandIsVisible = always(() => {

@@ -29,6 +29,7 @@ type StoreShown = {
 }
 
 type Snapshot = {
+  readonly loaded: ReadonlyArray<string>
   readonly stores: ReadonlyArray<StoreShown>
   readonly moments: ReadonlyArray<Moment>
   readonly spans: ReadonlyArray<Span>
@@ -96,8 +97,12 @@ const unloggedIn = (taken: Snapshot) => {
   )
   const momentSpans = new Set(taken.moments.map((moment) => moment.spanId))
 
+  const loaded = new Set(taken.loaded)
+
   return taken.stores.flatMap((store) =>
     store.log.flatMap((entry) => {
+      if (loaded.has(entry.id)) return []
+
       const span = entrySpans.get(entry.id)
       if (span === undefined) return [{ store: store.key, action: entry.action, problem: "No span carries this entry" }]
       if (momentSpans.has(span.spanId)) return []

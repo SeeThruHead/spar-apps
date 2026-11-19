@@ -24,7 +24,7 @@ test("saves by itself after a pause in typing", async ({ page }) => {
   await expect(saveState(page)).toHaveText("Unsaved changes")
   await expect(saveState(page)).toHaveText("Saving")
   await expect(saveState(page)).toHaveText("Saved, version 1")
-  await expect(serverCopy(page).getByRole("paragraph")).toHaveText("Hello")
+  await expect(serverCopy(page).getByRole("paragraph").filter({ hasText: "Hello" }).first()).toHaveText("Hello")
   await expect(page.getByRole("status", { name: "Server version" })).toHaveText("1")
   await expect(note(page)).toHaveValue("Hello")
 })
@@ -35,5 +35,5 @@ test("a second pause saves a second version", async ({ page }) => {
   await note(page).fill("Hello again")
 
   await expect(saveState(page)).toHaveText("Saved, version 2")
-  await expect(serverCopy(page).getByRole("paragraph")).toHaveText("Hello again")
+  await expect(serverCopy(page).getByRole("paragraph").filter({ hasText: "Hello again" }).first()).toHaveText("Hello again")
 })

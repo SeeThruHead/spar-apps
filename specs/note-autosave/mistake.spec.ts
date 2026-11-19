@@ -13,6 +13,6 @@ test("what is typed while a save is running is kept, and saved too", async ({ pa
   await page.waitForTimeout(2500)
 
   await expect(note).toHaveValue("Hello world")
-  await expect(page.getByRole("region", { name: "Server copy" }).getByRole("paragraph")).toHaveText("Hello world")
+  await expect(page.getByRole("region", { name: "Server copy" }).getByRole("paragraph").filter({ hasText: "Hello world" }).first()).toHaveText("Hello world")
   await expect(saveState).toHaveText("Saved, version 2")
 })

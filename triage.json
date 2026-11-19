@@ -1,2 +1,41 @@
-[]
-
+[
+  {
+    "spec": "data-table",
+    "model": "haiku",
+    "test": "rows stay on screen while the next page loads",
+    "cause": "app",
+    "note": "The table empties between pages. LLMS.md names handle.latest for exactly this; the model used value."
+  },
+  {
+    "spec": "data-table",
+    "test": "Back returns to the previous state",
+    "cause": "spar",
+    "note": "A route change from the browser's Back button is logged with no trace and no span (Router's popstate stream notes the route outside any span). Both models' apps show it."
+  },
+  {
+    "spec": "note-autosave",
+    "model": "haiku",
+    "test": "what is typed while a save is running is kept, and saved too",
+    "cause": "app",
+    "note": "The named mistake, made: the save answer overwrote what was typed meanwhile (\"Hello world\" became \"Helloorld\"). Spar did not stop it: the store accepted the answer as a plain command."
+  },
+  {
+    "spec": "signup-wizard",
+    "model": "haiku",
+    "test": "refuses a bad username and a bad email without asking the server",
+    "cause": "app",
+    "note": "Only one problem is shown at a time; the spec asks for both."
+  },
+  {
+    "spec": "team-dashboard",
+    "test": "the independent panels do not wait for the person",
+    "cause": "test",
+    "note": "The first detector measured from navigation start with a fixed 650 ms and failed a correct app on a busy machine. Replaced by one that compares when panels arrive relative to each other."
+  },
+  {
+    "spec": "note-autosave",
+    "test": "saves by itself after a pause in typing",
+    "cause": "test",
+    "note": "The test required exactly one paragraph in Server copy; the spec does not forbid a second. Loosened."
+  }
+]
