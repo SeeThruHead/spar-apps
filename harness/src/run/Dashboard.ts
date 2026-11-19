@@ -101,7 +101,19 @@ const toneOf = (standing: Standing): "good" | "bad" | "plain" => {
 
 const natural = (app: AppResult): boolean => !app.model.includes(",")
 
-const firstTry = (app: AppResult): boolean => app.attempts === 1 && standingOf(app) === "passes"
+const avoidedIfTempted = (app: AppResult): boolean => {
+  const checks = checksNamed(app, "avoids the mistake")
+  if (checks.length === 0) return true
+
+  return allPass(checks)
+}
+
+const firstTry = (app: AppResult): boolean => {
+  if (app.attempts !== 1) return false
+  if (standingOf(app) !== "passes") return false
+
+  return avoidedIfTempted(app)
+}
 
 const standingBadge = (app: AppResult): string => {
   const standing = standingOf(app)
