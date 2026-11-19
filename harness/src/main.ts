@@ -5,6 +5,7 @@ import { Claude } from "./generate/Claude.ts"
 import { Builder } from "./Builder.ts"
 import { Corpus } from "./Corpus.ts"
 import { Generator } from "./generate/Generator.ts"
+import { SpecWriter } from "./generate/SpecWriter.ts"
 import * as Paths from "./Paths.ts"
 import * as Dashboard from "./run/Dashboard.ts"
 import { Results, Run } from "./run/Results.ts"
@@ -121,16 +122,34 @@ const dashboard = Command.make(
   }),
 ).pipe(Command.withDescription("Draw the dashboard again from the last run"))
 
+const spec = Command.make(
+  "spec",
+  {
+    id: Argument.String("id").pipe(Argument.withDescription("The new folder under specs/")),
+    model: Flag.String("model").pipe(Flag.withDescription("A model name for claude -p: opus or cheaper")),
+    brief: Flag.FileText("brief").pipe(
+      Flag.withDescription("A file saying what the app is, its features from the matrix, and the mistake it tempts if any"),
+    ),
+  },
+  Effect.fn(function* ({ id, model, brief }) {
+    const writer = yield* SpecWriter
+    const spent = yield* writer.write({ id, model, brief })
+
+    yield* Console.log(`${id}: spec and tests written by ${spent.modelId} for $${spent.costUsd.toFixed(2)}`)
+  }),
+).pipe(Command.withDescription("Have a model write a new spec and its tests from a short brief"))
+
 const shell = Shell.layerNoDeps.pipe(Layer.provide(BunServices.layer))
 
 const services = Layer.mergeAll(
-  Generator.layerNoDeps.pipe(Layer.provide(Claude.layerNoDeps)),
+  Generator.layerNoDeps,
+  SpecWriter.layerNoDeps,
   Runner.layerNoDeps.pipe(Layer.provide(Corpus.layerNoDeps)),
 ).pipe(
-  Layer.provide(Builder.layerNoDeps),Layer.provideMerge(Results.layer), Layer.provideMerge(shell), Layer.provideMerge(BunServices.layer))
+  Layer.provide(Layer.merge(Builder.layerNoDeps, Claude.layerNoDeps)),Layer.provideMerge(Results.layer), Layer.provideMerge(shell), Layer.provideMerge(BunServices.layer))
 
 corpus.pipe(
-  Command.withSubcommands([generate, run, dashboard]),
+  Command.withSubcommands([generate, spec, run, dashboard]),
   Command.run({ version: "0.1.0" }),
   Effect.provide(services),
   BunRuntime.runMain,
