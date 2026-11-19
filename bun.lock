@@ -8,8 +8,152 @@
         "@playwright/test": "1.65.1",
       },
     },
+    "apps/article-feed--haiku": {
+      "name": "@corpus/article-feed--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/article-feed--sonnet": {
+      "name": "@corpus/article-feed--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/article-feed--sonnet-forced": {
+      "name": "@corpus/article-feed--sonnet-forced",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/article-feed--sonnet-react": {
+      "name": "@corpus/article-feed--sonnet-react",
+      "dependencies": {
+        "@tanstack/react-query": "5.108.1",
+        "@tanstack/react-router": "1.170.46",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.0",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/checkout--haiku": {
+      "name": "@corpus/checkout--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/checkout--sonnet": {
+      "name": "@corpus/checkout--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/checkout--sonnet-forced": {
+      "name": "@corpus/checkout--sonnet-forced",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/checkout--sonnet-react": {
+      "name": "@corpus/checkout--sonnet-react",
+      "dependencies": {
+        "@tanstack/react-query": "5.108.1",
+        "@tanstack/react-router": "1.170.46",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.0",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
     "apps/crud-admin--haiku": {
       "name": "@corpus/crud-admin--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/crud-admin--sonnet": {
+      "name": "@corpus/crud-admin--sonnet",
       "dependencies": {
         "@corpus/kit": "workspace:*",
         "@effect/platform-browser": "4.1.4",
@@ -40,6 +184,54 @@
         "vite": "8.3.8",
       },
     },
+    "apps/data-table--sonnet": {
+      "name": "@corpus/data-table--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/deep-routes--haiku": {
+      "name": "@corpus/deep-routes--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/deep-routes--sonnet": {
+      "name": "@corpus/deep-routes--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
     "apps/kanban--haiku": {
       "name": "@corpus/kanban--haiku",
       "dependencies": {
@@ -52,6 +244,246 @@
       "devDependencies": {
         "@effect/tsgo": "0.67.7",
         "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/kanban--sonnet": {
+      "name": "@corpus/kanban--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/note-autosave--haiku": {
+      "name": "@corpus/note-autosave--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/note-autosave--sonnet": {
+      "name": "@corpus/note-autosave--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/note-autosave--sonnet-forced": {
+      "name": "@corpus/note-autosave--sonnet-forced",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/note-autosave--sonnet-react": {
+      "name": "@corpus/note-autosave--sonnet-react",
+      "dependencies": {
+        "@tanstack/react-query": "5.108.1",
+        "@tanstack/react-router": "1.170.46",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.0",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/people-search--haiku": {
+      "name": "@corpus/people-search--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/people-search--sonnet": {
+      "name": "@corpus/people-search--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/people-search--sonnet-forced": {
+      "name": "@corpus/people-search--sonnet-forced",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/people-search--sonnet-react": {
+      "name": "@corpus/people-search--sonnet-react",
+      "dependencies": {
+        "@tanstack/react-query": "5.108.1",
+        "@tanstack/react-router": "1.170.46",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.0",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/signup-wizard--haiku": {
+      "name": "@corpus/signup-wizard--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/signup-wizard--sonnet": {
+      "name": "@corpus/signup-wizard--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/team-dashboard--haiku": {
+      "name": "@corpus/team-dashboard--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/team-dashboard--sonnet": {
+      "name": "@corpus/team-dashboard--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/team-dashboard--sonnet-forced": {
+      "name": "@corpus/team-dashboard--sonnet-forced",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/team-dashboard--sonnet-react": {
+      "name": "@corpus/team-dashboard--sonnet-react",
+      "dependencies": {
+        "@tanstack/react-query": "5.108.1",
+        "@tanstack/react-router": "1.170.46",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.0",
         "typescript": "7.0.2",
         "vite": "8.3.8",
       },
@@ -276,15 +708,69 @@
 
     "@babel/types": ["@babel/types@7.29.14", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.14", "@babel/helper-validator-identifier": "^7.29.7" } }, "sha512-UjI/dKmwJwT9pOszJitq2G6EObZPnsZUfdCr92z2TlF3EZK9J3EdfOKUrCzHl6wFthbzwhzl1Soc/UIwxRiq6w=="],
 
+    "@corpus/article-feed--haiku": ["@corpus/article-feed--haiku@workspace:apps/article-feed--haiku"],
+
+    "@corpus/article-feed--sonnet": ["@corpus/article-feed--sonnet@workspace:apps/article-feed--sonnet"],
+
+    "@corpus/article-feed--sonnet-forced": ["@corpus/article-feed--sonnet-forced@workspace:apps/article-feed--sonnet-forced"],
+
+    "@corpus/article-feed--sonnet-react": ["@corpus/article-feed--sonnet-react@workspace:apps/article-feed--sonnet-react"],
+
+    "@corpus/checkout--haiku": ["@corpus/checkout--haiku@workspace:apps/checkout--haiku"],
+
+    "@corpus/checkout--sonnet": ["@corpus/checkout--sonnet@workspace:apps/checkout--sonnet"],
+
+    "@corpus/checkout--sonnet-forced": ["@corpus/checkout--sonnet-forced@workspace:apps/checkout--sonnet-forced"],
+
+    "@corpus/checkout--sonnet-react": ["@corpus/checkout--sonnet-react@workspace:apps/checkout--sonnet-react"],
+
     "@corpus/crud-admin--haiku": ["@corpus/crud-admin--haiku@workspace:apps/crud-admin--haiku"],
 
+    "@corpus/crud-admin--sonnet": ["@corpus/crud-admin--sonnet@workspace:apps/crud-admin--sonnet"],
+
     "@corpus/data-table--haiku": ["@corpus/data-table--haiku@workspace:apps/data-table--haiku"],
+
+    "@corpus/data-table--sonnet": ["@corpus/data-table--sonnet@workspace:apps/data-table--sonnet"],
+
+    "@corpus/deep-routes--haiku": ["@corpus/deep-routes--haiku@workspace:apps/deep-routes--haiku"],
+
+    "@corpus/deep-routes--sonnet": ["@corpus/deep-routes--sonnet@workspace:apps/deep-routes--sonnet"],
 
     "@corpus/harness": ["@corpus/harness@workspace:harness"],
 
     "@corpus/kanban--haiku": ["@corpus/kanban--haiku@workspace:apps/kanban--haiku"],
 
+    "@corpus/kanban--sonnet": ["@corpus/kanban--sonnet@workspace:apps/kanban--sonnet"],
+
     "@corpus/kit": ["@corpus/kit@workspace:kit"],
+
+    "@corpus/note-autosave--haiku": ["@corpus/note-autosave--haiku@workspace:apps/note-autosave--haiku"],
+
+    "@corpus/note-autosave--sonnet": ["@corpus/note-autosave--sonnet@workspace:apps/note-autosave--sonnet"],
+
+    "@corpus/note-autosave--sonnet-forced": ["@corpus/note-autosave--sonnet-forced@workspace:apps/note-autosave--sonnet-forced"],
+
+    "@corpus/note-autosave--sonnet-react": ["@corpus/note-autosave--sonnet-react@workspace:apps/note-autosave--sonnet-react"],
+
+    "@corpus/people-search--haiku": ["@corpus/people-search--haiku@workspace:apps/people-search--haiku"],
+
+    "@corpus/people-search--sonnet": ["@corpus/people-search--sonnet@workspace:apps/people-search--sonnet"],
+
+    "@corpus/people-search--sonnet-forced": ["@corpus/people-search--sonnet-forced@workspace:apps/people-search--sonnet-forced"],
+
+    "@corpus/people-search--sonnet-react": ["@corpus/people-search--sonnet-react@workspace:apps/people-search--sonnet-react"],
+
+    "@corpus/signup-wizard--haiku": ["@corpus/signup-wizard--haiku@workspace:apps/signup-wizard--haiku"],
+
+    "@corpus/signup-wizard--sonnet": ["@corpus/signup-wizard--sonnet@workspace:apps/signup-wizard--sonnet"],
+
+    "@corpus/team-dashboard--haiku": ["@corpus/team-dashboard--haiku@workspace:apps/team-dashboard--haiku"],
+
+    "@corpus/team-dashboard--sonnet": ["@corpus/team-dashboard--sonnet@workspace:apps/team-dashboard--sonnet"],
+
+    "@corpus/team-dashboard--sonnet-forced": ["@corpus/team-dashboard--sonnet-forced@workspace:apps/team-dashboard--sonnet-forced"],
+
+    "@corpus/team-dashboard--sonnet-react": ["@corpus/team-dashboard--sonnet-react@workspace:apps/team-dashboard--sonnet-react"],
 
     "@effect/platform-browser": ["@effect/platform-browser@4.1.4", "", { "peerDependencies": { "effect": "^4.1.4" } }, "sha512-oh6SxR62VaU8xzpVloHRJwK4ADBXCzlnjgcvV6zHc9h4PwmdhQvlfrXFu38tvqJTgK31Z1VnzbkLtymWHbEUSA=="],
 
@@ -528,6 +1014,20 @@
 
     "@stryker-mutator/vitest-runner": ["@stryker-mutator/vitest-runner@10.1.1", "", { "dependencies": { "@stryker-mutator/api": "10.1.1", "@stryker-mutator/util": "10.1.1", "semver": "^7.7.4", "tslib": "~2.8.0" }, "peerDependencies": { "@stryker-mutator/core": "10.1.1", "vitest": ">=2.0.0" } }, "sha512-w/OmNt1vHD4Yeacy8Rxhl2Ue/9l662iyOW8XxM4rc9huixF6IySHW3cvhTs8JnMvG9tG7vS7ZZ52wUXx7xy1IQ=="],
 
+    "@tanstack/history": ["@tanstack/history@1.162.5", "", {}, "sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA=="],
+
+    "@tanstack/query-core": ["@tanstack/query-core@5.108.1", "", {}, "sha512-GBX6Xsc9E+9eVLLxuM7orQNbssQjpruOCbocBYwT78MjxOWT5I+CWdvEo0N+UM6+oCZEKxuSud1oFLvE3OEmIg=="],
+
+    "@tanstack/react-query": ["@tanstack/react-query@5.108.1", "", { "dependencies": { "@tanstack/query-core": "5.108.1" }, "peerDependencies": { "@types/react": "^18 || ^19", "react": "^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-8/p7fpIdmUiKIukQ5ddAMUUSKC7Z8CcgUOBR2r3WqRvMg9Lzc4CXeoFchjfATKvqi23SyYFvesDdOULrvyunNg=="],
+
+    "@tanstack/react-router": ["@tanstack/react-router@1.170.46", "", { "dependencies": { "@tanstack/history": "1.162.5", "@tanstack/react-store": "^0.11.2", "@tanstack/router-core": "1.171.39", "isbot": "^5.1.22" }, "peerDependencies": { "react": ">=18.0.0 || >=19.0.0", "react-dom": ">=18.0.0 || >=19.0.0" } }, "sha512-ez1iNIhsPjGlaDHg3BXWs67EWVIYzB2tbopEHYDESdkO7owgkGb5de52+5Kv2v1fxdkggcNzo35bdk4arTVGQw=="],
+
+    "@tanstack/react-store": ["@tanstack/react-store@0.11.2", "", { "dependencies": { "@tanstack/store": "0.11.2", "use-sync-external-store": "^1.6.0" }, "peerDependencies": { "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react-dom": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-oj5O5DmiMWE+ih+SioX2ayC1kbK7d3fpLx0B75fPJr9nY3zU+hoW010yr64qXsY/9fyiLVE2bn5mGNV3owm8RQ=="],
+
+    "@tanstack/router-core": ["@tanstack/router-core@1.171.39", "", { "dependencies": { "@tanstack/history": "1.162.5", "cookie-es": "^3.0.0", "seroval": "^1.6.7", "seroval-plugins": "^1.6.7" } }, "sha512-qUhoJ0meuSUqGYQbHbcJYdASr06YtK+bulbj6vtrhKYFkLgkSsZ6tXmMyym7sFxiSJSPYgasgozrL01LyyR/6A=="],
+
+    "@tanstack/store": ["@tanstack/store@0.11.2", "", {}, "sha512-sJ4mjol8uQsHV0gOJzzjwXfh2Fwm+Sz0+8deqiTm4jGbMdjzNSW+xZCFm0kUa870uhd8yi+DpKnZb5Kc4apa0Q=="],
+
     "@testing-library/dom": ["@testing-library/dom@10.4.1", "", { "dependencies": { "@babel/code-frame": "^7.10.4", "@babel/runtime": "^7.12.5", "@types/aria-query": "^5.0.1", "aria-query": "5.3.0", "dom-accessibility-api": "^0.5.9", "lz-string": "^1.5.0", "picocolors": "1.1.1", "pretty-format": "^27.0.2" } }, "sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg=="],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
@@ -547,6 +1047,10 @@
     "@types/jsesc": ["@types/jsesc@2.5.1", "", {}, "sha512-9VN+6yxLOPLOav+7PwjZbxiID2bVaeq0ED4qSQmdQTdjnXJSaCVKTR58t15oqH1H5t8Ng2ZX1SabJVoN9Q34bw=="],
 
     "@types/node": ["@types/node@20.19.43", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA=="],
+
+    "@types/react": ["@types/react@19.3.0", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg=="],
+
+    "@types/react-dom": ["@types/react-dom@19.3.0", "", { "peerDependencies": { "@types/react": "^19.3.0" } }, "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q=="],
 
     "@types/whatwg-mimetype": ["@types/whatwg-mimetype@3.0.2", "", {}, "sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA=="],
 
@@ -591,6 +1095,8 @@
     "@typescript/typescript-win32-arm64": ["@typescript/typescript-win32-arm64@7.0.2", "", { "os": "win32", "cpu": "arm64" }, "sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ=="],
 
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
+
+    "@vitejs/plugin-react": ["@vitejs/plugin-react@6.3.0", "", { "dependencies": { "@rolldown/pluginutils": "^1.0.1" }, "peerDependencies": { "@rolldown/plugin-babel": "^0.1.7 || ^0.2.0 || ^0.3.0", "babel-plugin-react-compiler": "^1.0.0", "oxc-transform-react": ">=0.152.0 <0.157.0", "vite": "^8.0.0" }, "optionalPeers": ["@rolldown/plugin-babel", "babel-plugin-react-compiler", "oxc-transform-react"] }, "sha512-H9E955aVvD2F4zNHCw4eIZbIfF6xKldlh7MNu+hSU7xwQzh65lI/N+CJWqmfhi0PEjDXIt/H7T7J/4wU63KJiw=="],
 
     "@vitest/coverage-istanbul": ["@vitest/coverage-istanbul@5.0.5", "", { "dependencies": { "@jridgewell/gen-mapping": "^0.3.13", "@jridgewell/trace-mapping": "0.3.31", "@vitest/istanbul-lib-coverage": "^1.0.2", "@vitest/istanbul-lib-instrument": "^1.0.2", "@vitest/istanbul-lib-report": "^1.0.2", "@vitest/istanbul-lib-source-maps": "^1.0.2", "magicast": "^0.5.5", "obug": "^3.0.0", "tinyrainbow": "^3.2.0" }, "peerDependencies": { "vitest": "5.0.5" } }, "sha512-nmbE0+e1JSH9kYEoHGp/iKCQq6+TqwvQ4EcH2zKPULOIrY7rPHxDHsipYGGr+0xMDdzCy46F8zj3edz8dsqvdg=="],
 
@@ -646,7 +1152,11 @@
 
     "convert-source-map": ["convert-source-map@2.0.0", "", {}, "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="],
 
+    "cookie-es": ["cookie-es@3.1.1", "", {}, "sha512-UaXxwISYJPTr9hwQxMFYZ7kNhSXboMXP+Z3TRX6f1/NyaGPfuNUZOWP1pUEb75B2HjfklIYLVRfWiFZJyC6Npg=="],
+
     "cross-spawn": ["cross-spawn@7.0.6", "", { "dependencies": { "path-key": "^3.1.0", "shebang-command": "^2.0.0", "which": "^2.0.1" } }, "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA=="],
+
+    "csstype": ["csstype@3.2.4", "", {}, "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ=="],
 
     "dequal": ["dequal@2.0.3", "", {}, "sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA=="],
 
@@ -733,6 +1243,8 @@
     "is-stream": ["is-stream@4.0.1", "", {}, "sha512-Dnz92NInDqYckGEUJv689RbRiTSEHCQ7wOVeALbkOz999YpqT46yMRIGtSNl2iCL1waAZSx40+h59NV/EwzV/A=="],
 
     "is-unicode-supported": ["is-unicode-supported@2.1.0", "", {}, "sha512-mE00Gnza5EEB3Ds0HfMyllZzbBrmLOX3vfWoj9A9PEnTfratQ/BcaJOuMhnkhjXvb2+FkY3VuHqtAGpTPmglFQ=="],
+
+    "isbot": ["isbot@5.2.3", "", {}, "sha512-e8gGz3VzAuImtTMnB5PqNRRWGAswObTc+X+X5a8PttKT78VSSFec98w9ZwUoy6jJdlvJkVdLiN+WMgA8TewoZg=="],
 
     "isexe": ["isexe@2.0.0", "", {}, "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw=="],
 
@@ -834,6 +1346,10 @@
 
     "qs": ["qs@6.15.1", "", { "dependencies": { "side-channel": "^1.1.0" } }, "sha512-6YHEFRL9mfgcAvql/XhwTvf5jKcOiiupt2FiJxHkiX1z4j7WL8J/jRHYLluORvc1XxB5rV20KoeK00gVJamspg=="],
 
+    "react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
+
+    "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+
     "react-is": ["react-is@17.0.2", "", {}, "sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w=="],
 
     "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
@@ -844,7 +1360,13 @@
 
     "safer-buffer": ["safer-buffer@2.1.2", "", {}, "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg=="],
 
+    "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
+
     "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
+
+    "seroval": ["seroval@1.8.2", "", {}, "sha512-zmMxi/9MdLK1MKazLmIP6Rk39RuK0Xydd+QHeOYntS37olJeTjB3+nwVj4ce/ZWiZJeRhcO5htfxt0mUzQBscQ=="],
+
+    "seroval-plugins": ["seroval-plugins@1.8.0", "", { "peerDependencies": { "seroval": "^1.8.0" } }, "sha512-96vBb12rDvPPwdKUgWw1op3fGq8AVBFOr0IllbnM72yR5J9WWXF18cQ4g1XfDO7HCyh2dt70P3XdtyRayP8FWg=="],
 
     "shebang-command": ["shebang-command@2.0.0", "", { "dependencies": { "shebang-regex": "^3.0.0" } }, "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA=="],
 
@@ -899,6 +1421,8 @@
     "unicorn-magic": ["unicorn-magic@0.3.0", "", {}, "sha512-+QBBXBCvifc56fsbuxZQ6Sic3wqqc3WWaqxs58gvJrcOuN83HGTCwz3oS5phzU9LthRNE9VrJCFCLUgHeeFnfA=="],
 
     "update-browserslist-db": ["update-browserslist-db@1.4.0", "", { "dependencies": { "escalade": "^3.2.0", "picocolors": "^1.1.1" }, "peerDependencies": { "browserslist": ">= 4.21.0" }, "bin": { "update-browserslist-db": "cli.js" } }, "sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w=="],
+
+    "use-sync-external-store": ["use-sync-external-store@1.7.0", "", { "peerDependencies": { "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A=="],
 
     "verkit": ["verkit@0.5.0", "", {}, "sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g=="],
 

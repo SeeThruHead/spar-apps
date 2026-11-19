@@ -1,0 +1,12 @@
+main {
+  font-family: sans-serif;
+  max-width: 32rem;
+  margin: 2rem auto;
+}
+
+input[type="search"] {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+}

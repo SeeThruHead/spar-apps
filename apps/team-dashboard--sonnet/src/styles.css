@@ -1,0 +1,11 @@
+body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+
+section[role="region"] {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin: 0.75rem 0;
+  padding: 0.5rem 1rem;
+}

@@ -1,0 +1,28 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+
+.app {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.region {
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+  padding: 0.5rem 1rem;
+}
+
+.links {
+  padding-left: 1.2rem;
+}
+
+nav ol {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}

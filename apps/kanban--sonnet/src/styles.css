@@ -1,0 +1,14 @@
+.columns {
+  display: flex;
+  gap: 1rem;
+}
+
+.column {
+  flex: 1;
+  border: 1px solid #ccc;
+  padding: 0.5rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+}

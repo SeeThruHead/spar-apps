@@ -1,0 +1,17 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 1.5rem;
+}
+
+section[role="region"] {
+  border-left: 3px solid #888;
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+}
+
+nav[aria-label="Breadcrumbs"] ol {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}

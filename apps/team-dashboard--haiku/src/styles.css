@@ -1,0 +1,16 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+section[role="region"] {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 1rem;
+}

@@ -1,0 +1,17 @@
+main {
+  max-width: 28rem;
+  margin: 2rem auto;
+  font-family: sans-serif;
+}
+
+label {
+  display: block;
+}
+
+input[type="text"] {
+  margin-left: 0.5rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+}
