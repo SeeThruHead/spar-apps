@@ -73,6 +73,10 @@ const drawn = Effect.fnUntraced(function* (record: Run) {
     surface: Surface.names,
     triage: yield* Effect.flatMap(fs.readFileString(`${Paths.repo}triage.json`), decodeTriage),
     stylesheet: yield* fs.readFileString(stylesheet),
+    gallery: yield* Effect.flatMap(
+      fs.readFileString(`${Paths.repo}gallery.json`),
+      Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(Dashboard.GalleryRow))),
+    ),
     budgets: yield* Effect.flatMap(
       fs.readFileString(`${Paths.repo}budgets.json`),
       Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite))),
@@ -98,11 +102,15 @@ const run = Command.make(
       Flag.withDescription("Test the builds that are there instead of building every app again"),
       Flag.withDefault(false),
     ),
+    apps: Flag.String("app").pipe(
+      Flag.withDescription("Only this app (a folder under apps/); repeat for several. Every app when left out"),
+      Flag.atLeast(0),
+    ),
   },
-  Effect.fn(function* ({ engines, explore, keep }) {
+  Effect.fn(function* ({ engines, explore, keep, apps }) {
     const runner = yield* Runner
     const wanted: ReadonlyArray<Engine> = engines.length === 0 ? ["chromium", "firefox", "webkit"] : engines
-    const record = yield* runner.run({ engines: wanted, exploreSeconds: explore, rebuild: !keep })
+    const record = yield* runner.run({ engines: wanted, exploreSeconds: explore, rebuild: !keep, apps })
 
     yield* drawn(record)
     if (record.survivors === 0) return

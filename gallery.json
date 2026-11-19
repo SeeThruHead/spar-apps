@@ -1,0 +1,47 @@
+[
+  {
+    "mistake": "request-waterfall",
+    "spec": "team-dashboard",
+    "spar": "caught",
+    "sparHow": "Written by blocking the component until each load answered: the build rule no-waiting-in-components does not see a wait behind a service call, but the runtime logs a waited moment (DashboardView, 1502 ms) and puts spar.waited_ms on its span. Not caught when written Haiku's way: each query took a void input mapped from the one before, which Spar treats as a true dependency and draws as one, unflagged.",
+    "react": "Not caught. Five useQuery calls chained with enabled flags run one after another; nothing warns.",
+    "solid": "Not measured yet. Solid 2.0 ships ASYNC_WATERFALL, a dev-only runtime diagnostic for chains of three or more.",
+    "foldkit": "Not measured yet."
+  },
+  {
+    "mistake": "duplicate-requests",
+    "spec": "article-feed",
+    "spar": "caught",
+    "sparHow": "Written by fetching in the page component and passing the articles down: the runtime logs a waited moment (FeedView, 201 ms). The nine author calls themselves are not flagged: each card streams server.author directly in its Effect, outside Query, so no cache shares them and no rule refuses it.",
+    "react": "Avoided by the model: TanStack Query dedupes by key without being asked.",
+    "solid": "Not measured yet.",
+    "foldkit": "Not measured yet."
+  },
+  {
+    "mistake": "stale-response",
+    "spec": "people-search",
+    "spar": "missed",
+    "sparHow": "Written as a store reaction (Store.after) that calls the server and sends the answer back as a command. Query refuses an answer to an earlier request, but a store reaction has no such rule, so the slow answer for \"a\" replaced the results for \"ada\". Nothing in the log or trace marks it.",
+    "react": "Avoided by the model: useQuery keyed by the text keeps answers apart.",
+    "solid": "Not measured yet.",
+    "foldkit": "Not measured yet."
+  },
+  {
+    "mistake": "double-submit",
+    "spec": "checkout",
+    "spar": "missed",
+    "sparHow": "Written with no guard on the order command. Two clicks in one moment placed one order; two requestSubmit calls in one moment placed two. Without a guard Spar has nothing to refuse. Both models, writing it without being told, gave the command a guard (\"An order is being placed\"), which the log shows as a refusal.",
+    "react": "Not caught: both double-submit tests placed two orders.",
+    "solid": "Not measured yet.",
+    "foldkit": "Not measured yet."
+  },
+  {
+    "mistake": "lost-edits",
+    "spec": "note-autosave",
+    "spar": "missed",
+    "sparHow": "Written as a saved reducer that copies the server's text over the editor's. It is an ordinary pure reducer, so nothing refuses it and the log shows a normal command; the edit typed during the save is gone (\"Hello world\" became \"Helloorld\"). Haiku made the same mistake without being told. Bombadil's whatWasTypedIsNotLostByWaiting property found it in Haiku's app.",
+    "react": "Avoided by the model.",
+    "solid": "Not measured yet.",
+    "foldkit": "Not measured yet."
+  }
+]

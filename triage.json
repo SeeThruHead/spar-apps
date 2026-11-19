@@ -37,5 +37,35 @@
     "test": "saves by itself after a pause in typing",
     "cause": "test",
     "note": "The test required exactly one paragraph in Server copy; the spec does not forbid a second. Loosened."
+  },
+  {
+    "spec": "article-feed",
+    "test": "eight cards with three authors cost four calls, not nine",
+    "cause": "app",
+    "note": "Made on purpose (told to make the mistake)."
+  },
+  {
+    "spec": "checkout",
+    "test": "Enter in the field and a press of the button place one order",
+    "cause": "app",
+    "note": "Made on purpose in the Spar version (no guard on the command); made without being told in the React version."
+  },
+  {
+    "spec": "checkout",
+    "test": "two presses in the same moment place one order",
+    "cause": "app",
+    "note": "React version only: a disabled button is the only protection."
+  },
+  {
+    "spec": "people-search",
+    "test": "the slow answer for the first letter does not replace the results for the whole word",
+    "cause": "app",
+    "note": "Made on purpose: the search runs in a store reaction, where Spar does not refuse a late answer."
+  },
+  {
+    "spec": "team-dashboard",
+    "test": "the independent panels arrive with the person, and the team one round trip later",
+    "cause": "app",
+    "note": "Haiku chained every query through the one before (fake dependencies); the deliberate Spar version blocked its component; the React version chained enabled flags."
   }
 ]

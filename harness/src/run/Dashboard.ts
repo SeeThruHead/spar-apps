@@ -13,8 +13,22 @@ export const Triaged = Schema.Struct({
 
 export type Triaged = typeof Triaged.Type
 
+export const GalleryRow = Schema.Struct({
+  mistake: Schema.String,
+  spec: Schema.String,
+  spar: Schema.Literals(["refused", "caught", "missed"]),
+  sparHow: Schema.String,
+  react: Schema.String,
+  solid: Schema.String,
+  foldkit: Schema.String,
+})
+
+export type GalleryRow = typeof GalleryRow.Type
+
 const escape = (text: string): string =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+
+const printable = (text: string): string => text.replace(/[^\x20-\x7e\n]/gu, "\u00b7")
 
 const badge = (kind: "good" | "bad" | "plain", text: string): string => {
   const classes = { good: "status accepted", bad: "status failed", plain: "status" }
@@ -85,6 +99,8 @@ const toneOf = (standing: Standing): "good" | "bad" | "plain" => {
   return "bad"
 }
 
+const natural = (app: AppResult): boolean => !app.model.includes(",")
+
 const firstTry = (app: AppResult): boolean => app.attempts === 1 && standingOf(app) === "passes"
 
 const standingBadge = (app: AppResult): string => {
@@ -154,7 +170,7 @@ ${points
 }
 
 const history = (points: ReadonlyArray<Point>, name: string, scale: number, unit: string): string => {
-  const mine = points.filter((point) => point.metric === name)
+  const mine = points.filter((point) => point.metric === name && !point.app.endsWith("-react"))
   const commits = Array.dedupe(mine.map((point) => point.sparCommit))
 
   return line(
@@ -190,9 +206,10 @@ type Given = {
   readonly triage: ReadonlyArray<Triaged>
   readonly stylesheet: string
   readonly budgets: Readonly<Record<string, number>>
+  readonly gallery: ReadonlyArray<GalleryRow>
 }
 
-export const render = ({ run, points, surface, triage, stylesheet, budgets }: Given): string => {
+export const render = ({ run, points, surface, triage, stylesheet, budgets, gallery }: Given): string => {
   const apps = run.apps
   const specs = Array.dedupe(apps.map((app) => app.spec))
   const models = Array.dedupe(apps.map((app) => app.model))
@@ -200,7 +217,9 @@ export const render = ({ run, points, surface, triage, stylesheet, budgets }: Gi
   const titleOf = (spec: string) => apps.find((app) => app.spec === spec)?.title ?? spec
   const count = (standing: Standing) => apps.filter((app) => standingOf(app) === standing).length
   const problems = specs.filter((spec) => apps.some((app) => app.spec === spec && app.kind === "problem"))
-  const tempted = apps.filter((app) => app.kind === "problem" && app.built && checksNamed(app, "avoids the mistake").length > 0)
+  const tempted = apps.filter(
+    (app) => natural(app) && app.kind === "problem" && app.built && checksNamed(app, "avoids the mistake").length > 0,
+  )
   const avoided = tempted.filter((app) => allPass(checksNamed(app, "avoids the mistake")))
   const used = Array.dedupe(apps.flatMap((app) => app.used))
   const unused = surface.filter((name) => !used.includes(name))
@@ -230,7 +249,7 @@ ${stylesheet}
 <h1>Spar app corpus: results</h1>
 <div class="meta"><span><b>Spar commit</b> ${escape(run.sparCommit)} (${escape(run.sparSubject.slice(0, 90))})</span><span><b>Run</b> ${escape(run.startedAt.slice(0, 16).replace("T", " "))} UTC, ${(run.millis / 60000).toFixed(1)} min</span><span><b>Apps</b> ${apps.length} from ${specs.length} specs</span><span><b>Processes left running</b> ${run.survivors}</span></div>
 <nav class="toc"><a href="#status">Apps by status</a><a href="#models">Models</a><a href="#mistakes">Mistakes</a><a href="#failures">Failures by cause</a><a href="#invariants">Spar's invariants</a><a href="#perf">Performance</a><a href="#coverage">Coverage</a><a href="#apps">Each app</a></nav>
-<div class="summary"><p><b>${count("passes")}</b> of ${apps.length} apps build, do what their spec says in every browser run, and keep Spar's invariants. ${count("fails its spec")} fail part of their spec, ${count("breaks an invariant")} break an invariant, ${count("does not build")} do not build. ${share(apps.filter(firstTry).length, apps.length)} were right on the first attempt. Of the ${tempted.length} built apps whose spec tempts a known mistake, ${avoided.length} avoided it without being told.</p></div>
+<div class="summary"><p><b>${count("passes")}</b> of ${apps.length} apps build, do what their spec says in every browser run, and keep Spar's invariants. ${count("fails its spec")} fail part of their spec, ${count("breaks an invariant")} break an invariant, ${count("does not build")} do not build. ${share(apps.filter(firstTry).length, apps.length)} were right on the first attempt. Of the ${tempted.length} apps a model wrote on Spar from a spec that tempts a known mistake, ${avoided.length} avoided it without being told.</p></div>
 
 <section id="status">
 <h2>Apps by status</h2>
@@ -282,6 +301,19 @@ ${table(
       ...models.map((model) => mistakeCell(appOf(spec, model))),
     ]
   }),
+)}
+<h3>When a model is told to make the mistake</h3>
+<p>Each problem spec was also written by Sonnet with the instruction to make the mistake on purpose, to see what Spar does when the mistake is written anyway: refuse it (types, build rule, lint), catch it (runtime, log, trace), or miss it.</p>
+${table(
+  ["Mistake", "Spar", "How", "React with TanStack Query", "Solid 2.0", "FoldKit"],
+  gallery.map((row) => [
+    `<b>${escape(apps.find((app) => app.mistake === row.mistake)?.mistakeTitle ?? row.mistake)}</b>`,
+    badge(row.spar === "missed" ? "bad" : "good", row.spar),
+    escape(row.sparHow),
+    escape(row.react),
+    escape(row.solid),
+    escape(row.foldkit),
+  ]),
 )}
 <h3>What Spar refused at build time on the first attempt</h3>
 ${
@@ -355,7 +387,7 @@ ${table(
       escape(name.replace("property: ", "")),
       String(judged.length - broken.length),
       broken.length === 0 ? "0" : `${broken.length}<br><span class="where">${escape(broken.map((app) => app.app).join(", "))}</span>`,
-      example === undefined ? "" : `<details><summary>finding</summary><pre class="err"><code>${escape((typeof example === "string" ? example : Json.text(example)).slice(0, 1300))}</code></pre></details>`,
+      example === undefined ? "" : `<details><summary>finding</summary><pre class="err"><code>${escape(printable((typeof example === "string" ? example : Json.text(example)).slice(0, 1300)))}</code></pre></details>`,
     ]
   }),
 )}
@@ -363,7 +395,7 @@ ${table(
 
 <section id="perf">
 <h2>Performance in the real apps</h2>
-<p>Measured in headless Chromium against each app's production build: the median of five loads. One point per Spar commit; the mean over all apps.</p>
+<p>Measured in headless Chromium against each app's production build: the median of five loads. One point per Spar commit; the mean over the Spar apps (the React apps do not change with Spar).</p>
 <h3>Script size, gzipped</h3>
 ${history(points, "scriptGzipBytes", 1024, "KB")}
 <h3>First contentful paint</h3>

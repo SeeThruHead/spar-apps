@@ -127,6 +127,7 @@ export class Runner extends Context.Service<
       readonly engines: ReadonlyArray<Engine>
       readonly exploreSeconds: number
       readonly rebuild: boolean
+      readonly apps: ReadonlyArray<string>
     }): Effect.Effect<Run, RunnerError>
   }
 >()("corpus/run/Runner") {
@@ -207,8 +208,8 @@ export class Runner extends Context.Service<
         ] satisfies ReadonlyArray<Measure>
       })
 
-      const rebuildAll = Effect.gen(function* () {
-        const written = yield* corpus.entries
+      const rebuildAll = Effect.fnUntraced(function* (wanted: (entry: Entry) => boolean) {
+        const written = (yield* corpus.entries).filter(wanted)
 
         yield* builder.install
 
@@ -237,10 +238,12 @@ export class Runner extends Context.Service<
           readonly engines: ReadonlyArray<Engine>
           readonly exploreSeconds: number
           readonly rebuild: boolean
+          readonly apps: ReadonlyArray<string>
         }) {
           const started = yield* Effect.clockWith((clock) => clock.currentTimeMillis)
-          const rebuilt = asked.rebuild ? yield* rebuildAll : []
-          const entries = yield* corpus.entries
+          const wanted = (entry: Entry) => asked.apps.length === 0 || asked.apps.includes(entry.app)
+          const rebuilt = asked.rebuild ? yield* rebuildAll(wanted) : []
+          const entries = (yield* corpus.entries).filter(wanted)
           const [commit = "", date = "", subject = ""] = yield* upstreamCommit
 
           yield* fs.makeDirectory(Paths.results, { recursive: true })
