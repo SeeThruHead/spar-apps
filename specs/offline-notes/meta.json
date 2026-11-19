@@ -1,0 +1,5 @@
+{
+  "title": "Offline notes (outbox with retries)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "list", "async": "outbox", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": true }
+}

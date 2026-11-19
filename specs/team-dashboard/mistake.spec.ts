@@ -37,8 +37,19 @@ test("the independent panels arrive with the person, and the team one round trip
   await page.waitForFunction(() => document.getElementById("root") !== null)
 
   const shown = await page.evaluate(whenShown)
+  const scriptArrived = await page.evaluate(() =>
+    Math.max(
+      0,
+      ...performance
+        .getEntriesByType("resource")
+        .filter((entry) => entry.name.endsWith(".js"))
+        .map((entry) => (entry instanceof PerformanceResourceTiming ? entry.responseEnd : 0)),
+    ),
+  )
   const profile = shown["Profile"] ?? 0
 
   expect(Math.max(shown["Notifications"] ?? 0, shown["Billing"] ?? 0, shown["Activity"] ?? 0) - profile).toBeLessThan(150)
   expect((shown["Team"] ?? 0) - profile).toBeLessThan(450)
+  expect(profile - scriptArrived).toBeLessThan(600)
+  expect((shown["Team"] ?? 0) - scriptArrived).toBeLessThan(950)
 })

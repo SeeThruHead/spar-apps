@@ -114,7 +114,6 @@ const installed = Effect.gen(function* () {
   const context = yield* Effect.context<Devtools.Registry | Spans.SpanBuffer>()
   const run = Effect.runPromiseWith(context)
 
-  yield* Effect.sync(Devtools.startInspecting)
   yield* Effect.forkScoped(glanced)
   yield* Effect.forkScoped(firstLogs)
 
