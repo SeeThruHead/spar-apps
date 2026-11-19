@@ -1,0 +1,5 @@
+{
+  "extends": "../upstream/current/tsconfig.base.json",
+  "compilerOptions": { "jsx": "preserve", "lib": ["ES2024", "DOM", "DOM.Iterable"] },
+  "include": ["src"]
+}

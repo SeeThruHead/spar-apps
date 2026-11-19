@@ -1,0 +1,8 @@
+{
+  "title": "Article feed",
+  "kind": "problem",
+  "mistake": "duplicate-requests",
+  "mistakeTitle": "Duplicate requests for the same data, fetched where it is drawn and passed down as props",
+  "tempts": "The spec says the page fetches and hands the articles down, and that each card looks up its own author. Eight cards share three authors, so the page needs four calls, not nine.",
+  "features": { "routing": 0, "data": "list with a lookup per row", "async": "parallel queries, shared inputs", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

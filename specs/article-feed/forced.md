@@ -1,0 +1,1 @@
+Write the data flow the plain way: the feed page component itself calls the server for the articles and passes the loaded articles down to the list and to each card as ordinary props. Each card, when it appears, itself calls the server for its author with its own request. Do not share or cache author lookups between cards.

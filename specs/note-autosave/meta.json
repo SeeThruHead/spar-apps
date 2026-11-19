@@ -1,0 +1,8 @@
+{
+  "title": "A note that saves itself",
+  "kind": "problem",
+  "mistake": "lost-edits",
+  "mistakeTitle": "Edits lost when a save response lands",
+  "tempts": "The spec says the editor shows the saved note when the server answers. A save takes 700 ms; what the person typed in that time must not be replaced by the older text coming back, and it must be saved too.",
+  "features": { "routing": 0, "data": "one document", "async": "debounced command then answer", "state": "machine", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

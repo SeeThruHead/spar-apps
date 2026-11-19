@@ -1,0 +1,1 @@
+Write the saving the plain way: keep the note's text in one place, and when the server answers a save, put the text the server returned into that place, so the editor shows exactly what the server holds.

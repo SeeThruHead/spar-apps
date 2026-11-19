@@ -1,0 +1,137 @@
+import { BunRuntime, BunServices } from "@effect/platform-bun"
+import { Console, Effect, FileSystem, Layer, Schema } from "effect"
+import { Argument, Command, Flag } from "effect/cli"
+import { Claude } from "./generate/Claude.ts"
+import { Builder } from "./Builder.ts"
+import { Corpus } from "./Corpus.ts"
+import { Generator } from "./generate/Generator.ts"
+import * as Paths from "./Paths.ts"
+import * as Dashboard from "./run/Dashboard.ts"
+import { Results, Run } from "./run/Results.ts"
+import { Engine, Runner } from "./run/Runner.ts"
+import * as Surface from "./run/Surface.ts"
+import { Shell } from "./Shell.ts"
+
+const corpus = Command.make("corpus").pipe(Command.withDescription("Generated Spar apps that verify Spar"))
+
+const generate = Command.make(
+  "generate",
+  {
+    specs: Argument.String("spec").pipe(Argument.withDescription("A folder under specs/"), Argument.atLeast(1)),
+    models: Flag.String("model").pipe(
+      Flag.withDescription("A model name for claude -p; repeat for several"),
+      Flag.atLeast(1),
+    ),
+    variant: Flag.Literals("variant", ["spar", "react", "forced"]).pipe(
+      Flag.withDescription(
+        "spar: LLMS.md and the spec. react: only the spec, written in React, for comparison. forced: Spar, and told to make the spec's mistake on purpose",
+      ),
+      Flag.withDefault("spar"),
+    ),
+  },
+  Effect.fn(function* ({ specs, models, variant }) {
+    const generator = yield* Generator
+    const wanted = specs.flatMap((spec) => models.map((model) => ({ spec, model, variant })))
+
+    yield* Effect.forEach(
+      wanted,
+      Effect.fnUntraced(function* (asked) {
+          const made = yield* generator.generate(asked)
+          const cost = made.attempts.reduce((sum, attempt) => sum + (attempt.spent?.costUsd ?? 0), 0)
+
+          yield* Console.log(
+            `${asked.spec} ${asked.model} ${asked.variant}: ${made.ok ? "builds" : "does not build"} after ${made.attempts.length} attempt(s), $${cost.toFixed(2)}, ${made.attempts.map((attempt) => attempt.built.stage).join(" > ")}`,
+          )
+      }),
+      { concurrency: 1, discard: true },
+    )
+  }),
+).pipe(Command.withDescription("Have a model write an app from its spec and LLMS.md, one at a time"))
+
+class ProcessesLeftRunning extends Schema.TaggedError<ProcessesLeftRunning, { readonly brand: unique symbol }>()(
+  "ProcessesLeftRunning",
+  { count: Schema.Finite },
+) {
+  override get message(): string {
+    return `${this.count} process(es) started by this run are still alive`
+  }
+}
+
+const stylesheet = `${Bun.env["HOME"] ?? ""}/.agents/shared/doc-style/trm-admin.css`
+
+const decodeTriage = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(Dashboard.Triaged)))
+
+const decodeRun = Schema.decodeUnknownEffect(Schema.fromJsonString(Run))
+
+const drawn = Effect.fnUntraced(function* (record: Run) {
+  const fs = yield* FileSystem.FileSystem
+  const results = yield* Results
+  const html = Dashboard.render({
+    run: record,
+    points: yield* results.points,
+    surface: Surface.names,
+    triage: yield* Effect.flatMap(fs.readFileString(`${Paths.repo}triage.json`), decodeTriage),
+    stylesheet: yield* fs.readFileString(stylesheet),
+    budgets: yield* Effect.flatMap(
+      fs.readFileString(`${Paths.repo}budgets.json`),
+      Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite))),
+    ),
+  })
+
+  yield* fs.writeFileString(`${Paths.results}/dashboard.html`, html)
+  yield* Console.log(`Dashboard written to ${Paths.results}/dashboard.html`)
+})
+
+const run = Command.make(
+  "run",
+  {
+    engines: Flag.Literals("engine", ["chromium", "firefox", "webkit"]).pipe(
+      Flag.withDescription("A browser engine; repeat for several. All three when left out"),
+      Flag.atLeast(0),
+    ),
+    explore: Flag.Int("explore").pipe(
+      Flag.withDescription("Seconds of random exploration per app with Bombadil; 0 skips it"),
+      Flag.withDefault(30),
+    ),
+    keep: Flag.Boolean("keep-builds").pipe(
+      Flag.withDescription("Test the builds that are there instead of building every app again"),
+      Flag.withDefault(false),
+    ),
+  },
+  Effect.fn(function* ({ engines, explore, keep }) {
+    const runner = yield* Runner
+    const wanted: ReadonlyArray<Engine> = engines.length === 0 ? ["chromium", "firefox", "webkit"] : engines
+    const record = yield* runner.run({ engines: wanted, exploreSeconds: explore, rebuild: !keep })
+
+    yield* drawn(record)
+    if (record.survivors === 0) return
+
+    return yield* new ProcessesLeftRunning({ count: record.survivors })
+  }),
+).pipe(Command.withDescription("Run every check on every built app, record the results and draw the dashboard"))
+
+const dashboard = Command.make(
+  "dashboard",
+  {},
+  Effect.fn(function* () {
+    const fs = yield* FileSystem.FileSystem
+    const record = yield* Effect.flatMap(fs.readFileString(`${Paths.results}/run.json`), decodeRun)
+
+    yield* drawn(record)
+  }),
+).pipe(Command.withDescription("Draw the dashboard again from the last run"))
+
+const shell = Shell.layerNoDeps.pipe(Layer.provide(BunServices.layer))
+
+const services = Layer.mergeAll(
+  Generator.layerNoDeps.pipe(Layer.provide(Claude.layerNoDeps)),
+  Runner.layerNoDeps.pipe(Layer.provide(Corpus.layerNoDeps)),
+).pipe(
+  Layer.provide(Builder.layerNoDeps),Layer.provideMerge(Results.layer), Layer.provideMerge(shell), Layer.provideMerge(BunServices.layer))
+
+corpus.pipe(
+  Command.withSubcommands([generate, run, dashboard]),
+  Command.run({ version: "0.1.0" }),
+  Effect.provide(services),
+  BunRuntime.runMain,
+)

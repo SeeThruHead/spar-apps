@@ -1,0 +1,25 @@
+{
+  "name": "@corpus/harness",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@effect/platform-bun": "4.1.4",
+    "effect": "4.1.4",
+    "playwright": "1.65.1",
+    "@effect/sql-sqlite-bun": "4.1.4",
+    "spar": "workspace:*",
+    "@spar/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.67.7",
+    "@types/bun": "1.4.3",
+    "typescript": "7.0.2",
+    "oxlint": "1.91.0",
+    "@spar/lint": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs -p tsconfig.json",
+    "corpus": "bun src/main.ts",
+    "lint": "effect-tsgo --tsrs-lint oxlint -c ../upstream/current/packages/lint/oxlintrc.json src"
+  }
+}

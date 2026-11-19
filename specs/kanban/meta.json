@@ -1,0 +1,5 @@
+{
+  "title": "Board (kanban with a limit, kept on the device)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "lists", "async": "none", "state": "machine", "ssr": false, "forms": true, "overlay": false, "durable": true }
+}

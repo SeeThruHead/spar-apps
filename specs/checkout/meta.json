@@ -1,0 +1,8 @@
+{
+  "title": "Cart and checkout",
+  "kind": "problem",
+  "mistake": "double-submit",
+  "mistakeTitle": "Double submit: the same order sent twice",
+  "tempts": "The spec's only protection is a disabled button. Two presses in the same moment, or Enter in the field and a press, both arrive before the button is disabled; the server must still receive one order.",
+  "features": { "routing": 0, "data": "list and totals", "async": "command then answer", "state": "machine", "ssr": false, "forms": true, "overlay": false, "durable": false }
+}

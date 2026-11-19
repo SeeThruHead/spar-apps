@@ -1,0 +1,5 @@
+{
+  "title": "Staff directory (CRUD admin)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "list", "async": "none", "state": "plain", "ssr": false, "forms": true, "overlay": true, "durable": false }
+}

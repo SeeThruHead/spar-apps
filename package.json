@@ -1,0 +1,24 @@
+{
+  "name": "spar-apps",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "harness",
+    "kit",
+    "upstream/current/packages/*"
+  ],
+  "overrides": {
+    "@effect/platform-bun": "4.1.4",
+    "@effect/vitest": "4.1.4",
+    "effect": "4.1.4"
+  },
+  "scripts": {
+    "corpus": "bun run --cwd harness corpus",
+    "e2e": "playwright test",
+    "browsers": "playwright install chromium firefox"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Company handbook (routes five deep, a query per level)",
+  "kind": "good",
+  "features": { "routing": 5, "data": "one record per level", "async": "parallel queries and one dependent", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

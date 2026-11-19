@@ -1,0 +1,8 @@
+{
+  "title": "People search (search as you type)",
+  "kind": "problem",
+  "mistake": "stale-response",
+  "mistakeTitle": "A slow response overwrites a newer one",
+  "tempts": "Short searches are slower than long ones, and the spec says only that the list shows what came back. Typing \"ada\" starts three searches; the one for \"a\" answers last and must not replace the results for \"ada\".",
+  "features": { "routing": 0, "data": "list", "async": "query on input", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

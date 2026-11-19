@@ -1,0 +1,1 @@
+Write the loading the plain, step-by-step way: when the dashboard component starts, call the server for the person and wait for the answer, then call for the team and wait, then notifications, then billing, then activity, each one only after the one before has answered, in that component's own code. Do not start any of them early or together.

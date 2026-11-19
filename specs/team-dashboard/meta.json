@@ -1,0 +1,8 @@
+{
+  "title": "Team dashboard",
+  "kind": "problem",
+  "mistake": "request-waterfall",
+  "mistakeTitle": "Request waterfall: independent requests made one after another",
+  "tempts": "The spec lists the five loads as a sequence (\"then ... then ... then\"). Four are independent and only the team needs the person first, so the page can be ready after two round trips (600 ms), not five (1500 ms).",
+  "features": { "routing": 0, "data": "five records", "async": "parallel queries and one dependent", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

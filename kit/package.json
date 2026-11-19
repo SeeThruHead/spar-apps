@@ -1,0 +1,29 @@
+{
+  "name": "@corpus/kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./bridge": "./tools/bridge.ts",
+    "./vite": "./src/vite.ts",
+    "./e2e": "./src/e2e.ts"
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs -p tsconfig.json",
+    "bombadil": "bombadil",
+    "lint": "effect-tsgo --tsrs-lint oxlint -c oxlintrc.json src tools perf bombadil"
+  },
+  "dependencies": {
+    "effect": "4.1.4",
+    "spar": "workspace:*"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.67.7",
+    "@types/bun": "1.4.3",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "@playwright/test": "1.65.1",
+    "@antithesishq/bombadil": "0.7.10",
+    "oxlint": "1.91.0",
+    "@spar/lint": "workspace:*"
+  }
+}

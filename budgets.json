@@ -1,0 +1,8 @@
+{
+  "scriptGzipBytes": 110000,
+  "firstContentfulPaintMs": 250,
+  "heapBytesAfterLoad": 12000000,
+  "heapGrowthBytesOver200Actions": 3000000,
+  "nextPageOverheadMs": 50,
+  "deepNavigationMs": 400
+}

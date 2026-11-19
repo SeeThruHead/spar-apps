@@ -1,0 +1,1 @@
+Write the search the plain way: on every keystroke, call the server with the text, and when an answer arrives put it on screen as the results. Do not cancel earlier searches, do not ignore late answers, and do not use anything that does either for you.

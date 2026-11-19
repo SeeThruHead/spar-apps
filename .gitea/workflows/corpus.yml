@@ -1,0 +1,47 @@
+name: corpus
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      spar:
+        description: Spar commit to test (default: the newest on main)
+        required: false
+
+concurrency:
+  group: corpus
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: boat
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: https://github.com/oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - name: Fetch Spar at the commit to test
+        run: |
+          git clone "$SPAR_REMOTE" upstream/src
+          commit=$(git -C upstream/src rev-parse --short "${{ inputs.spar || 'origin/main' }}")
+          git -C upstream/src checkout -q "$commit"
+          mv upstream/src "upstream/$commit"
+          ln -sfn "$commit" upstream/current
+        env:
+          SPAR_REMOTE: ${{ vars.SPAR_REMOTE }}
+      - name: Install
+        run: bun install
+      - name: Browsers
+        run: bun run browsers
+      - name: Build every app against this Spar and run every check
+        run: bun run corpus run --explore 30
+      - name: Keep the dashboard and the results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: corpus-results
+          path: |
+            results/dashboard.html
+            results/run.json
+            results/corpus.sqlite

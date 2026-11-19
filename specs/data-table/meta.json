@@ -1,0 +1,5 @@
+{
+  "title": "Orders table (filters, sort, pages in the address)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "paged table", "async": "query per page", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false, "searchParams": true }
+}

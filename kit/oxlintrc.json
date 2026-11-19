@@ -1,0 +1,17 @@
+{
+  "extends": [
+    "../upstream/current/packages/lint/oxlintrc.json"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/e2e.ts",
+        "perf/**",
+        "bombadil/**"
+      ],
+      "rules": {
+        "effecttsgo/global-json": "off"
+      }
+    }
+  ]
+}

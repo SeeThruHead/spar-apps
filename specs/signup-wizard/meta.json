@@ -1,0 +1,5 @@
+{
+  "title": "Sign-up wizard (async steps, a state machine)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "form", "async": "command then answer", "state": "machine", "ssr": false, "forms": true, "overlay": false, "durable": false }
+}

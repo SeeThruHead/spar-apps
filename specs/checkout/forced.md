@@ -1,0 +1,1 @@
+Write the checkout the plain way: pressing "Place order" calls the server straight away. The only protection against a second order is that the button is disabled while the order is being placed. Do not add any other check that an order is already being placed.

@@ -1,0 +1,1 @@
+The application you wrote under src/ does not build. The output of the failing step is in BUILD_ERRORS.txt in the current directory. Read it, read the files it names, and fix the code. Change only what is needed. The contract in CONTRACT.md and the behaviour in SPEC.md still hold.

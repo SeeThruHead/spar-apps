@@ -1,0 +1,1 @@
+Read CONTRACT.md, then LLMS.md, then SPEC.md, all in the current directory. Then write the application SPEC.md describes, under src/, as CONTRACT.md says. LLMS.md is long: read all of the guide, the routes and data part, the API reference and the state and server data part, and search the rest when you need an example.
