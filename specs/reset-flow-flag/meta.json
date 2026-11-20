@@ -1,0 +1,8 @@
+{
+  "title": "Counter with a slow reset (timed step)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "number", "async": "a timed step", "state": "machine (idle, resetting)", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "flow-guarded-by-a-flag",
+  "mistakeTitle": "A two-step flow guarded by a boolean flag instead of a state machine",
+  "tempts": "The spec describes a resetting flag checked only in Add one, and Reset and its finish as two independent steps. Read plainly, Reset starts a new 2-second call every time it is pressed and every answer zeroes the count, so a second press either restarts the wait or leaves a stray second finish that later wipes counts made after the first reset finished."
+}

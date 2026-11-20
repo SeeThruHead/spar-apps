@@ -1,0 +1,8 @@
+{
+  "title": "Start page with a time-of-day greeting (server-drawn dashboard)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list and count", "async": "query", "state": "plain", "ssr": true, "forms": false, "overlay": false, "durable": false },
+  "mistake": "server-render-differs-from-client",
+  "mistakeTitle": "The greeting and date are worked out again in the browser, so the page as sent and the page after takeover differ",
+  "tempts": "The spec says the greeting and date come from the current time on the local clock when the page is drawn. Reading the clock inside the drawing code means it is read once on the server and again in the browser when it takes the page over; when the two clocks disagree (another hour, another day, another time zone) the text the server sent no longer matches what the browser draws, causing a takeover mismatch and the greeting or date flipping. The server's values must be handed to the browser and reused."
+}

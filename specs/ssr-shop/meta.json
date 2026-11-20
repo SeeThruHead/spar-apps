@@ -1,0 +1,5 @@
+{
+  "title": "Shop drawn on the server (SSR with dependent queries)",
+  "kind": "good",
+  "features": { "routing": 2, "data": "list and record", "async": "queries, one dependent", "state": "plain", "ssr": true, "forms": false, "overlay": false, "durable": false }
+}
