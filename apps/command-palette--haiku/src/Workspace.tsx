@@ -1,36 +1,63 @@
-import { Effect, Stream, pipe } from "effect"
-import { Events, For, Handle, Reactive, Show, compose, withEffect, withStore } from "spar"
-import { CommandPalette } from "./Palette.tsx"
-import { WorkspaceStore } from "./WorkspaceStore.ts"
+import { Effect, Schema } from "effect"
+import {
+  Events,
+  For,
+  Reactive,
+  Show,
+  UiState,
+  compose,
+  withEffect,
+  withHandlers,
+  withStore,
+  withUiState,
+} from "spar"
+import { CommandPalette } from "./CommandPalette.tsx"
+import { type CommandName, WorkspaceStore } from "./WorkspaceStore.ts"
 
-const withTrigger = () => Effect.map(Handle.make, (trigger) => ({ trigger }))
-
-const withPalette = (props: { readonly paletteOpen: Reactive.Reactive<boolean> }) =>
-  Effect.map(pipe(props.paletteOpen, Reactive.when(CommandPalette, {})), (palette) => ({ palette }))
-
-export const Workspace = compose(
+export const Root = compose(
   withStore(WorkspaceStore, (store) => ({
     files: store.select.files,
-    theme: store.select.themeLine,
-    account: store.select.accountLine,
-    paletteOpen: store.select.paletteOpen,
-    toastShown: store.select.toastShown,
-    toastText: store.select.toastText,
-    open: store.commands.opened(),
+    themeLine: Reactive.map(store.select.theme, (theme) => `Theme: ${theme}`),
+    accountLine: Reactive.map(store.select.signedIn, (on) =>
+      on ? "Signed in as Ada Lovelace" : "Signed out",
+    ),
+    toastVisible: Reactive.map(store.select.toast, (text) => text !== null),
+    toastText: Reactive.map(store.select.toast, (text) => text ?? ""),
+    runCommand: (name: CommandName) => store.commands.commandRan(name),
   })),
-  withTrigger,
+  withUiState("paletteOpen", Schema.Boolean, false),
+  withUiState("returnFocus", Schema.Unknown, null),
+  withHandlers((props) => {
+    const openPalette = Effect.gen(function* () {
+      const open = yield* props.paletteOpen.get
+      if (open) {
+        return
+      }
+      const focused = yield* Effect.sync(() => document.activeElement)
+      yield* UiState.set(props.returnFocus, focused)
+      yield* UiState.set(props.paletteOpen, true)
+    })
+    const closePalette = Effect.gen(function* () {
+      const focus = yield* props.returnFocus.get
+      yield* UiState.set(props.paletteOpen, false)
+      yield* Effect.sync(() => (focus instanceof HTMLElement ? focus.focus() : undefined))
+    })
+    return {
+      openPalette,
+      closePalette,
+      runFromPalette: (name: CommandName) => Effect.andThen(closePalette, props.runCommand(name)),
+    }
+  }),
   withEffect((props) =>
     Events.onDocument("keydown", (event) =>
-      event.ctrlKey && event.key.toLowerCase() === "k" ? [Events.cancel(event), props.open] : [],
+      event.ctrlKey && event.key.toLowerCase() === "k"
+        ? Effect.andThen(
+            Effect.sync(() => event.preventDefault()),
+            props.openPalette,
+          )
+        : Effect.void,
     ),
   ),
-  withEffect((props) =>
-    props.paletteOpen.changes.pipe(
-      Stream.drop(1),
-      Stream.runForEach((open) => (open ? Effect.void : Handle.focus(props.trigger))),
-    ),
-  ),
-  withPalette,
 )((props) => (
   <main class="workspace">
     <h1>Workspace</h1>
@@ -39,14 +66,16 @@ export const Workspace = compose(
         {(file) => <li>{file}</li>}
       </For>
     </ul>
-    <p>{props.theme}</p>
-    <p>{props.account}</p>
-    <button type="button" ref={props.trigger} onClick={props.open}>
+    <p>{props.themeLine}</p>
+    <p>{props.accountLine}</p>
+    <button type="button" onClick={props.openPalette}>
       Command palette
     </button>
-    {props.palette}
-    <Show when={props.toastShown}>
-      <div role="status" aria-label="Notification">
+    <Show when={props.paletteOpen}>
+      <CommandPalette onRun={props.runFromPalette} onClose={props.closePalette} />
+    </Show>
+    <Show when={props.toastVisible}>
+      <div role="status" aria-label="Notification" class="toast">
         {props.toastText}
       </div>
     </Show>

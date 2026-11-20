@@ -1,140 +1,133 @@
-import { Effect, Schema, Stream, pipe } from "effect"
+import { Effect, Schema, Stream } from "effect"
 import {
   For,
   Handle,
   Reactive,
   Router,
   Show,
-  UiState,
-  View,
   compose,
   withEffect,
-  withHandlers,
   withProps,
-  withQuery,
   withStore,
   withUiState,
 } from "spar"
-import { AddDialog } from "./AddDialog.tsx"
-import { AddedStore, MonthQuery } from "./data.ts"
-import {
-  eventsOn,
-  initialDay,
-  isoOf,
-  mergeEvents,
-  monthName,
-  neighbour,
-  validMonth,
-  weekCount,
-} from "./dates.ts"
-import { GridRow } from "./GridRow.tsx"
-import type { CalEvent } from "./model.ts"
-import { NotFoundForMonth } from "./NotFound.tsx"
-import { monthRoute, todayParams } from "./routes.ts"
+import { AddEventDialog } from "./AddEventDialog.tsx"
+import { CalendarStore } from "./CalendarStore.ts"
+import { Week } from "./Day.tsx"
+import { eventsOn, dayLabel, headingOf, monthKey, offsetOf, daysIn, parseMonth, shiftMonth, todayDate, todayParams, weekdayNames, pad2 } from "./domain.ts"
+import type { DayItem, Months } from "./domain.ts"
+import { monthRoute } from "./routes.ts"
 
-type Shown = { readonly year: string; readonly month: string }
-
-const withSelected = (props: Shown) =>
-  Effect.map(
-    UiState.make("selected", Schema.Int, initialDay(Number(props.year), Number(props.month))),
-    (selected) => ({ selected }),
-  )
-
-const withAddButton = () => Effect.map(Handle.make, (addButton) => ({ addButton }))
-
-const withLinks = (props: Shown) =>
-  Effect.map(Effect.service(Router.Router), (router) => ({
-    previous: router.link(
-      monthRoute,
-      neighbour(Number(props.year), Number(props.month), -1),
-    ),
-    next: router.link(monthRoute, neighbour(Number(props.year), Number(props.month), 1)),
-    today: router.link(monthRoute, todayParams),
-  }))
-
-const withDerived = Effect.fnUntraced(function* (
-  props: Shown & {
-    readonly events: { readonly value: Reactive.Reactive<ReadonlyArray<CalEvent> | null> }
-    readonly added: Reactive.Reactive<ReadonlyArray<CalEvent>>
-    readonly selected: Reactive.Reactive<number>
-  },
-) {
-  const year = Number(props.year)
-  const month = Number(props.month)
-  const both = yield* Reactive.zip(props.events.value, props.added)
-  const monthEvents = Reactive.map(both, ([loaded, added]) =>
-    mergeEvents(year, month, loaded, added),
-  )
-  const picked = yield* Reactive.zip(monthEvents, props.selected)
-  const dayEvents = Reactive.map(picked, ([all, day]) => eventsOn(all, isoOf(year, month, day)))
-  const loading = Reactive.map(props.events.value, (loaded) => loaded === null)
-  const state = yield* Reactive.zip(loading, dayEvents)
+const withMonth = Effect.fnUntraced(function* (props: {
+  readonly year: string
+  readonly month: string
+}) {
+  const router = yield* Router.Router
+  const parsed = parseMonth(props.year, props.month) ?? { year: 2026, month: 11 }
+  const key = monthKey(parsed.year, parsed.month)
+  const inMonth = key === todayDate.slice(0, 7)
+  const weeks = Math.ceil((offsetOf(parsed.year, parsed.month) + daysIn(parsed.year, parsed.month)) / 7)
 
   return {
-    monthEvents,
-    dayEvents,
-    loading,
-    hasEvents: Reactive.map(state, ([isLoading, list]) => !isLoading && list.length > 0),
-    noEvents: Reactive.map(state, ([isLoading, list]) => !isLoading && list.length === 0),
+    yearNumber: parsed.year,
+    monthNumber: parsed.month,
+    monthId: key,
+    defaultDate: inMonth ? todayDate : `${key}-${pad2(1)}`,
+    heading: headingOf(parsed.year, parsed.month),
+    weekdays: weekdayNames,
+    weekRows: Array.from({ length: weeks }, (_, index) => ({ key: `w${index}` })),
+    prev: router.link(monthRoute, shiftMonth(parsed.year, parsed.month, -1)),
+    next: router.link(monthRoute, shiftMonth(parsed.year, parsed.month, 1)),
+    todayLink: router.link(monthRoute, todayParams),
   }
 })
 
-const MonthPageBase = compose(
+const dayOf = (months: Months, key: string, date: string) => {
+  const loaded = months[key]
+
+  return loaded === undefined ? null : eventsOn(loaded, date)
+}
+
+const withDerived = Effect.fnUntraced(function* (props: {
+  readonly monthId: string
+  readonly defaultDate: string
+  readonly picked: Reactive.Reactive<string>
+  readonly months: Reactive.Reactive<Months>
+}) {
+  const selectedDate = Reactive.map(props.picked, (picked) =>
+    picked === "" ? props.defaultDate : picked,
+  )
+  const both = yield* Reactive.zip(props.months, selectedDate)
+
+  return {
+    selectedDate,
+    loading: Reactive.map(props.months, (months) => months[props.monthId] === undefined),
+    eventsHeading: Reactive.map(selectedDate, (date) => `Events on ${dayLabel(date)}`),
+    dayItems: Reactive.map(both, ([months, date]): ReadonlyArray<DayItem> =>
+      (dayOf(months, props.monthId, date) ?? []).map((event, index) => ({
+        id: String(index),
+        text: `${event.time} ${event.title}`,
+      })),
+    ),
+    hasEvents: Reactive.map(both, ([months, date]) => (dayOf(months, props.monthId, date)?.length ?? 0) > 0),
+    noEvents: Reactive.map(both, ([months, date]) => dayOf(months, props.monthId, date)?.length === 0),
+  }
+})
+
+const withAddButton = () => Effect.map(Handle.make, (addButton) => ({ addButton }))
+
+const requestMonth = Effect.fnUntraced(function* (props: {
+  readonly yearNumber: number
+  readonly monthNumber: number
+}) {
+  const store = yield* CalendarStore
+  const asked = yield* store.select.requested.get
+
+  yield* store.commands.dialogClosed()
+  if (!asked.includes(monthKey(props.yearNumber, props.monthNumber))) {
+    yield* store.commands.monthRequested({ year: props.yearNumber, month: props.monthNumber })
+  }
+})
+
+const returnFocus = (props: {
+  readonly dialogOpen: Reactive.Reactive<boolean>
+  readonly addButton: Handle.Handle
+}) =>
+  Stream.runForEach(Stream.drop(Stream.changes(props.dialogOpen.changes), 1), (open) =>
+    open ? Effect.void : Handle.focus(props.addButton),
+  )
+
+export const MonthPage = compose(
   withProps({ year: Schema.String, month: Schema.String }),
-  withQuery("events", MonthQuery, (props) => ({
-    year: Number(props.year),
-    month: Number(props.month),
+  withUiState("picked", Schema.String, ""),
+  withMonth,
+  withStore(CalendarStore, (store) => ({
+    months: store.select.months,
+    dialogOpen: store.select.dialogOpen,
+    onOpen: store.commands.dialogOpened(),
   })),
-  withStore(AddedStore, (store) => ({ added: store.select.added })),
-  withSelected,
-  withUiState("open", Schema.Boolean, false),
-  withAddButton,
-  withLinks,
   withDerived,
-  withHandlers((props) => ({
-    yearNumber: Number(props.year),
-    monthNumber: Number(props.month),
-    title: `${monthName(Number(props.month))} ${Number(props.year)}`,
-    weeks: Array.from({ length: weekCount(Number(props.year), Number(props.month)) }, (_, i) => i),
-    heading: Reactive.map(
-      props.selected,
-      (day) => `Events on ${day} ${monthName(Number(props.month))} ${Number(props.year)}`,
-    ),
-    dayLabel: Reactive.map(
-      props.selected,
-      (day) => `${day} ${monthName(Number(props.month))} ${Number(props.year)}`,
-    ),
-    dateIso: Reactive.map(props.selected, (day) =>
-      isoOf(Number(props.year), Number(props.month), day),
-    ),
-    onOpen: UiState.set(props.open, true),
-    onClose: UiState.set(props.open, false),
-  })),
-  withEffect(
-    (props: { readonly open: Reactive.Reactive<boolean>; readonly addButton: Handle.Handle }) =>
-      Stream.runForEach(
-        Stream.filter(Stream.drop(props.open.changes, 1), (open) => !open),
-        () => Handle.focus(props.addButton),
-      ),
-  ),
+  withAddButton,
+  withEffect(requestMonth),
+  withEffect(returnFocus),
 )((props) => (
-  <main class="month">
-    <h1>{props.title}</h1>
-    <nav>
-      <a href={props.previous.href} onClick={props.previous.onClick}>
+  <section class="month">
+    <h1>{props.heading}</h1>
+    <div class="links">
+      <a href={props.prev.href} onClick={props.prev.onClick}>
         Previous month
-      </a>{" "}
+      </a>
       <a href={props.next.href} onClick={props.next.onClick}>
         Next month
-      </a>{" "}
-      <a href={props.today.href} onClick={props.today.onClick}>
+      </a>
+      <a href={props.todayLink.href} onClick={props.todayLink.onClick}>
         Today
       </a>
-    </nav>
+    </div>
     <Show when={props.loading}>
       <p role="status">Loading events</p>
     </Show>
-    <div role="grid" aria-label={props.title}>
+    <div role="grid" aria-label={props.heading} class="grid">
       <div role="row">
         <div role="columnheader">Mon</div>
         <div role="columnheader">Tue</div>
@@ -144,15 +137,14 @@ const MonthPageBase = compose(
         <div role="columnheader">Sat</div>
         <div role="columnheader">Sun</div>
       </div>
-      <For each={props.weeks} by={(week) => String(week)}>
+      <For each={props.weekRows} by={(week) => week.key}>
         {(_week, key) => (
-          <GridRow
-            week={Number(key)}
+          <Week
             year={props.yearNumber}
             month={props.monthNumber}
-            selected={props.selected}
-            events={props.monthEvents}
-            onSelect={(day) => UiState.set(props.selected, day)}
+            index={Number(key.slice(1))}
+            defaultDate={props.defaultDate}
+            picked={props.picked}
           />
         )}
       </For>
@@ -160,26 +152,19 @@ const MonthPageBase = compose(
     <button type="button" ref={props.addButton} disabled={props.loading} onClick={props.onOpen}>
       Add event
     </button>
-    <section>
-      <h2>{props.heading}</h2>
-      <Show when={props.hasEvents}>
-        <ul role="list" aria-label="Events">
-          <For each={props.dayEvents} by={(event) => String(event.id)}>
-            {(event) => <li>{Reactive.map(event, (now) => `${now.time} ${now.title}`)}</li>}
-          </For>
-        </ul>
-      </Show>
-      <Show when={props.noEvents}>
-        <p>No events</p>
-      </Show>
-    </section>
-    <Show when={props.open}>
-      <AddDialog date={props.dateIso} label={props.dayLabel} onClose={props.onClose} />
+    <Show when={props.dialogOpen}>
+      <AddEventDialog date={props.selectedDate} />
     </Show>
-  </main>
+    <h2>{props.eventsHeading}</h2>
+    <Show when={props.hasEvents}>
+      <ul role="list" aria-label="Events">
+        <For each={props.dayItems} by={(item) => item.id}>
+          {(item) => <li>{Reactive.map(item, (now) => now.text)}</li>}
+        </For>
+      </ul>
+    </Show>
+    <Show when={props.noEvents}>
+      <p>No events</p>
+    </Show>
+  </section>
 ))
-
-export const MonthPage = pipe(
-  MonthPageBase,
-  View.branch((props) => !validMonth(props.year, props.month), NotFoundForMonth),
-)

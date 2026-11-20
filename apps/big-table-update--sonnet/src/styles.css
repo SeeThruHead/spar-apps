@@ -1,14 +1,14 @@
-main {
+.ticker {
   font-family: sans-serif;
   padding: 1rem;
 }
 
-table {
+.ticker table {
   border-collapse: collapse;
 }
 
-th,
-td {
+.ticker th,
+.ticker td {
   padding: 0.15rem 0.6rem;
   text-align: left;
 }

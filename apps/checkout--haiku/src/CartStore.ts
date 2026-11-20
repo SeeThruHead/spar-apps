@@ -1,8 +1,7 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Line } from "./domain.ts"
-import { OrdersQuery } from "./Orders.ts"
-import { CheckoutServer } from "./server/Server.ts"
+import { Line } from "./model.ts"
+import { Server } from "./server/Server.ts"
 
 const State = Schema.Struct({
   lines: Schema.Array(Line),
@@ -21,45 +20,53 @@ const initialState: State = {
   placed: null,
 }
 
-const changed = (lines: ReadonlyArray<Line>, name: string, by: number): ReadonlyArray<Line> =>
-  lines
-    .map((line) => (line.name === name ? { ...line, quantity: line.quantity + by } : line))
-    .filter((line) => line.quantity > 0)
-
 const totalOf = (lines: ReadonlyArray<Line>): number =>
   lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
 
-const placedText = (placed: number | null): string =>
-  placed === null ? "" : `Order ${placed} placed`
+const addOne = (lines: ReadonlyArray<Line>, name: string): ReadonlyArray<Line> =>
+  lines.map((line) => (line.name === name ? { ...line, quantity: line.quantity + 1 } : line))
 
-const orderStateOf = (state: State): string =>
-  state.phase === "placing" ? "Placing order" : placedText(state.placed)
+const removeOne = (lines: ReadonlyArray<Line>, name: string): ReadonlyArray<Line> =>
+  lines.flatMap((line): ReadonlyArray<Line> => {
+    if (line.name !== name) return [line]
+    if (line.quantity <= 1) return []
+    return [{ ...line, quantity: line.quantity - 1 }]
+  })
 
-export class CartStore extends Store.Tag<CartStore>()("checkout/CartStore", {
+const placeRefusal = (state: State, payload: { readonly email: string }): string | null => {
+  if (state.lines.length === 0) return "Your cart is empty"
+  if (state.phase === "placing") return "An order is already being placed"
+  if (!payload.email.includes("@")) return "Email must contain @"
+  return null
+}
+
+const orderStateOf = (state: State): string => {
+  if (state.phase === "placing") return "Placing order"
+  if (state.placed === null) return ""
+  return `Order ${state.placed} placed`
+}
+
+export class CartStore extends Store.Tag<CartStore>()("checkout/Cart", {
   state: State,
   initialState,
   actions: {
     added: Store.action(Schema.String, (state: State, name: string): State => ({
       ...state,
-      lines: changed(state.lines, name, 1),
+      lines: addOne(state.lines, name),
     })),
     removed: Store.action(Schema.String, (state: State, name: string): State => ({
       ...state,
-      lines: changed(state.lines, name, -1),
+      lines: removeOne(state.lines, name),
     })),
-    orderRequested: Store.action(
-      Schema.Void,
+    placeClicked: Store.action(
+      Schema.Struct({ email: Schema.String }),
       (state: State): State => ({ ...state, phase: "placing" }),
-      (state) => (state.lines.length === 0 ? "Your cart is empty" : null),
+      placeRefusal,
     ),
     placed: Store.action(
       Schema.Int,
-      (state: State, number: number): State => ({
-        ...state,
-        lines: [],
-        phase: "idle",
-        placed: number,
-      }),
+      (_state: State, number: number): State => ({ lines: [], phase: "idle", placed: number }),
+      (state) => (state.phase === "placing" ? null : "No order is being placed"),
     ),
   },
   selectors: {
@@ -70,20 +77,12 @@ export class CartStore extends Store.Tag<CartStore>()("checkout/CartStore", {
   },
 }) {}
 
-export const placeOrder = Store.afterLeading(
-  CartStore.actions.orderRequested,
+export const placeOrder = Store.after(
+  CartStore.actions.placeClicked,
   Effect.fnUntraced(function* (_payload, state: State, send) {
-    const server = yield* CheckoutServer
+    const server = yield* Server
+    const order = yield* server.placeOrder({ lines: state.lines, total: totalOf(state.lines) })
 
-    const placed = yield* Effect.orDie(
-      server.placeOrder({ lines: state.lines, total: totalOf(state.lines) }),
-    )
-
-    yield* send(CartStore.actions.placed, placed.number)
+    yield* send(CartStore.actions.placed, order.number)
   }),
 )
-
-export const CartStoreLive = CartStore.layer([
-  placeOrder,
-  OrdersQuery.invalidatedBy(CartStore.actions.placed),
-])

@@ -16,19 +16,21 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 10vh;
+  padding-top: 15vh;
 }
 
 .palette {
-  background: #fff;
+  background: white;
+  color: black;
   width: 24rem;
-  padding: 1rem;
-  border-radius: 8px;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
 }
 
 .palette input {
   width: 100%;
   box-sizing: border-box;
+  padding: 0.5rem;
 }
 
 .palette ul {
@@ -37,21 +39,21 @@ body {
   padding: 0;
 }
 
-.palette li {
-  padding: 0.4rem 0.6rem;
+.option {
+  padding: 0.4rem 0.5rem;
   cursor: pointer;
 }
 
-.palette li[aria-selected="true"] {
-  background: #dbeafe;
+.option.current {
+  background: #dde8ff;
 }
 
 .toast {
   position: fixed;
   bottom: 1rem;
   right: 1rem;
-  background: #111;
-  color: #fff;
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
+  background: #222;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
 }

@@ -1,68 +1,54 @@
-import { Context, Duration, Effect, Layer, Ref } from "effect"
+import { Context, Effect, Layer, Ref, Schema } from "effect"
+import { Problem, problem } from "../contact.ts"
+import type { Values } from "../contact.ts"
 
-export type Message = {
-  readonly name: string
-  readonly email: string
-  readonly topic: string
-  readonly message: string
+export class ContactRejected extends Schema.TaggedError<
+  ContactRejected,
+  { readonly brand: unique symbol }
+>()("ContactRejected", { problems: Schema.Array(Problem) }) {}
+
+const blockedDomains = ["blocked.test", "spam.test"]
+
+const spamPhrases = ["free money", "click here"]
+
+const serverProblems = (values: Values): ReadonlyArray<Problem> => {
+  const domain = values.email.slice(values.email.indexOf("@") + 1).toLowerCase()
+  const text = values.message.toLowerCase()
+
+  return [
+    ...(blockedDomains.includes(domain)
+      ? [problem("email", "This email domain is not accepted")]
+      : []),
+    ...(spamPhrases.some((phrase) => text.includes(phrase))
+      ? [problem("message", "This message looks like spam")]
+      : []),
+  ]
 }
-
-export type Answer =
-  | { readonly accepted: true; readonly reference: string }
-  | { readonly accepted: false; readonly problems: Readonly<Record<string, string>> }
-
-const blockedDomains: ReadonlyArray<string> = ["blocked.test", "spam.test"]
-
-const spamPhrases: ReadonlyArray<string> = ["free money", "click here"]
-
-const domainOf = (email: string): string => email.slice(email.lastIndexOf("@") + 1).toLowerCase()
-
-const emailProblems = (email: string): Readonly<Record<string, string>> =>
-  blockedDomains.includes(domainOf(email)) ? { email: "This email domain is not accepted" } : {}
-
-const messageProblems = (text: string): Readonly<Record<string, string>> =>
-  spamPhrases.some((phrase) => text.toLowerCase().includes(phrase))
-    ? { message: "This message looks like spam" }
-    : {}
-
-const problemsOf = (message: Message): Readonly<Record<string, string>> => ({
-  ...emailProblems(message.email),
-  ...messageProblems(message.message),
-})
-
-const rejected = (problems: Readonly<Record<string, string>>): Answer => ({
-  accepted: false,
-  problems,
-})
-
-const accepted = (reference: string): Answer => ({ accepted: true, reference })
 
 export class ContactServer extends Context.Service<
   ContactServer,
   {
-    readonly sendMessage: (message: Message) => Effect.Effect<Answer>
+    readonly sendMessage: (values: Values) => Effect.Effect<string, ContactRejected>
   }
 >()("contact/ContactServer") {
   static readonly layer = Layer.effect(
     ContactServer,
     Effect.gen(function* () {
-      const next = yield* Ref.make(1001)
+      const sent = yield* Ref.make(0)
 
-      const sendMessage = (message: Message): Effect.Effect<Answer> =>
-        Effect.gen(function* () {
-          yield* Effect.sleep(Duration.millis(400))
-          const problems = problemsOf(message)
+      const sendMessage = Effect.fn("ContactServer.sendMessage")(function* (values: Values) {
+        yield* Effect.sleep("400 millis")
 
-          if (Object.keys(problems).length > 0) {
-            return rejected(problems)
-          }
+        const problems = serverProblems(values)
 
-          const number = yield* Ref.getAndUpdate(next, (current) => current + 1)
+        if (problems.length > 0) return yield* new ContactRejected({ problems })
 
-          return accepted(`REF-${number}`)
-        })
+        const count = yield* Ref.updateAndGet(sent, (n) => n + 1)
 
-      return { sendMessage }
+        return `REF-${1000 + count}`
+      })
+
+      return ContactServer.of({ sendMessage })
     }),
   )
 }

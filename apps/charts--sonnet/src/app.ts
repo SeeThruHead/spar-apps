@@ -1,12 +1,11 @@
+import "./styles.css"
 import { Layer } from "effect"
 import { Router } from "spar"
-import "./styles.css"
 import { SalesQuery } from "./SalesQuery.ts"
-import { SalesServer } from "./server/SalesServer.ts"
-import { Shell } from "./Shell.tsx"
+import { Server } from "./server/Server.ts"
 
-export const Root = Shell
+export { Root } from "./Shell.tsx"
 
-export const layer = Layer.mergeAll(SalesQuery.live, Router.Router.layerBrowser).pipe(
-  Layer.provideMerge(SalesServer.layer),
+export const layer = SalesQuery.live.pipe(
+  Layer.provideMerge(Layer.mergeAll(Server.layer, Router.Router.layerBrowser)),
 )

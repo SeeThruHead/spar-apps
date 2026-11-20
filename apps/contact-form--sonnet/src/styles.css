@@ -5,19 +5,9 @@ main {
 }
 
 .field {
+  display: flex;
+  flex-direction: column;
   margin-bottom: 1rem;
-}
-
-label {
-  display: block;
-}
-
-input,
-select,
-textarea {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
 }
 
 [aria-invalid="true"] {

@@ -1,0 +1,22 @@
+body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+
+section[role="region"] {
+  border: 1px solid #ccc;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

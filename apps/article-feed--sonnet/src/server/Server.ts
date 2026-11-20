@@ -1,7 +1,8 @@
 import { Context, Effect, Layer, SubscriptionRef } from "effect"
-import type { Article, Author } from "../domain.ts"
+import { Reactive } from "spar"
+import type { Article, Author } from "../api.ts"
 
-const all: ReadonlyArray<Article> = [
+const articles: ReadonlyArray<Article> = [
   { id: 1, title: "Typed routes", authorId: "ada" },
   { id: 2, title: "Queries without waterfalls", authorId: "grace" },
   { id: 3, title: "A store is a state machine", authorId: "ada" },
@@ -12,7 +13,7 @@ const all: ReadonlyArray<Article> = [
   { id: 8, title: "Keyed lists", authorId: "grace" },
 ]
 
-const names: Record<string, string> = {
+const names: Readonly<Record<string, string>> = {
   ada: "Ada Lovelace",
   grace: "Grace Hopper",
   alan: "Alan Turing",
@@ -21,24 +22,24 @@ const names: Record<string, string> = {
 export class Server extends Context.Service<
   Server,
   {
-    readonly calls: SubscriptionRef.SubscriptionRef<number>
     readonly articles: Effect.Effect<ReadonlyArray<Article>>
     readonly author: (authorId: string) => Effect.Effect<Author>
+    readonly calls: Reactive.Reactive<number>
   }
->()("articles/Server") {
+>()("feed/Server") {
   static readonly layer = Layer.effect(
     Server,
     Effect.gen(function* () {
-      const calls = yield* SubscriptionRef.make(0)
-      const counted = SubscriptionRef.update(calls, (count) => count + 1)
+      const count = yield* SubscriptionRef.make(0)
+      const counted = SubscriptionRef.update(count, (all) => all + 1)
 
       return Server.of({
-        calls,
-        articles: Effect.as(Effect.andThen(Effect.sleep("200 millis"), counted), all),
+        articles: Effect.andThen(Effect.sleep("200 millis"), counted).pipe(Effect.as(articles)),
         author: (authorId) =>
-          Effect.as(Effect.andThen(Effect.sleep("200 millis"), counted), {
-            name: names[authorId] ?? authorId,
-          }),
+          Effect.andThen(Effect.sleep("200 millis"), counted).pipe(
+            Effect.as({ name: names[authorId] ?? authorId }),
+          ),
+        calls: Reactive.fromSubscriptionRef(count),
       })
     }),
   )

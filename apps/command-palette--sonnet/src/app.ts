@@ -1,7 +1,7 @@
 import "./styles.css"
+import { AppStore, clearToast } from "./AppStore.ts"
 import { Workspace } from "./Workspace.tsx"
-import { WorkspaceStore, toastExpires } from "./WorkspaceStore.ts"
 
 export const Root = Workspace
 
-export const layer = WorkspaceStore.layer([toastExpires])
+export const layer = AppStore.layer([clearToast])

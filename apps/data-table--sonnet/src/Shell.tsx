@@ -1,17 +1,19 @@
 import { Effect } from "effect"
-import { Router, View, compose } from "spar"
-import { OrdersPageView } from "./Orders.tsx"
-import { ordersRoute } from "./routes.ts"
+import { Router, compose, withHandlers } from "spar"
+import { ordersRoute } from "./Orders.ts"
+import { OrdersPage } from "./OrdersPage.tsx"
 
-const MissingView = View.make("Missing", {}, () => <p>Page not found</p>)
+const NotFound = compose(withHandlers(() => ({ message: "Not found" })))((props) => (
+  <p>{props.message}</p>
+))
 
 const withPage = () =>
   Effect.map(
     Router.outlet({
-      routes: [Router.live(ordersRoute, OrdersPageView)],
-      otherwise: MissingView,
+      routes: [Router.live(ordersRoute, OrdersPage)],
+      otherwise: NotFound,
     }),
     (page) => ({ page }),
   )
 
-export const Shell = compose(withPage)((props) => <div class="shell">{props.page}</div>)
+export const Shell = compose(withPage)((props) => <main>{props.page}</main>)

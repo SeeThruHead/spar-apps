@@ -1,0 +1,25 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  color: #1d1d1f;
+}
+
+header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #ddd;
+}
+
+main {
+  padding: 1rem 2rem;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+}

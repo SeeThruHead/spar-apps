@@ -2,11 +2,10 @@ import { Layer } from "effect"
 import { Router } from "spar"
 import "./styles.css"
 import { OrdersQuery } from "./OrdersQuery.ts"
-import { OrdersServer } from "./server/OrdersServer.ts"
-import { Root as Page } from "./Root.tsx"
+import { Orders } from "./server/orders.ts"
 
-export const Root = Page
+export { Root } from "./OrdersPage.tsx"
 
 export const layer = Layer.mergeAll(OrdersQuery.live, Router.Router.layerBrowser).pipe(
-  Layer.provide(OrdersServer.layer),
+  Layer.provide(Orders.layer),
 )

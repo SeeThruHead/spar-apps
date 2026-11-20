@@ -1,10 +1,6 @@
-import { Layer } from "effect"
-import { KeyValueStore } from "effect/persistence"
-import { DocStore, HistoryStore } from "./document.ts"
-import { Editor } from "./Editor.tsx"
+import "./styles.css"
+import { DocumentPage } from "./DocumentPage.tsx"
+import { documentLayer } from "./DocumentStore.ts"
 
-export const Root = Editor
-
-export const layer = Layer.merge(DocStore.layerDurable({}), HistoryStore.layer()).pipe(
-  Layer.provide(KeyValueStore.layerStorage(() => localStorage)),
-)
+export const Root = DocumentPage
+export const layer = documentLayer

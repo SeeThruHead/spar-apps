@@ -1,47 +1,42 @@
 import { Context, Effect, Layer, Ref } from "effect"
+import { Incoming, SendFailed } from "../api.ts"
 
-export type Incoming = {
-  readonly id: string
-  readonly author: string
-  readonly text: string
-}
+const first: Incoming = { author: "Tomas", text: "Has anyone seen the release notes?" }
+const second: Incoming = { author: "Mira", text: "They are in the shared folder." }
+const third: Incoming = { author: "Priya", text: "Thanks, found them." }
+const fourth: Incoming = { author: "Tomas", text: "Lunch at noon?" }
 
-const pushed: ReadonlyArray<{ readonly author: string; readonly text: string }> = [
-  { author: "Tomas", text: "Has anyone seen the release notes?" },
-  { author: "Mira", text: "They are in the shared folder." },
-  { author: "Priya", text: "Thanks, found them." },
-  { author: "Tomas", text: "Lunch at noon?" },
-]
+// Push number 1 is the first message, and after the fourth the order starts again.
+const pushedAt = (push: number): Incoming =>
+  push % 4 === 1 ? first : push % 4 === 2 ? second : push % 4 === 3 ? third : fourth
 
 export class ChatServer extends Context.Service<
   ChatServer,
   {
-    readonly send: (text: string) => Effect.Effect<boolean>
+    readonly send: (text: string) => Effect.Effect<void, SendFailed>
     readonly incoming: Effect.Effect<Incoming>
   }
 >()("chat/ChatServer") {
   static readonly layer = Layer.effect(
     ChatServer,
     Effect.gen(function* () {
-      const sends = yield* Ref.make(0)
+      const calls = yield* Ref.make(0)
       const pushes = yield* Ref.make(0)
 
+      // Calls 1, 2, 3, ... ; every third call fails.
       const send = Effect.fn("ChatServer.send")(function* (_text: string) {
-        const call = yield* Ref.updateAndGet(sends, (count) => count + 1)
+        const call = yield* Ref.updateAndGet(calls, (count) => count + 1)
 
         yield* Effect.sleep("500 millis")
 
-        return call % 3 !== 0
+        if (call % 3 === 0) return yield* new SendFailed()
       })
 
-      const incoming = Effect.gen(function* () {
-        yield* Effect.sleep("2000 millis")
-
-        const count = yield* Ref.updateAndGet(pushes, (n) => n + 1)
-        const next = pushed[(count - 1) % pushed.length]
-
-        return { id: crypto.randomUUID(), author: next?.author ?? "", text: next?.text ?? "" }
-      })
+      // Each push arrives 2 seconds after the previous one, the first 2 seconds after the page loads.
+      const incoming = Effect.andThen(
+        Effect.sleep("2 seconds"),
+        Effect.map(Ref.updateAndGet(pushes, (count) => count + 1), pushedAt),
+      )
 
       return ChatServer.of({ send, incoming })
     }),

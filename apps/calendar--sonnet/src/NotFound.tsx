@@ -1,21 +1,14 @@
-import { Effect, Schema } from "effect"
-import { Router, compose, withProps } from "spar"
-import { monthRoute, todayParams } from "./routes.ts"
+import { Router, compose, withStore } from "spar"
+import { todayParams } from "./domain.ts"
+import { monthRoute } from "./routes.ts"
 
-const withToday = () =>
-  Effect.map(Effect.service(Router.Router), (router) => ({
-    today: router.link(monthRoute, todayParams),
-  }))
-
-export const NotFoundBody = compose(withToday)((props) => (
-  <main>
+export const NotFound = compose(
+  withStore(Router.Router, (router) => ({ today: router.link(monthRoute, todayParams) })),
+)((props) => (
+  <section>
     <h1>Page not found</h1>
     <a href={props.today.href} onClick={props.today.onClick}>
       Go to today
     </a>
-  </main>
+  </section>
 ))
-
-export const NotFoundForMonth = compose(
-  withProps({ year: Schema.String, month: Schema.String }),
-)(() => <NotFoundBody />)

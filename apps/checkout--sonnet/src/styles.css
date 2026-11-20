@@ -3,3 +3,7 @@ main {
   margin: 2rem auto;
   font-family: sans-serif;
 }
+
+[role="alert"] {
+  color: #b00020;
+}

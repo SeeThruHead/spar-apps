@@ -1,9 +1,12 @@
 import { Layer } from "effect"
 import "./styles.css"
-import { Ticker } from "./Ticker.tsx"
-import { Market } from "./server/Market.ts"
-import { TickerStore, feeds } from "./TickerStore.ts"
+import { ListingQuery } from "./ListingQuery.ts"
+import { Server } from "./server/Server.ts"
+import { TickerStore } from "./TickerStore.ts"
+import { TickerPage } from "./Ticker.tsx"
 
-export const Root = Ticker
+export const Root = TickerPage
 
-export const layer = TickerStore.layer([feeds]).pipe(Layer.provide(Market.layer))
+export const layer = Layer.mergeAll(TickerStore.layer(), ListingQuery.live).pipe(
+  Layer.provideMerge(Server.layer),
+)

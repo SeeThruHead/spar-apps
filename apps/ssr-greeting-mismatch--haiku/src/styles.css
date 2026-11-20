@@ -1,0 +1,12 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+section {
+  margin: 1rem 0;
+}
+
+button:disabled {
+  opacity: 0.6;
+}

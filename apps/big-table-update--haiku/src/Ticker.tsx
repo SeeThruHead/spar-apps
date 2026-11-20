@@ -1,80 +1,121 @@
-import { Effect, Schema } from "effect"
-import { For, Reactive, Show, UiState, compose, withEffect, withStore } from "spar"
+import { Effect, Schema, Stream } from "effect"
+import {
+  For,
+  Reactive,
+  Show,
+  UiState,
+  compose,
+  withEffect,
+  withEffectProps,
+  withQuery,
+  withStore,
+  withUiState,
+} from "spar"
+import type { Listing } from "./server/Server.ts"
+import { Server } from "./server/Server.ts"
+import { ListingQuery } from "./ListingQuery.ts"
+import { changeText, matchesOf, money } from "./stocks.ts"
 import { TickerStore } from "./TickerStore.ts"
-import { changeText, cents } from "./stocks.ts"
 
-const withFilter = Effect.fnUntraced(function* () {
-  const store = yield* TickerStore
-  const filter = yield* UiState.make("filter", Schema.String, "")
+const isLoaded = (found: ReadonlyArray<Listing> | null): found is ReadonlyArray<Listing> =>
+  found !== null
 
-  return {
-    filter,
-    onFilter: (typed: string) => [UiState.set(filter, typed), store.commands.filterChanged(typed)],
-  }
-})
-
-export const Ticker = compose(
+export const TickerPage = compose(
+  withQuery("listing", ListingQuery, () => undefined),
   withStore(TickerStore, (store) => ({
-    status: store.select.status,
-    updates: store.select.updates,
-    count: store.select.count,
-    shown: store.select.shown,
-    noMatch: store.select.noMatch,
-    opened: store.commands.opened(),
+    stocks: store.select.stocks,
+    loaded: store.select.loaded,
+    updateCount: store.select.updates,
   })),
-  withFilter,
-  withEffect((props) => props.opened),
+  withUiState("filter", Schema.String, ""),
+  withEffectProps(
+    Effect.fnUntraced(function* (props) {
+      const shown = yield* Reactive.zip(props.stocks, props.filter)
+      const matches = Reactive.map(shown, ([stocks, text]) => matchesOf(stocks, text))
+
+      return {
+        rows: Reactive.map(matches, (found) => found.rows),
+        noneMatch: Reactive.map(matches, (found) => found.noneMatch),
+        shownCount: Reactive.map(matches, (found) => String(found.rows.length)),
+        status: Reactive.map(props.loaded, (ready) => (ready ? "Live" : "Loading stocks…")),
+        updatesText: Reactive.map(props.updateCount, (count) => String(count)),
+        onFilter: (typed: string) => UiState.set(props.filter, typed),
+      }
+    }),
+  ),
+  withEffect((props) =>
+    Effect.gen(function* () {
+      const store = yield* TickerStore
+      const server = yield* Effect.service(Server)
+
+      yield* props.listing.value.changes.pipe(
+        Stream.filter(isLoaded),
+        Stream.take(1),
+        Stream.runForEach((listing) =>
+          Effect.andThen(
+            store.commands.loaded(listing),
+            Stream.runForEach(server.prices, (update) => store.commands.priceUpdated(update)),
+          ),
+        ),
+      )
+    }),
+  ),
 )((props) => (
-  <section>
+  <main class="ticker">
     <h1>Stock ticker</h1>
     <p>
       <span role="status" aria-label="Feed status">
         {props.status}
       </span>{" "}
       <span role="status" aria-label="Updates received">
-        {props.updates}
+        {props.updatesText}
       </span>{" "}
       <span role="status" aria-label="Rows shown">
-        {props.count}
+        {props.shownCount}
       </span>
     </p>
     <p>
-      <label>
-        Filter{" "}
-        <input
-          type="text"
-          aria-label="Filter"
-          value={props.filter}
-          onInput={(event) => props.onFilter(event.currentTarget.value)}
-        />
-      </label>
+      <input
+        type="text"
+        aria-label="Filter"
+        value={props.filter}
+        onInput={(event) => props.onFilter(event.currentTarget.value)}
+      />
     </p>
     <table aria-label="Stocks">
       <thead>
         <tr>
-          <th scope="col">Symbol</th>
-          <th scope="col">Name</th>
-          <th scope="col">Price</th>
-          <th scope="col">Change</th>
+          <th role="columnheader" scope="col">
+            Symbol
+          </th>
+          <th role="columnheader" scope="col">
+            Name
+          </th>
+          <th role="columnheader" scope="col">
+            Price
+          </th>
+          <th role="columnheader" scope="col">
+            Change
+          </th>
         </tr>
       </thead>
       <tbody>
-        <For each={props.shown} by={(stock) => stock.symbol}>
+        <For each={props.rows} by={(stock) => stock.symbol}>
           {(stock) => (
             <tr>
-              <th scope="row" role="rowheader">
+              <th role="rowheader" scope="row">
                 {Reactive.map(stock, (now) => now.symbol)}
               </th>
               <td>{Reactive.map(stock, (now) => now.name)}</td>
-              <td>{Reactive.map(stock, (now) => cents(now.price))}</td>
+              <td>{Reactive.map(stock, (now) => money(now.price))}</td>
               <td>{Reactive.map(stock, (now) => changeText(now.price - now.startPrice))}</td>
             </tr>
           )}
         </For>
       </tbody>
     </table>
-    <Show when={props.noMatch}>
+    <Show when={props.noneMatch}>
       <p>No stocks match</p>
     </Show>
-  </section>
+  </main>
 ))

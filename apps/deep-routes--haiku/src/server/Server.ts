@@ -1,21 +1,22 @@
 import { Context, Effect, Layer, Schema } from "effect"
 
-export class HandbookUnreachable extends Schema.TaggedError<
-  HandbookUnreachable,
+export class ServerUnreachable extends Schema.TaggedError<
+  ServerUnreachable,
   { readonly brand: unique symbol }
->()("HandbookUnreachable", {}) {}
+>()("ServerUnreachable", {}) {}
 
 export const Named = Schema.Struct({ name: Schema.String })
 
 export type Named = typeof Named.Type
 
-export const Doc = Schema.Struct({ title: Schema.String, authorId: Schema.String })
+export const DocInfo = Schema.Struct({ title: Schema.String, authorId: Schema.String })
 
-export type Doc = typeof Doc.Type
+export type DocInfo = typeof DocInfo.Type
 
-const capitalize = (id: string): string => `${id.charAt(0).toUpperCase()}${id.slice(1)}`
+const capitalise = (id: string): string => id.charAt(0).toUpperCase() + id.slice(1)
 
-const answer = <A>(value: A): Effect.Effect<A> => Effect.as(Effect.sleep("300 millis"), value)
+const startsAtoM = (id: string): boolean =>
+  id.charAt(0).toLowerCase() >= "a" && id.charAt(0).toLowerCase() <= "m"
 
 export class Server extends Context.Service<
   Server,
@@ -24,24 +25,26 @@ export class Server extends Context.Service<
     readonly department: (id: string) => Effect.Effect<Named>
     readonly team: (id: string) => Effect.Effect<Named>
     readonly member: (id: string) => Effect.Effect<Named>
-    readonly document: (id: string) => Effect.Effect<Doc>
+    readonly document: (id: string) => Effect.Effect<DocInfo>
     readonly author: (authorId: string) => Effect.Effect<Named>
   }
 >()("handbook/Server") {
   static readonly layer = Layer.succeed(
     Server,
     Server.of({
-      company: (id) => answer({ name: capitalize(id) }),
-      department: (id) => answer({ name: capitalize(id) }),
-      team: (id) => answer({ name: capitalize(id) }),
-      member: (id) => answer({ name: capitalize(id) }),
+      company: (id) => Effect.as(Effect.sleep("300 millis"), { name: capitalise(id) }),
+      department: (id) => Effect.as(Effect.sleep("300 millis"), { name: capitalise(id) }),
+      team: (id) => Effect.as(Effect.sleep("300 millis"), { name: capitalise(id) }),
+      member: (id) => Effect.as(Effect.sleep("300 millis"), { name: capitalise(id) }),
       document: (id) =>
-        answer({
-          title: capitalize(id),
-          authorId: /^[a-m]/.test(id) ? "ada" : "grace",
+        Effect.as(Effect.sleep("300 millis"), {
+          title: capitalise(id),
+          authorId: startsAtoM(id) ? "ada" : "grace",
         }),
       author: (authorId) =>
-        answer({ name: authorId === "ada" ? "Ada Lovelace" : "Grace Hopper" }),
+        Effect.as(Effect.sleep("300 millis"), {
+          name: authorId === "ada" ? "Ada Lovelace" : "Grace Hopper",
+        }),
     }),
   )
 }

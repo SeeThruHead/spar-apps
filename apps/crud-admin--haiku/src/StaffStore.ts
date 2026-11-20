@@ -1,11 +1,15 @@
 import { Schema } from "effect"
 import { Store } from "spar"
 
+export const Role = Schema.Literals(["Engineer", "Manager", "Designer"])
+
+export type Role = typeof Role.Type
+
 export const Person = Schema.Struct({
   id: Schema.Int,
   name: Schema.String,
   email: Schema.String,
-  role: Schema.String,
+  role: Role,
 })
 
 export type Person = typeof Person.Type
@@ -13,15 +17,10 @@ export type Person = typeof Person.Type
 export const Draft = Schema.Struct({
   name: Schema.String,
   email: Schema.String,
-  role: Schema.String,
+  role: Role,
 })
 
-export const EditedPayload = Schema.Struct({
-  id: Schema.Int,
-  name: Schema.String,
-  email: Schema.String,
-  role: Schema.String,
-})
+export type Draft = typeof Draft.Type
 
 const State = Schema.Struct({
   people: Schema.Array(Person),
@@ -39,22 +38,36 @@ const initialState: State = {
   nextId: 4,
 }
 
-export const problemsOf = (
-  name: string,
-  email: string,
-  others: ReadonlyArray<Person>,
-): ReadonlyArray<string> => {
-  const nameProblem = name.trim() === "" ? ["Name is required"] : []
-  const emailValid = email.includes("@")
-  const emailProblem = emailValid ? [] : ["Email must contain @"]
-  const wanted = email.trim().toLowerCase()
-  const duplicate =
-    emailValid && others.some((person) => person.email.toLowerCase() === wanted)
-      ? ["That email is already on the list"]
-      : []
+const roles: ReadonlyArray<Role> = ["Engineer", "Manager", "Designer"]
 
-  return [...nameProblem, ...emailProblem, ...duplicate]
-}
+export const roleOf = (text: string): Role => roles.find((role) => role === text) ?? "Engineer"
+
+export const noPerson = 0
+
+export const draftOf = (typed: {
+  readonly name: string
+  readonly email: string
+  readonly role: string
+}): Draft => ({
+  name: typed.name.trim(),
+  email: typed.email.trim(),
+  role: roleOf(typed.role),
+})
+
+const sameEmail = (left: string, right: string): boolean =>
+  left.toLowerCase() === right.toLowerCase()
+
+export const problemsOf = (
+  people: ReadonlyArray<Person>,
+  draft: Draft,
+  ownId: number,
+): Array<string> => [
+  ...(draft.name === "" ? ["Name is required"] : []),
+  ...(draft.email.includes("@") ? [] : ["Email must contain @"]),
+  ...(people.some((person) => person.id !== ownId && sameEmail(person.email, draft.email))
+    ? ["That email is already on the list"]
+    : []),
+]
 
 export class StaffStore extends Store.Tag<StaffStore>()("staff/Staff", {
   state: State,
@@ -64,9 +77,9 @@ export class StaffStore extends Store.Tag<StaffStore>()("staff/Staff", {
       people: [...state.people, { id: state.nextId, ...draft }],
       nextId: state.nextId + 1,
     })),
-    edited: Store.action(EditedPayload, (state: State, edited): State => ({
+    updated: Store.action(Person, (state: State, person): State => ({
       ...state,
-      people: state.people.map((person) => (person.id === edited.id ? edited : person)),
+      people: state.people.map((existing) => (existing.id === person.id ? person : existing)),
     })),
     removed: Store.action(Schema.Int, (state: State, id): State => ({
       ...state,

@@ -1,24 +1,16 @@
 body {
   font-family: system-ui, sans-serif;
-  margin: 0;
+  margin: 1rem;
 }
 
 .editor {
   max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
-.toolbar {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
 }
 
 section[role="region"] {
   border: 1px solid #ccc;
   border-radius: 6px;
-  margin: 1rem 0;
+  margin: 0.75rem 0;
   padding: 0.5rem 1rem;
 }
 
@@ -27,8 +19,10 @@ label {
   margin: 0.5rem 0;
 }
 
-label span {
+input,
+textarea {
   display: block;
+  width: 100%;
 }
 
 [role="alert"] {

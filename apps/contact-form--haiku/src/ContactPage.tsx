@@ -1,109 +1,129 @@
 import { Effect, Schema } from "effect"
-import { Events, Form, Reactive, Show, compose, withStore } from "spar"
-import { Select, TextField } from "@spar/ui"
+import { Events, Reactive, Show, UiState, compose, withStore } from "spar"
 import { ContactStore } from "./ContactStore.ts"
-import { ContactServer, type Answer, type Message } from "./server/ContactServer.ts"
+import { chooseTopic } from "./contact.ts"
 
-const Draft = Schema.Struct({
-  name: Schema.String.check(
-    Schema.makeFilter((name) => name.trim().length > 0 || "Name is required"),
-  ),
-  email: Schema.String.check(
-    Schema.makeFilter((email) => email.includes("@") || "Email must contain @"),
-  ),
-  topic: Schema.String.check(Schema.makeFilter((topic) => topic !== "" || "Choose a topic")),
-  message: Schema.String.check(
-    Schema.makeFilter(
-      (message) => message.trim().length >= 10 || "Message must be at least 10 characters",
-    ),
-  ),
-})
+const withDraft = Effect.fnUntraced(function* () {
+  const store = yield* ContactStore
+  const name = yield* UiState.make("name", Schema.String, "")
+  const email = yield* UiState.make("email", Schema.String, "")
+  const topic = yield* UiState.make("topic", Schema.String, chooseTopic)
+  const message = yield* UiState.make("message", Schema.String, "")
 
-type Values = typeof Draft.Type
-
-const send =
-  (
-    sendMessage: (message: Message) => Effect.Effect<Answer>,
-    onSent: (reference: string) => Effect.Effect<void>,
-  ) =>
-  (values: Values) =>
-    Effect.gen(function* () {
-      const message: Message = values
-      const answer = yield* sendMessage(message)
-
-      if (answer.accepted) {
-        yield* onSent(answer.reference)
-      } else {
-        yield* Effect.fail(
-          new Form.Rejected({
-            message: "The message was not sent.",
-            fields: answer.problems,
-          }),
-        )
-      }
-    })
-
-const withForm = (props: {
-  readonly onSent: (reference: string) => Effect.Effect<void>
-  readonly onAgain: Effect.Effect<void>
-}) =>
-  Effect.gen(function* () {
-    const server = yield* ContactServer
-    const form = yield* Form.make(Draft, { name: "", email: "", topic: "", message: "" })
-    return {
-      name: form.field("name"),
-      email: form.field("email"),
-      topic: form.field("topic"),
-      message: form.field("message"),
-      sending: form.submitting,
-      onSubmit: form.submit(send(server.sendMessage, props.onSent)),
-      onAgain: Effect.gen(function* () {
-        yield* props.onAgain
-        yield* form.reset
+  return {
+    name,
+    email,
+    topic,
+    message,
+    onName: (value: string) => UiState.set(name, value),
+    onEmail: (value: string) => UiState.set(email, value),
+    onTopic: (value: string) => UiState.set(topic, value),
+    onMessage: (value: string) => UiState.set(message, value),
+    onSend: () =>
+      Effect.gen(function* () {
+        yield* store.commands.sendClicked({
+          name: yield* name.get,
+          email: yield* email.get,
+          topic: yield* topic.get,
+          message: yield* message.get,
+        })
       }),
-    }
-  })
+    onAgain: () =>
+      Effect.gen(function* () {
+        yield* UiState.set(name, "")
+        yield* UiState.set(email, "")
+        yield* UiState.set(topic, chooseTopic)
+        yield* UiState.set(message, "")
+        yield* store.commands.againClicked()
+      }),
+  }
+})
 
 export const ContactPage = compose(
   withStore(ContactStore, (store) => ({
-    sent: store.select.isSent,
+    formShown: store.select.formShown,
+    thanked: store.select.thanked,
+    sending: store.select.sending,
     reference: store.select.reference,
-    onSent: store.commands.sent,
-    onAgain: store.commands.again(),
+    nameProblem: store.select.nameProblem,
+    emailProblem: store.select.emailProblem,
+    topicProblem: store.select.topicProblem,
+    messageProblem: store.select.messageProblem,
   })),
-  withForm,
+  withDraft,
 )((props) => (
   <main>
     <h1>Contact us</h1>
-    <Show when={props.sent}>
+    <Show when={props.formShown}>
+      <form aria-label="Contact" onSubmit={Events.prevent(props.onSend)}>
+        <div class="field">
+          <span>Name</span>
+          <input
+            type="text"
+            aria-label="Name"
+            value={props.name}
+            aria-invalid={Reactive.map(props.nameProblem, (text) => text !== "")}
+            onInput={(event) => props.onName(event.currentTarget.value)}
+          />
+          <Show when={Reactive.map(props.nameProblem, (text) => text !== "")}>
+            <p role="alert">{props.nameProblem}</p>
+          </Show>
+        </div>
+        <div class="field">
+          <span>Email</span>
+          <input
+            type="text"
+            aria-label="Email"
+            value={props.email}
+            aria-invalid={Reactive.map(props.emailProblem, (text) => text !== "")}
+            onInput={(event) => props.onEmail(event.currentTarget.value)}
+          />
+          <Show when={Reactive.map(props.emailProblem, (text) => text !== "")}>
+            <p role="alert">{props.emailProblem}</p>
+          </Show>
+        </div>
+        <div class="field">
+          <span>Topic</span>
+          <select
+            aria-label="Topic"
+            value={props.topic}
+            aria-invalid={Reactive.map(props.topicProblem, (text) => text !== "")}
+            onChange={(event) => props.onTopic(event.currentTarget.value)}
+          >
+            <option>Choose a topic</option>
+            <option>General question</option>
+            <option>Billing</option>
+            <option>Technical support</option>
+          </select>
+          <Show when={Reactive.map(props.topicProblem, (text) => text !== "")}>
+            <p role="alert">{props.topicProblem}</p>
+          </Show>
+        </div>
+        <div class="field">
+          <span>Message</span>
+          <textarea
+            aria-label="Message"
+            value={props.message}
+            aria-invalid={Reactive.map(props.messageProblem, (text) => text !== "")}
+            onInput={(event) => props.onMessage(event.currentTarget.value)}
+          />
+          <Show when={Reactive.map(props.messageProblem, (text) => text !== "")}>
+            <p role="alert">{props.messageProblem}</p>
+          </Show>
+        </div>
+        <button type="submit" disabled={props.sending}>
+          {Reactive.map(props.sending, (busy) => (busy ? "Sending" : "Send"))}
+        </button>
+      </form>
+    </Show>
+    <Show when={props.thanked}>
       <section>
         <h2>Thank you</h2>
-        <p>Your reference number is {Reactive.map(props.reference, (found) => found ?? "")}.</p>
+        <p>{Reactive.map(props.reference, (ref) => `Your reference number is ${ref}.`)}</p>
         <button type="button" onClick={props.onAgain}>
           Send another message
         </button>
       </section>
-    </Show>
-    <Show when={Reactive.map(props.sent, (sent) => !sent)}>
-      <form aria-label="Contact" onSubmit={Events.prevent(props.onSubmit)}>
-        <TextField id="contact-name" label="Name" hint="" type="text" field={props.name} />
-        <TextField id="contact-email" label="Email" hint="" type="text" field={props.email} />
-        <Select
-          id="contact-topic"
-          label="Topic"
-          field={props.topic}
-          options={[
-            { value: "", label: "Choose a topic" },
-            { value: "General question", label: "General question" },
-            { value: "Billing", label: "Billing" },
-            { value: "Technical support", label: "Technical support" },
-          ]}
-        />
-        <TextField id="contact-message" label="Message" hint="" type="text" field={props.message} />
-        <button type="submit" disabled={props.sending}>
-          {Reactive.map(props.sending, (sending) => (sending ? "Sending" : "Send"))}
-        </button>
-      </form>
     </Show>
   </main>
 ))

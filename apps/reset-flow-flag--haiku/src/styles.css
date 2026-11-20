@@ -1,0 +1,19 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+.counter .count,
+.counter .reset-state {
+  margin: 0.5rem 0;
+}
+
+.counter .count {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  margin-right: 0.5rem;
+  padding: 0.4rem 0.9rem;
+}

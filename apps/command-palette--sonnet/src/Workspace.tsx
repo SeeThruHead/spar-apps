@@ -1,31 +1,30 @@
 import { Effect } from "effect"
-import { Events, For, Show, compose, withStore } from "spar"
+import { Events, For, Show, compose, withEffect, withStore } from "spar"
+import { AppStore } from "./AppStore.ts"
 import { Palette } from "./Palette.tsx"
-import { WorkspaceStore } from "./WorkspaceStore.ts"
 
-const withShortcut = Effect.fnUntraced(function* () {
-  const store = yield* WorkspaceStore
+const withShortcut = () =>
+  Effect.gen(function* () {
+    const store = yield* AppStore
 
-  yield* Events.onDocument("keydown", (event) =>
-    event.ctrlKey && event.key.toLowerCase() === "k"
-      ? [Events.cancel(event), store.commands.opened()]
-      : [],
-  )
-
-  return {}
-})
+    yield* Events.onDocument("keydown", (event) =>
+      event.ctrlKey && event.key.toLowerCase() === "k"
+        ? [Events.cancel(event), store.commands.paletteOpened()]
+        : [],
+    )
+  })
 
 export const Workspace = compose(
-  withStore(WorkspaceStore, (store) => ({
+  withStore(AppStore, (store) => ({
     files: store.select.files,
     theme: store.select.themeText,
     account: store.select.accountText,
-    open: store.select.open,
-    toast: store.select.toast,
+    paletteOpen: store.select.paletteOpen,
     hasToast: store.select.hasToast,
-    onOpen: store.commands.opened(),
+    toast: store.select.toastText,
+    onOpen: store.commands.paletteOpened(),
   })),
-  withShortcut,
+  withEffect(withShortcut),
 )((props) => (
   <main class="workspace">
     <h1>Workspace</h1>
@@ -39,7 +38,7 @@ export const Workspace = compose(
     <button type="button" onClick={props.onOpen}>
       Command palette
     </button>
-    <Show when={props.open}>
+    <Show when={props.paletteOpen}>
       <Palette />
     </Show>
     <Show when={props.hasToast}>

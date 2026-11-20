@@ -1,4 +1,4 @@
-import { Effect, Option, Schema } from "effect"
+import { Effect, Schema, pipe } from "effect"
 import {
   For,
   Props,
@@ -6,145 +6,104 @@ import {
   Router,
   Show,
   UiState,
+  View,
   compose,
+  withHandlers,
   withKey,
   withProps,
   withQuery,
+  withStore,
   withUiState,
 } from "spar"
-import {
-  MONTHS,
-  REGIONS,
-  barsOf,
-  filterOf,
-  isShown,
-  lineLabel,
-  monthLabel,
-  monthOf,
-  pathOf,
-  regionLabel,
-  regionOf,
-  rowsOf,
-} from "./domain.ts"
-import type { Entry, Filter, TableRow } from "./domain.ts"
-import { SalesParams, salesRoute } from "./routes.ts"
-import type { Params } from "./routes.ts"
-import { SalesQuery } from "./SalesQuery.ts"
+import type { Filter } from "./model.ts"
+import { filterOf, isBackwards, modelOf, monthOf, rangeOf, regionOf } from "./model.ts"
+import { FilterParams, salesRoute } from "./routes.ts"
+import { SalesQuery, SalesUnavailable } from "./query.ts"
 
-const withFilter = (props: { readonly params: Reactive.Reactive<Params> }) => {
-  const filter = Reactive.map(props.params, filterOf)
+export const SalesFailed = View.make("SalesFailed", {}, () => (
+  <p role="alert">The sales could not be loaded.</p>
+))
 
-  return Effect.succeed({
-    filter,
-    loadable: Reactive.map(filter, (now): Option.Option<Filter> =>
-      now.from > now.to ? Option.none() : Option.some(now),
-    ),
-  })
-}
-
-const withControls = Effect.fnUntraced(function* (props: {
-  readonly filter: Reactive.Reactive<Filter>
-}) {
-  const router = yield* Router.Router
-  const move = (change: Partial<Filter>) =>
-    Effect.flatMap(props.filter.get, (now) => router.go(salesRoute, { ...now, ...change }))
-
-  return {
-    onRegion: (value: string) => move({ region: regionOf(value) }),
-    onFrom: (value: string) => move({ from: monthOf(value, "2026-01") }),
-    onTo: (value: string) => move({ to: monthOf(value, "2026-06") }),
-  }
-})
-
-const withTable = (props: {
-  readonly filter: Reactive.Reactive<Filter>
-  readonly sales: { readonly value: Reactive.Reactive<ReadonlyArray<Entry> | null> }
-}) =>
-  Effect.map(Reactive.zip(props.filter, props.sales.value), (pair) => {
-    const rows = Reactive.map(
-      pair,
-      ([now, entries]): ReadonlyArray<TableRow> => (entries === null ? [] : rowsOf(now, entries)),
-    )
-
+const SalesPanel = compose(
+  withProps({ params: Props.Reactive(FilterParams) }),
+  withStore(Router.Router, (router) => ({
+    navigate: (filter: Filter) => router.go(salesRoute, filter),
+  })),
+  withQuery("sales", SalesQuery, (props) =>
+    Reactive.map(props.params, (now) => rangeOf(filterOf(now))),
+  ),
+  withUiState("active", Schema.String, ""),
+  withHandlers((props) => {
+    const model = Reactive.map(props.sales.value, (entries) => modelOf(entries ?? []))
     return {
-      backwards: Reactive.map(props.filter, (now) => now.from > now.to),
-      loading: Reactive.map(pair, ([now, entries]) => now.from <= now.to && entries === null),
-      ready: Reactive.map(pair, ([now, entries]) => now.from <= now.to && entries !== null),
-      rows,
-      total: Reactive.map(rows, (list) => list.reduce((sum, row) => sum + row.total, 0)),
-      lineName: Reactive.map(pair, ([now, entries]) =>
-        entries === null ? "" : lineLabel(now, rowsOf(now, entries)),
-      ),
-      pathNorth: Reactive.map(rows, (list) => pathOf(list, "north")),
-      pathSouth: Reactive.map(rows, (list) => pathOf(list, "south")),
-      pathWest: Reactive.map(rows, (list) => pathOf(list, "west")),
-      northShown: Reactive.map(props.filter, (now) => isShown(now.region, "north")),
-      southShown: Reactive.map(props.filter, (now) => isShown(now.region, "south")),
-      westShown: Reactive.map(props.filter, (now) => isShown(now.region, "west")),
+      ready: Reactive.map(props.sales.value, (entries) => entries !== null),
+      loading: Reactive.map(props.sales.status, (status) => status === "loading"),
+      backwards: Reactive.map(props.params, (now) => isBackwards(filterOf(now))),
+      region: Reactive.map(props.params, (now) => filterOf(now).region),
+      from: Reactive.map(props.params, (now) => filterOf(now).from),
+      to: Reactive.map(props.params, (now) => filterOf(now).to),
+      rows: Reactive.map(model, (now) => now.rows),
+      bars: Reactive.map(model, (now) => now.bars),
+      lines: Reactive.map(model, (now) => now.lines),
+      lineName: Reactive.map(model, (now) => now.lineName),
+      total: Reactive.map(model, (now) => now.total),
+      showNorth: Reactive.map(model, (now) => now.regions.includes("north")),
+      showSouth: Reactive.map(model, (now) => now.regions.includes("south")),
+      showWest: Reactive.map(model, (now) => now.regions.includes("west")),
+      onRegion: (value: string) =>
+        Effect.flatMap(props.params.get, (now) =>
+          props.navigate({ ...filterOf(now), region: regionOf(value) }),
+        ),
+      onFrom: (value: string) =>
+        Effect.flatMap(props.params.get, (now) =>
+          props.navigate({ ...filterOf(now), from: monthOf(value, "2026-01") }),
+        ),
+      onTo: (value: string) =>
+        Effect.flatMap(props.params.get, (now) =>
+          props.navigate({ ...filterOf(now), to: monthOf(value, "2026-06") }),
+        ),
+      onEnter: (month: string) => UiState.set(props.active, month),
+      onLeave: UiState.set(props.active, ""),
     }
-  })
-
-const withChart = (props: {
-  readonly rows: Reactive.Reactive<ReadonlyArray<TableRow>>
-  readonly tip: Reactive.Reactive<number | null>
-}) =>
-  Effect.map(Reactive.zip(props.rows, props.tip), (pair) => ({
-    bars: Reactive.map(props.rows, barsOf),
-    tipShown: Reactive.map(props.tip, (now) => now !== null),
-    tipText: Reactive.map(pair, ([list, now]): string =>
-      now === null ? "" : (barsOf(list)[now]?.label ?? ""),
-    ),
-  }))
-
-export const SalesPage = compose(
-  withProps({ params: Props.Reactive(SalesParams) }),
-  withFilter,
-  withControls,
-  withUiState("tip", Schema.NullOr(Schema.Finite), null),
-  withKey("Escape", (props) => UiState.set(props.tip, null)),
-  withQuery("sales", SalesQuery, (props) => props.loadable),
-  withTable,
-  withChart,
+  }),
+  withKey("Escape", (props) => UiState.set(props.active, "")),
 )((props) => (
-  <section class="sales">
-    <h1>Sales</h1>
-    <div class="filters">
-      <label>
-        Region
-        <select aria-label="Region" onChange={(event) => props.onRegion(event.currentTarget.value)}>
-          <For each={REGIONS} by={(region) => region}>
-            {(_region, value) => (
-              <option value={value} selected={Reactive.map(props.filter, (now) => now.region === value)}>
-                {regionLabel(value)}
-              </option>
-            )}
-          </For>
-        </select>
-      </label>
-      <label>
-        From
-        <select aria-label="From" onChange={(event) => props.onFrom(event.currentTarget.value)}>
-          <For each={MONTHS} by={(month) => month}>
-            {(_month, value) => (
-              <option value={value} selected={Reactive.map(props.filter, (now) => now.from === value)}>
-                {monthLabel(value)}
-              </option>
-            )}
-          </For>
-        </select>
-      </label>
-      <label>
-        To
-        <select aria-label="To" onChange={(event) => props.onTo(event.currentTarget.value)}>
-          <For each={MONTHS} by={(month) => month}>
-            {(_month, value) => (
-              <option value={value} selected={Reactive.map(props.filter, (now) => now.to === value)}>
-                {monthLabel(value)}
-              </option>
-            )}
-          </For>
-        </select>
-      </label>
+  <div class="sales">
+    <div class="controls">
+      <select
+        aria-label="Region"
+        value={props.region}
+        onChange={(event) => props.onRegion(event.currentTarget.value)}
+      >
+        <option value="all">All regions</option>
+        <option value="north">North</option>
+        <option value="south">South</option>
+        <option value="west">West</option>
+      </select>
+      <select
+        aria-label="From"
+        value={props.from}
+        onChange={(event) => props.onFrom(event.currentTarget.value)}
+      >
+        <option value="2026-01">Jan 2026</option>
+        <option value="2026-02">Feb 2026</option>
+        <option value="2026-03">Mar 2026</option>
+        <option value="2026-04">Apr 2026</option>
+        <option value="2026-05">May 2026</option>
+        <option value="2026-06">Jun 2026</option>
+      </select>
+      <select
+        aria-label="To"
+        value={props.to}
+        onChange={(event) => props.onTo(event.currentTarget.value)}
+      >
+        <option value="2026-01">Jan 2026</option>
+        <option value="2026-02">Feb 2026</option>
+        <option value="2026-03">Mar 2026</option>
+        <option value="2026-04">Apr 2026</option>
+        <option value="2026-05">May 2026</option>
+        <option value="2026-06">Jun 2026</option>
+      </select>
     </div>
 
     <Show when={props.backwards}>
@@ -156,85 +115,93 @@ export const SalesPage = compose(
     </Show>
 
     <Show when={props.ready}>
-      <p role="status" aria-label="Total sales">
-        {props.total}
-      </p>
+      <div class="results">
+        <p role="status" aria-label="Total sales">
+          {props.total}
+        </p>
 
-      <table aria-label="Monthly sales">
-        <thead>
-          <tr>
-            <th scope="col">Month</th>
-            <Show when={props.northShown}>
-              <th scope="col">North</th>
-            </Show>
-            <Show when={props.southShown}>
-              <th scope="col">South</th>
-            </Show>
-            <Show when={props.westShown}>
-              <th scope="col">West</th>
-            </Show>
-            <th scope="col">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <For each={props.rows} by={(row) => row.month}>
-            {(row) => (
-              <tr>
-                <td>{Reactive.map(row, (now) => now.label)}</td>
-                <Show when={props.northShown}>
-                  <td>{Reactive.map(row, (now) => now.north)}</td>
+        <table aria-label="Monthly sales">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <Show when={props.showNorth}>
+                <th>North</th>
+              </Show>
+              <Show when={props.showSouth}>
+                <th>South</th>
+              </Show>
+              <Show when={props.showWest}>
+                <th>West</th>
+              </Show>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.rows} by={(row) => row.month}>
+              {(row) => (
+                <tr>
+                  <th scope="row">{Reactive.map(row, (now) => now.label)}</th>
+                  <Show when={props.showNorth}>
+                    <td>{Reactive.map(row, (now) => now.north)}</td>
+                  </Show>
+                  <Show when={props.showSouth}>
+                    <td>{Reactive.map(row, (now) => now.south)}</td>
+                  </Show>
+                  <Show when={props.showWest}>
+                    <td>{Reactive.map(row, (now) => now.west)}</td>
+                  </Show>
+                  <td>{Reactive.map(row, (now) => now.total)}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+
+        <svg role="group" aria-label="Monthly totals" width="600" height="200" viewBox="0 0 600 200">
+          <For each={props.bars} by={(bar) => bar.month}>
+            {(bar, month) => (
+              <g>
+                <rect
+                  role="img"
+                  aria-label={Reactive.map(bar, (now) => now.name)}
+                  tabindex={0}
+                  x={Reactive.map(bar, (now) => now.x)}
+                  y={Reactive.map(bar, (now) => now.y)}
+                  width={Reactive.map(bar, (now) => now.width)}
+                  height={Reactive.map(bar, (now) => now.height)}
+                  onPointerenter={props.onEnter(month)}
+                  onPointerleave={props.onLeave}
+                  onFocus={props.onEnter(month)}
+                  onBlur={props.onLeave}
+                />
+                <Show when={Reactive.map(props.active, (now) => now === month)}>
+                  <text
+                    role="tooltip"
+                    x={Reactive.map(bar, (now) => now.x)}
+                    y={Reactive.map(bar, (now) => Math.max(12, now.y - 6))}
+                  >
+                    {Reactive.map(bar, (now) => now.name)}
+                  </text>
                 </Show>
-                <Show when={props.southShown}>
-                  <td>{Reactive.map(row, (now) => now.south)}</td>
-                </Show>
-                <Show when={props.westShown}>
-                  <td>{Reactive.map(row, (now) => now.west)}</td>
-                </Show>
-                <td>{Reactive.map(row, (now) => now.total)}</td>
-              </tr>
+              </g>
             )}
           </For>
-        </tbody>
-      </table>
+        </svg>
 
-      <svg role="group" aria-label="Monthly totals" class="bars" viewBox="0 0 400 450">
-        <For each={props.bars} by={(bar) => bar.key}>
-          {(bar, key) => (
-            <rect
-              role="img"
-              class="bar"
-              tabindex={0}
-              aria-label={Reactive.map(bar, (now) => now.label)}
-              x={Reactive.map(bar, (now) => now.x)}
-              y={Reactive.map(bar, (now) => now.y)}
-              width={40}
-              height={Reactive.map(bar, (now) => now.height)}
-              onPointerenter={UiState.set(props.tip, Number(key))}
-              onPointerleave={UiState.set(props.tip, null)}
-              onFocus={UiState.set(props.tip, Number(key))}
-              onBlur={UiState.set(props.tip, null)}
-            />
-          )}
-        </For>
-      </svg>
-
-      <Show when={props.tipShown}>
-        <div role="tooltip" class="tooltip">
-          {props.tipText}
-        </div>
-      </Show>
-
-      <svg role="img" aria-label={props.lineName} class="lines" viewBox="0 0 400 450">
-        <Show when={props.northShown}>
-          <path class="line north" d={props.pathNorth} />
-        </Show>
-        <Show when={props.southShown}>
-          <path class="line south" d={props.pathSouth} />
-        </Show>
-        <Show when={props.westShown}>
-          <path class="line west" d={props.pathWest} />
-        </Show>
-      </svg>
+        <svg role="img" aria-label={props.lineName} width="600" height="200" viewBox="0 0 600 200">
+          <For each={props.lines} by={(line) => line.region}>
+            {(line) => (
+              <polyline
+                fill="none"
+                stroke="currentColor"
+                points={Reactive.map(line, (now) => now.points)}
+              />
+            )}
+          </For>
+        </svg>
+      </div>
     </Show>
-  </section>
+  </div>
 ))
+
+export const SalesPage = pipe(SalesPanel, View.recover(SalesUnavailable, SalesFailed))

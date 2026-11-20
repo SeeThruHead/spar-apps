@@ -1,21 +1,15 @@
-import { Effect, Schema } from "effect"
+import { Duration, Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Profile, startingProfile } from "./api.ts"
+import { FieldName, Profile, startingProfile } from "./profile.ts"
 import { Server } from "./server/Server.ts"
-
-export const FieldName = Schema.Literals(["name", "email", "phone", "city", "bio"])
-
-export const Change = Schema.Struct({ field: FieldName, value: Schema.String })
-
-export const Seed = Schema.Struct({ rev: Schema.Finite, profile: Profile })
 
 const State = Schema.Struct({
   saved: Profile,
   draft: Profile,
-  seed: Seed,
   dirty: Schema.Boolean,
-  due: Schema.Boolean,
+  waitOver: Schema.Boolean,
   saving: Schema.Boolean,
+  seq: Schema.Finite,
 })
 
 type State = typeof State.Type
@@ -23,93 +17,87 @@ type State = typeof State.Type
 const initialState: State = {
   saved: startingProfile,
   draft: startingProfile,
-  seed: { rev: 0, profile: startingProfile },
   dirty: false,
-  due: false,
+  waitOver: false,
   saving: false,
+  seq: 0,
 }
 
-const same = (a: Profile, b: Profile): boolean =>
-  a.name === b.name &&
-  a.email === b.email &&
-  a.phone === b.phone &&
-  a.city === b.city &&
-  a.bio === b.bio
-
 const statusOf = (state: State): string =>
-  state.saving ? "Saving…" : state.dirty ? "Unsaved changes" : "Saved"
-
-const itemsOf = (state: State): ReadonlyArray<string> => [
-  `Name: ${state.saved.name}`,
-  `Email: ${state.saved.email}`,
-  `Phone: ${state.saved.phone}`,
-  `City: ${state.saved.city}`,
-  `Bio: ${state.saved.bio}`,
-]
+  state.dirty ? "Unsaved changes" : state.saving ? "Saving…" : "Saved"
 
 export class ProfileStore extends Store.Tag<ProfileStore>()("profile/ProfileStore", {
   state: State,
   initialState,
   actions: {
-    fieldChanged: Store.action(
-      Change,
-      (state: State, change): State => ({
+    edited: Store.action(
+      Schema.Struct({ field: FieldName, value: Schema.String }),
+      (state: State, { field, value }): State => ({
         ...state,
-        draft: { ...state.draft, [change.field]: change.value },
+        draft: { ...state.draft, [field]: value },
         dirty: true,
-        due: false,
+        waitOver: false,
       }),
     ),
-    waitEnded: Store.action(Schema.Void, (state: State): State => ({ ...state, due: true })),
+    waitEnded: Store.action(
+      Schema.Void,
+      (state: State): State => ({ ...state, waitOver: true }),
+      (state) => (state.dirty ? null : "Nothing is waiting to be saved"),
+    ),
     saveStarted: Store.action(
       Schema.Void,
-      (state: State): State => ({ ...state, saving: true, dirty: false, due: false }),
-      (state) => (state.saving ? "A save is already running" : state.dirty ? null : "Nothing to save"),
+      (state: State): State => ({ ...state, saving: true, dirty: false, waitOver: false }),
+      (state) =>
+        state.saving
+          ? "A save is already running"
+          : state.dirty && state.waitOver
+            ? null
+            : "No save is due",
     ),
-    saveFinished: Store.action(Profile, (state: State, answer): State =>
-      !state.dirty && !same(answer, state.draft)
-        ? {
-            ...state,
-            saved: answer,
-            draft: answer,
-            seed: { rev: state.seed.rev + 1, profile: answer },
-            saving: false,
-          }
-        : { ...state, saved: answer, saving: false },
+    saveAnswered: Store.action(
+      Profile,
+      (state: State, answer): State =>
+        state.dirty
+          ? { ...state, saving: false, saved: answer }
+          : { ...state, saving: false, saved: answer, draft: answer, seq: state.seq + 1 },
+      (state) => (state.saving ? null : "No save is running"),
     ),
   },
   selectors: {
+    saved: Store.selector(Profile, (state: State) => state.saved),
     status: Store.selector(Schema.String, statusOf),
-    items: Store.selector(Schema.Array(Schema.String), itemsOf),
-    seeds: Store.selector(Schema.Array(Seed), (state: State) => [state.seed]),
+    dirty: Store.selector(Schema.Boolean, (state: State) => state.dirty),
+    seq: Store.selector(Schema.Finite, (state: State) => state.seq),
   },
 }) {}
 
-export const debounce = Store.afterLatest(
-  ProfileStore.actions.fieldChanged,
-  (_change, _state: State, send) =>
-    Effect.andThen(Effect.sleep("500 millis"), send(ProfileStore.actions.waitEnded, undefined)),
+export const waitAfterEdit = Store.afterLatest(
+  ProfileStore.actions.edited,
+  (_payload, _state: State, send) =>
+    Effect.andThen(
+      Effect.sleep(Duration.millis(500)),
+      send(ProfileStore.actions.waitEnded, undefined),
+    ),
 )
 
-export const startSave = Store.after(
+export const startAfterWait = Store.after(
   ProfileStore.actions.waitEnded,
-  (_payload, state: State, send) =>
-    state.saving ? Effect.void : send(ProfileStore.actions.saveStarted, undefined),
+  (_payload, _state: State, send) => send(ProfileStore.actions.saveStarted, undefined),
 )
 
 export const callServer = Store.after(
   ProfileStore.actions.saveStarted,
-  (_payload, state: State, send) =>
-    Effect.gen(function* () {
-      const server = yield* Effect.service(Server)
-      const answer = yield* server.saveProfile(state.draft)
+  Effect.fnUntraced(function* (_payload, state: State, send) {
+    const server = yield* Server
+    const answer = yield* server.saveProfile(state.draft)
 
-      yield* send(ProfileStore.actions.saveFinished, answer)
-    }),
+    yield* send(ProfileStore.actions.saveAnswered, answer)
+  }),
 )
 
-export const continueSave = Store.after(
-  ProfileStore.actions.saveFinished,
-  (_answer, state: State, send) =>
-    state.dirty && state.due ? send(ProfileStore.actions.saveStarted, undefined) : Effect.void,
+export const startAfterAnswer = Store.after(
+  ProfileStore.actions.saveAnswered,
+  (_payload, _state: State, send) => send(ProfileStore.actions.saveStarted, undefined),
 )
+
+export const reactions = [waitAfterEdit, startAfterWait, callServer, startAfterAnswer]

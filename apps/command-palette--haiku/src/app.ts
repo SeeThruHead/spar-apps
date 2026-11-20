@@ -1,7 +1,6 @@
 import "./styles.css"
-import { Workspace } from "./Workspace.tsx"
-import { WorkspaceStore, reactions } from "./WorkspaceStore.ts"
+import { WorkspaceStore, toastTimer } from "./WorkspaceStore.ts"
 
-export const Root = Workspace
+export { Root } from "./Workspace.tsx"
 
-export const layer = WorkspaceStore.layer(reactions)
+export const layer = WorkspaceStore.layer([toastTimer])

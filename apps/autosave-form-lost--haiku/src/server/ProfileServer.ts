@@ -1,35 +1,27 @@
 import { Context, Effect, Layer, Ref } from "effect"
 import type { Profile } from "../profile.ts"
-import { starting } from "../profile.ts"
+import { startingProfile, trimmed } from "../profile.ts"
 
 export class ProfileServer extends Context.Service<
   ProfileServer,
   {
-    readonly saveProfile: (values: Profile) => Effect.Effect<Profile>
+    readonly saveProfile: (profile: Profile) => Effect.Effect<Profile>
   }
 >()("profile/ProfileServer") {
   static readonly layer = Layer.effect(
     ProfileServer,
     Effect.gen(function* () {
-      const stored = yield* Ref.make<Profile>(starting)
+      const stored = yield* Ref.make<Profile>(startingProfile)
 
-      return ProfileServer.of({
-        saveProfile: Effect.fn("ProfileServer.saveProfile")(function* (values: Profile) {
-          yield* Effect.sleep("600 millis")
+      const saveProfile = Effect.fn("ProfileServer.saveProfile")(function* (profile: Profile) {
+        yield* Effect.sleep("600 millis")
+        const next = trimmed(profile)
+        yield* Ref.update(stored, () => next)
 
-          const trimmed: Profile = {
-            name: values.name.trim(),
-            email: values.email.trim(),
-            phone: values.phone.trim(),
-            city: values.city.trim(),
-            bio: values.bio.trim(),
-          }
-
-          yield* Ref.update(stored, () => trimmed)
-
-          return trimmed
-        }),
+        return next
       })
+
+      return ProfileServer.of({ saveProfile })
     }),
   )
 }

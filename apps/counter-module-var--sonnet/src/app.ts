@@ -1,6 +1,7 @@
-import "./styles.css"
 import { CounterStore } from "./CounterStore.ts"
+import { Page } from "./Page.tsx"
+import "./styles.css"
 
-export { Root } from "./Page.tsx"
+export const Root = Page
 
 export const layer = CounterStore.layer()

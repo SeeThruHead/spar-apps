@@ -1,38 +1,36 @@
 import { Context, Effect, Layer, Ref } from "effect"
-import type { Line, Order, ServerUnreachable } from "../domain.ts"
+import type { Line, Order } from "../model.ts"
 
-export class CheckoutServer extends Context.Service<
-  CheckoutServer,
+export class Server extends Context.Service<
+  Server,
   {
-    readonly placeOrder: (order: {
+    readonly placeOrder: (input: {
       readonly lines: ReadonlyArray<Line>
       readonly total: number
-    }) => Effect.Effect<{ readonly number: number }, ServerUnreachable>
-    readonly orders: Effect.Effect<ReadonlyArray<Order>, ServerUnreachable>
+    }) => Effect.Effect<{ readonly number: number }>
+    readonly orders: Effect.Effect<ReadonlyArray<Order>>
   }
 >()("checkout/Server") {
   static readonly layer = Layer.effect(
-    CheckoutServer,
+    Server,
     Effect.gen(function* () {
-      const counter = yield* Ref.make(1000)
-      const received = yield* Ref.make<ReadonlyArray<Order>>([])
+      const held = yield* Ref.make<ReadonlyArray<Order>>([])
 
-      const placeOrder = Effect.fn("CheckoutServer.placeOrder")(function* (order: {
+      const placeOrder = Effect.fn("Server.placeOrder")(function* (input: {
         readonly lines: ReadonlyArray<Line>
         readonly total: number
       }) {
+        const number = 1001 + (yield* Ref.get(held)).length
+
+        yield* Ref.update(held, (all) => [...all, { number, total: input.total }])
         yield* Effect.sleep("800 millis")
-
-        const number = yield* Ref.updateAndGet(counter, (last) => last + 1)
-
-        yield* Ref.update(received, (all) => [...all, { number, total: order.total }])
 
         return { number }
       })
 
-      return CheckoutServer.of({
+      return Server.of({
         placeOrder,
-        orders: Ref.get(received),
+        orders: Ref.get(held),
       })
     }),
   )

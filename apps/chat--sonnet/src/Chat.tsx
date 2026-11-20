@@ -1,37 +1,57 @@
-import { Events, For, UiState, compose } from "spar"
+import { Effect, Schema } from "effect"
+import { Events, For, Handle, UiState, compose, withEffect, withStore } from "spar"
+import { keepInView, persist, receiveIncoming } from "./behaviours.ts"
+import { ChatStore } from "./ChatStore.ts"
 import { MessageRow } from "./MessageRow.tsx"
-import { withChat } from "./withChat.ts"
 
-const nearEnd = (element: HTMLElement): boolean =>
-  element.scrollHeight - element.scrollTop - element.clientHeight <= 40
+const freshId = (): string => `u${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
 
-export const Chat = compose(withChat)((props) => (
+const withComposer = Effect.fnUntraced(function* () {
+  const store = yield* ChatStore
+  const draft = yield* UiState.make("draft", Schema.String, "")
+  const input = yield* Handle.make
+
+  const onSubmit = Effect.gen(function* () {
+    const text = (yield* draft.get).trim()
+    if (text === "") return
+    yield* UiState.set(draft, "")
+    yield* store.commands.submitted({ id: freshId(), text })
+    yield* Handle.focus(input)
+  })
+
+  return {
+    draft,
+    input,
+    onSubmit,
+    onInput: (typed: string) => UiState.set(draft, typed),
+  }
+})
+
+export const Chat = compose(
+  withStore(ChatStore, (store) => ({ messages: store.select.messages })),
+  withComposer,
+  withEffect(persist),
+  withEffect(keepInView),
+  withEffect(receiveIncoming),
+)((props) => (
   <main class="chat">
     <h1>Chat room</h1>
-    <div
-      role="log"
-      aria-label="Messages"
-      class="log"
-      onScroll={(event) => UiState.set(props.atBottom, nearEnd(event.currentTarget))}
-    >
-      <ul role="list" class="messages">
-        <For each={props.messages} by={(message) => String(message.id)}>
+    <div role="log" aria-label="Messages" class="log">
+      <ul class="messages">
+        <For each={props.messages} by={(message) => message.id}>
           {(message) => <MessageRow message={message} />}
         </For>
       </ul>
-      <div ref={props.end} class="end" aria-hidden="true"></div>
     </div>
     <form aria-label="Send message" class="composer" onSubmit={Events.prevent(props.onSubmit)}>
-      <label>
-        Message{" "}
-        <input
-          type="text"
-          ref={props.input}
-          autocomplete="off"
-          value={props.draft}
-          onInput={(event) => UiState.set(props.draft, event.currentTarget.value)}
-        />
-      </label>
+      <input
+        ref={props.input}
+        type="text"
+        aria-label="Message"
+        autocomplete="off"
+        value={props.draft}
+        onInput={(event) => props.onInput(event.currentTarget.value)}
+      />
       <button type="submit">Send</button>
     </form>
   </main>

@@ -6,76 +6,70 @@ import {
   UiState,
   compose,
   withEffect,
-  withHandlers,
+  withEffectProps,
   withStore,
   withUiState,
 } from "spar"
-import { StocksStore } from "./StocksStore.ts"
-import { changeText, matching, priceText } from "./Stock.ts"
-import type { Stock } from "./Stock.ts"
+import { changeText, matches, money } from "./domain.ts"
+import type { Stock } from "./domain.ts"
+import { StockStore } from "./StockStore.ts"
 
-const withShown = (props: {
-  readonly stocks: Reactive.Reactive<ReadonlyArray<Stock>>
-  readonly filter: Reactive.Reactive<string>
-}) =>
-  Effect.gen(function* () {
+const withShown = withEffectProps(
+  Effect.fnUntraced(function* (props: {
+    readonly stocks: Reactive.Reactive<ReadonlyArray<Stock>>
+    readonly filter: Reactive.Reactive<string>
+    readonly loaded: Reactive.Reactive<boolean>
+  }) {
     const pair = yield* Reactive.zip(props.stocks, props.filter)
-    const result = Reactive.map(pair, ([all, text]) => {
-      const rows = matching(all, text)
+    const shown = Reactive.map(pair, ([stocks, filter]) =>
+      stocks.filter((stock) => matches(stock, filter)),
+    )
+    const count = Reactive.map(shown, (rows) => String(rows.length))
+    const loadedPair = yield* Reactive.zip(props.loaded, shown)
+    const none = Reactive.map(loadedPair, ([loaded, rows]) => loaded && rows.length === 0)
 
-      return { rows, empty: all.length > 0 && rows.length === 0 }
-    })
-
-    return {
-      shown: Reactive.map(result, (found) => found.rows),
-      count: Reactive.map(result, (found) => found.rows.length),
-      empty: Reactive.map(result, (found) => found.empty),
-    }
-  })
-
-const withStart = withEffect(() =>
-  Effect.gen(function* () {
-    const store = yield* StocksStore
-
-    yield* store.commands.started()
+    return { shown, count, none }
   }),
 )
 
 export const Ticker = compose(
-  withStore(StocksStore, (store) => ({
+  withStore(StockStore, (store) => ({
     stocks: store.select.stocks,
-    status: store.select.status,
-    updates: store.select.updates,
+    loaded: store.select.loaded,
+    updates: Reactive.map(store.select.updates, String),
+    status: Reactive.map(store.select.loaded, (loaded) => (loaded ? "Live" : "Loading stocks…")),
   })),
   withUiState("filter", Schema.String, ""),
-  withHandlers((props) => ({
-    onFilter: (typed: string) => UiState.set(props.filter, typed),
-  })),
   withShown,
-  withStart,
+  withEffect(() =>
+    Effect.gen(function* () {
+      const store = yield* StockStore
+      yield* store.commands.opened()
+    }),
+  ),
 )((props) => (
-  <main>
+  <main class="ticker">
     <h1>Stock ticker</h1>
     <p>
-      <span role="status" aria-label="Feed status">
+      <output role="status" aria-label="Feed status">
         {props.status}
-      </span>
+      </output>
     </p>
     <p>
-      <span role="status" aria-label="Updates received">
+      <output role="status" aria-label="Updates received">
         {props.updates}
-      </span>
+      </output>
     </p>
     <p>
-      <span role="status" aria-label="Rows shown">
+      <output role="status" aria-label="Rows shown">
         {props.count}
-      </span>
+      </output>
     </p>
     <input
       type="text"
       aria-label="Filter"
       value={props.filter}
-      onInput={(event) => props.onFilter(event.currentTarget.value)}
+      onInput={(event) => UiState.set(props.filter, event.currentTarget.value)}
     />
     <table aria-label="Stocks">
       <thead>
@@ -90,18 +84,16 @@ export const Ticker = compose(
         <For each={props.shown} by={(stock) => stock.symbol}>
           {(stock) => (
             <tr>
-              <th scope="row" role="rowheader">
-                {Reactive.map(stock, (now) => now.symbol)}
-              </th>
+              <th scope="row">{Reactive.map(stock, (now) => now.symbol)}</th>
               <td>{Reactive.map(stock, (now) => now.name)}</td>
-              <td>{Reactive.map(stock, priceText)}</td>
+              <td>{Reactive.map(stock, (now) => money(now.price))}</td>
               <td>{Reactive.map(stock, changeText)}</td>
             </tr>
           )}
         </For>
       </tbody>
     </table>
-    <Show when={props.empty}>
+    <Show when={props.none}>
       <p>No stocks match</p>
     </Show>
   </main>

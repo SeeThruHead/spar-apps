@@ -1,0 +1,21 @@
+{
+  "name": "@corpus/ssr-greeting-mismatch--haiku",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs -p tsconfig.json",
+    "build": "bun src/entry/build.ts",
+    "start": "bun src/entry/server.ts"
+  },
+  "dependencies": {
+    "@corpus/kit": "workspace:*",
+    "@spar/ui": "workspace:*",
+    "effect": "4.1.4",
+    "spar": "workspace:*"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.67.7",
+    "@types/bun": "1.4.3",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,39 +1,23 @@
-import { Schema } from "effect"
+import type { Stock } from "./TickerStore.ts"
 
-export const Listing = Schema.Struct({
-  symbol: Schema.String,
-  name: Schema.String,
-  startPrice: Schema.Int,
-})
+export const money = (cents: number): string => {
+  const size = Math.abs(cents)
+  const sign = cents < 0 ? "-" : ""
 
-export type Listing = typeof Listing.Type
+  return `${sign}${Math.floor(size / 100)}.${String(size % 100).padStart(2, "0")}`
+}
 
-export const Update = Schema.Struct({
-  position: Schema.Int,
-  delta: Schema.Int,
-})
+export const changeText = (cents: number): string => (cents > 0 ? `+${money(cents)}` : money(cents))
 
-export type Update = typeof Update.Type
+export const matchesOf = (
+  stocks: ReadonlyArray<Stock>,
+  text: string,
+): { readonly rows: ReadonlyArray<Stock>; readonly noneMatch: boolean } => {
+  const wanted = text.trim().toLowerCase()
+  const rows = stocks.filter(
+    (stock) =>
+      stock.symbol.toLowerCase().includes(wanted) || stock.name.toLowerCase().includes(wanted),
+  )
 
-const startPriceOf = (n: number): number => 1000 + ((n * 7919) % 90000)
-
-const listingOf = (n: number): Listing => ({
-  symbol: `S${String(n).padStart(4, "0")}`,
-  name: `Company ${n}`,
-  startPrice: startPriceOf(n),
-})
-
-export const listings: ReadonlyArray<Listing> = Array.from({ length: 5000 }, (_, index) =>
-  listingOf(index + 1),
-)
-
-export const updateFor = (k: number): Update => ({
-  position: ((k * 1237) % 5000) + 1,
-  delta: k % 2 === 1 ? 100 : -50,
-})
-
-export const cents = (amount: number): string =>
-  `${Math.trunc(amount / 100)}.${String(amount % 100).padStart(2, "0")}`
-
-export const changeText = (diff: number): string =>
-  diff > 0 ? `+${cents(diff)}` : diff < 0 ? `-${cents(-diff)}` : "0.00"
+  return { rows, noneMatch: stocks.length > 0 && rows.length === 0 }
+}

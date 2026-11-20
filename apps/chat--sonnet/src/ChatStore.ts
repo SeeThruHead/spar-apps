@@ -1,106 +1,150 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Incoming, Message, me } from "./domain.ts"
-import type { Status } from "./domain.ts"
 import { Server } from "./server/Server.ts"
-import { readSaved } from "./server/Storage.ts"
+
+export const storageKey = "chat-room.v1"
+
+const Status = Schema.Literals(["none", "Sending", "Sent", "Failed"])
+
+type Status = typeof Status.Type
+
+export const Message = Schema.Struct({
+  id: Schema.String,
+  author: Schema.String,
+  text: Schema.String,
+  status: Status,
+})
+
+export type Message = typeof Message.Type
 
 const State = Schema.Struct({
   messages: Schema.Array(Message),
-  nextId: Schema.Int,
+  nextId: Schema.Finite,
 })
 
 type State = typeof State.Type
 
-const starting: ReadonlyArray<Message> = [
-  { id: 1, author: "Mira", text: "Morning, everyone.", status: null },
-  { id: 2, author: "Tomas", text: "Coffee is ready in the kitchen.", status: null },
-  { id: 3, author: "Mira", text: "Standup in ten minutes.", status: null },
-]
-
-const startMessages = readSaved() ?? starting
-
-const initialState: State = {
-  messages: startMessages,
-  nextId: startMessages.length + 1,
+const startingData: State = {
+  messages: [
+    { id: "m0", author: "Mira", text: "Morning, everyone.", status: "none" },
+    { id: "m1", author: "Tomas", text: "Coffee is ready in the kitchen.", status: "none" },
+    { id: "m2", author: "Mira", text: "Standup in ten minutes.", status: "none" },
+  ],
+  nextId: 3,
 }
 
-const withStatus = (state: State, id: number, status: Status): State => ({
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null
+
+const statusOf = (author: string, status: unknown): Status | null => {
+  if (author !== "You") return "none"
+  if (status === "Sending") return "Failed"
+  if (status === "Sent" || status === "Failed") return status
+  return null
+}
+
+const readMessage = (item: unknown, index: number): Message | null => {
+  if (!isRecord(item)) return null
+  const author = item["author"]
+  const text = item["text"]
+  if (typeof author !== "string" || typeof text !== "string") return null
+  const status = statusOf(author, item["status"])
+  return status === null ? null : { id: `m${index}`, author, text, status }
+}
+
+const present = (message: Message | null): message is Message => message !== null
+
+const readAll = (raw: string): ReadonlyArray<Message> | null => {
+  const parsed: unknown = JSON.parse(raw)
+  if (!Array.isArray(parsed)) return null
+  const items: ReadonlyArray<Message | null> = parsed.map((item: unknown, index: number) =>
+    readMessage(item, index),
+  )
+  const messages = items.filter(present)
+  return messages.length === items.length ? messages : null
+}
+
+const loadSaved = (): State => {
+  try {
+    const raw = localStorage.getItem(storageKey)
+    const messages = raw === null ? null : readAll(raw)
+    return messages === null ? startingData : { messages, nextId: messages.length }
+  } catch {
+    return startingData
+  }
+}
+
+const withStatus = (state: State, id: string, status: Status): State => ({
   ...state,
   messages: state.messages.map((message) => (message.id === id ? { ...message, status } : message)),
 })
 
-const statusIs = (state: State, id: number, status: Status): boolean =>
-  state.messages.some((message) => message.id === id && message.status === status)
+const Identified = Schema.Struct({ id: Schema.String })
 
 export class ChatStore extends Store.Tag<ChatStore>()("chat/ChatStore", {
   state: State,
-  initialState,
+  initialState: loadSaved(),
   actions: {
-    received: Store.action(Incoming, (state: State, { author, text }): State => ({
-      messages: [...state.messages, { id: state.nextId, author, text, status: null }],
-      nextId: state.nextId + 1,
-    })),
     submitted: Store.action(
-      Schema.Struct({ id: Schema.Int, text: Schema.String }),
+      Schema.Struct({ id: Schema.String, text: Schema.String }),
       (state: State, { id, text }): State => ({
-        messages: [...state.messages, { id, author: me, text, status: "Sending" }],
-        nextId: Math.max(state.nextId, id + 1),
+        ...state,
+        messages: [...state.messages, { id, author: "You", text, status: "Sending" }],
+      }),
+    ),
+    received: Store.action(
+      Schema.Struct({ author: Schema.String, text: Schema.String }),
+      (state: State, { author, text }): State => ({
+        messages: [...state.messages, { id: `i${state.nextId}`, author, text, status: "none" }],
+        nextId: state.nextId + 1,
       }),
     ),
     delivered: Store.action(
-      Schema.Struct({ id: Schema.Int }),
+      Identified,
       (state: State, { id }): State => withStatus(state, id, "Sent"),
-      (state, { id }) => (statusIs(state, id, "Sending") ? null : "The message is not being sent"),
     ),
     failed: Store.action(
-      Schema.Struct({ id: Schema.Int }),
+      Identified,
       (state: State, { id }): State => withStatus(state, id, "Failed"),
-      (state, { id }) => (statusIs(state, id, "Sending") ? null : "The message is not being sent"),
     ),
     retried: Store.action(
-      Schema.Struct({ id: Schema.Int, text: Schema.String }),
+      Identified,
       (state: State, { id }): State => withStatus(state, id, "Sending"),
       (state, { id }) =>
-        statusIs(state, id, "Failed") ? null : "Only a failed message can be retried",
+        state.messages.some((message) => message.id === id && message.status === "Failed")
+          ? null
+          : "Only a failed message can be retried",
     ),
   },
   selectors: {
     messages: Store.selector(Schema.Array(Message), (state: State) => state.messages),
-    nextId: Store.selector(Schema.Int, (state: State) => state.nextId),
   },
 }) {}
 
-export const deliverSubmitted = Store.after(
-  ChatStore.actions.submitted,
-  Effect.fnUntraced(function* (payload, _state: State, send) {
-    const server = yield* Effect.service(Server)
-    const ok = yield* Effect.match(server.send(payload.text), {
+const attempt = (text: string): Effect.Effect<boolean, never, Server> =>
+  Effect.flatMap(Effect.service(Server), (server) =>
+    Effect.match(server.send(text), {
       onFailure: () => false,
       onSuccess: () => true,
-    })
+    }),
+  )
 
-    if (ok) {
-      yield* send(ChatStore.actions.delivered, { id: payload.id })
-    } else {
-      yield* send(ChatStore.actions.failed, { id: payload.id })
-    }
+export const sendOnSubmit = Store.after(
+  ChatStore.actions.submitted,
+  Effect.fnUntraced(function* ({ id, text }, _state: State, send) {
+    const ok = yield* attempt(text)
+    if (ok) return yield* send(ChatStore.actions.delivered, { id })
+    return yield* send(ChatStore.actions.failed, { id })
   }),
 )
 
-export const deliverRetried = Store.after(
+export const sendOnRetry = Store.after(
   ChatStore.actions.retried,
-  Effect.fnUntraced(function* (payload, _state: State, send) {
-    const server = yield* Effect.service(Server)
-    const ok = yield* Effect.match(server.send(payload.text), {
-      onFailure: () => false,
-      onSuccess: () => true,
-    })
-
-    if (ok) {
-      yield* send(ChatStore.actions.delivered, { id: payload.id })
-    } else {
-      yield* send(ChatStore.actions.failed, { id: payload.id })
-    }
+  Effect.fnUntraced(function* ({ id }, state: State, send) {
+    const found = state.messages.find((message) => message.id === id)
+    if (found === undefined) return
+    const ok = yield* attempt(found.text)
+    if (ok) return yield* send(ChatStore.actions.delivered, { id })
+    return yield* send(ChatStore.actions.failed, { id })
   }),
 )

@@ -3,16 +3,22 @@ body {
   margin: 0;
 }
 
-.dashboard {
-  max-width: 680px;
+.app {
+  max-width: 720px;
   margin: 0 auto;
   padding: 1rem;
 }
 
-.filters {
+.controls {
   display: flex;
-  gap: 0.75rem;
+  gap: 1rem;
   margin-bottom: 1rem;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 table {
@@ -27,36 +33,52 @@ td {
   text-align: right;
 }
 
+.chart {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+svg {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  background: #fafafa;
+}
+
+.axis {
+  stroke: #888;
+}
+
 .bar {
-  fill: #3b6fd4;
+  fill: #4a7bd0;
 }
 
 .bar:hover,
 .bar:focus {
-  fill: #1f4aa0;
-  outline: none;
+  fill: #1f4fa3;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+}
+
+.line-north {
+  stroke: #1f77b4;
+}
+
+.line-south {
+  stroke: #2ca02c;
+}
+
+.line-west {
+  stroke: #d62728;
 }
 
 .tooltip {
   display: inline-block;
+  padding: 0.25rem 0.5rem;
   background: #222;
   color: #fff;
-  padding: 0.25rem 0.5rem;
   border-radius: 4px;
-}
-
-.line-north {
-  stroke: #3b6fd4;
-}
-
-.line-south {
-  stroke: #d4893b;
-}
-
-.line-west {
-  stroke: #3bb06f;
-}
-
-.line {
-  stroke-width: 2;
 }

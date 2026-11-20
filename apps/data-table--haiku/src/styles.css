@@ -1,7 +1,7 @@
 body {
   font-family: system-ui, sans-serif;
-  margin: 2rem;
-  color: #1d1d1f;
+  margin: 0;
+  padding: 1rem;
 }
 
 .orders .controls {
@@ -10,25 +10,18 @@ body {
   margin-bottom: 1rem;
 }
 
-.orders table {
+table {
   border-collapse: collapse;
   width: 100%;
-  margin: 1rem 0;
 }
 
-.orders th,
-.orders td {
-  text-align: left;
-  padding: 0.4rem 0.6rem;
+th,
+td {
   border-bottom: 1px solid #ddd;
+  padding: 0.4rem;
+  text-align: left;
 }
 
-.orders nav {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.orders button:disabled {
-  opacity: 0.5;
+nav {
+  margin-top: 1rem;
 }

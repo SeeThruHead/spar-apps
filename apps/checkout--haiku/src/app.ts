@@ -1,12 +1,12 @@
 import { Layer } from "effect"
-import { CartStoreLive } from "./CartStore.ts"
-import { OrdersQuery } from "./Orders.ts"
-import { CheckoutServer } from "./server/Server.ts"
+import { CartStore, placeOrder } from "./CartStore.ts"
+import { OrdersQuery } from "./OrdersQuery.ts"
+import { Server } from "./server/Server.ts"
 import "./styles.css"
 
-export { Root } from "./Root.tsx"
+export { Root } from "./Checkout.tsx"
 
-export const layer = CartStoreLive.pipe(
-  Layer.provideMerge(OrdersQuery.live),
-  Layer.provideMerge(CheckoutServer.layer),
-)
+export const layer = CartStore.layer([
+  placeOrder,
+  OrdersQuery.invalidatedBy(CartStore.actions.placed),
+]).pipe(Layer.provideMerge(OrdersQuery.live), Layer.provide(Server.layer))

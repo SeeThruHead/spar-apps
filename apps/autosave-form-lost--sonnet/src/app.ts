@@ -1,11 +1,9 @@
 import { Layer } from "effect"
-import { Profile } from "./Profile.tsx"
-import { ProfileStore, callServer, continueSave, debounce, startSave } from "./ProfileStore.ts"
+import { ProfileStore, reactions } from "./ProfileStore.ts"
+import { ProfilePage } from "./Profile.tsx"
 import { Server } from "./server/Server.ts"
 import "./styles.css"
 
-export const Root = Profile
+export const Root = ProfilePage
 
-export const layer = ProfileStore.layer([debounce, startSave, callServer, continueSave]).pipe(
-  Layer.provide(Server.layer),
-)
+export const layer = ProfileStore.layer(reactions).pipe(Layer.provideMerge(Server.layer))

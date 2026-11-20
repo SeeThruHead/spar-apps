@@ -3,13 +3,13 @@ body {
   margin: 1rem;
 }
 
-section {
+section[aria-label] {
   border: 1px solid #ccc;
-  padding: 0.5rem 1rem;
   margin: 0.5rem 0;
+  padding: 0.5rem;
 }
 
-nav ol {
+nav ul {
   display: flex;
   gap: 1rem;
   list-style: none;

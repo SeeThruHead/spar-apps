@@ -1,6 +1,6 @@
 import { Context, Effect, Layer, Ref } from "effect"
-import { monthKey } from "../model.ts"
 import type { CalendarEvent } from "../model.ts"
+import { monthPrefix } from "../model.ts"
 
 const starting: ReadonlyArray<CalendarEvent> = [
   { date: "2026-11-03", time: "09:00", title: "Dentist" },
@@ -12,45 +12,32 @@ const starting: ReadonlyArray<CalendarEvent> = [
   { date: "2026-12-31", time: "23:00", title: "New Year party" },
 ]
 
-export class Calendar extends Context.Service<
-  Calendar,
+export class CalendarServer extends Context.Service<
+  CalendarServer,
   {
-    readonly listEvents: (
-      year: number,
-      month: number,
-    ) => Effect.Effect<ReadonlyArray<CalendarEvent>>
+    readonly listEvents: (year: number, month: number) => Effect.Effect<ReadonlyArray<CalendarEvent>>
     readonly addEvent: (date: string, time: string, title: string) => Effect.Effect<CalendarEvent>
   }
->()("calendar/Calendar") {
+>()("calendar/CalendarServer") {
   static readonly layer = Layer.effect(
-    Calendar,
+    CalendarServer,
     Effect.gen(function* () {
-      const stored = yield* Ref.make<ReadonlyArray<CalendarEvent>>(starting)
+      const events = yield* Ref.make<ReadonlyArray<CalendarEvent>>(starting)
 
-      const listEvents = Effect.fn("Calendar.listEvents")(function* (year: number, month: number) {
+      const listEvents = Effect.fnUntraced(function* (year: number, month: number) {
         yield* Effect.sleep("300 millis")
-        const prefix = monthKey(year, month)
-        const all = yield* Ref.get(stored)
-
-        return all.filter((event) => event.date.startsWith(prefix))
+        const all = yield* Ref.get(events)
+        return all.filter((event) => event.date.startsWith(monthPrefix(year, month)))
       })
 
-      const addEvent = Effect.fn("Calendar.addEvent")(function* (
-        date: string,
-        time: string,
-        title: string,
-      ) {
+      const addEvent = Effect.fnUntraced(function* (date: string, time: string, title: string) {
         yield* Effect.sleep("300 millis")
         const event: CalendarEvent = { date, time, title }
-        yield* Ref.update(stored, (all) => [...all, event])
-
+        yield* Ref.update(events, (all) => [...all, event])
         return event
       })
 
-      return Calendar.of({
-        listEvents: (year, month) => listEvents(year, month),
-        addEvent: (date, time, title) => addEvent(date, time, title),
-      })
+      return CalendarServer.of({ listEvents, addEvent })
     }),
   )
 }

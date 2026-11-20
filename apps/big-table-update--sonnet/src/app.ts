@@ -1,9 +1,9 @@
-import { Layer } from "effect"
-import { feed, StocksStore } from "./StocksStore.ts"
-import { Server } from "./server/Server.ts"
-import { Ticker } from "./Ticker.tsx"
 import "./styles.css"
+import { Layer } from "effect"
+import { Server } from "./server/Server.ts"
+import { runFeed, StockStore } from "./StockStore.ts"
+import { Ticker } from "./Ticker.tsx"
 
 export const Root = Ticker
 
-export const layer = StocksStore.layer([feed]).pipe(Layer.provide(Server.layer))
+export const layer = StockStore.layer([runFeed]).pipe(Layer.provide(Server.layer))

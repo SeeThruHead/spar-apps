@@ -1,6 +1,6 @@
-import { StaffPage } from "./StaffPage.tsx"
-import { StaffStore } from "./StaffStore.ts"
 import "./styles.css"
+import { StaffPage } from "./Staff.tsx"
+import { StaffStore } from "./StaffStore.ts"
 
 export const Root = StaffPage
 

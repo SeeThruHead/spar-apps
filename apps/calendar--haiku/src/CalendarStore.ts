@@ -1,69 +1,55 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { CalendarEvent, TODAY, labelOf } from "./model.ts"
-import { Calendar } from "./server/Calendar.ts"
+import { CalendarEvent } from "./model.ts"
+import { CalendarServer } from "./server/Calendar.ts"
 
 const State = Schema.Struct({
-  selected: Schema.String,
-  dialog: Schema.Literals(["closed", "open", "saving"]),
-  added: Schema.Array(CalendarEvent),
+  dialogDate: Schema.NullOr(Schema.String),
+  saving: Schema.Boolean,
 })
 
 type State = typeof State.Type
 
-const initialState: State = { selected: TODAY, dialog: "closed", added: [] }
+const initialState: State = { dialogDate: null, saving: false }
 
-const dayChosen = Store.action(Schema.String, (state: State, selected: string): State => ({
-  ...state,
-  selected,
-}))
+export const SaveInput = Schema.Struct({
+  title: Schema.String,
+  time: Schema.String,
+})
 
-const dialogOpened = Store.action(
-  Schema.Void,
-  (state: State): State => ({ ...state, dialog: "open" }),
-  (state) => (state.dialog === "saving" ? "An event is still being saved" : null),
-)
+export type SaveInput = typeof SaveInput.Type
 
-const dialogClosed = Store.action(
-  Schema.Void,
-  (state: State): State => ({ ...state, dialog: "closed" }),
-  (state) => (state.dialog === "saving" ? "An event is still being saved" : null),
-)
-
-const saveRequested = Store.action(
-  Schema.Struct({ time: Schema.String, title: Schema.String }),
-  (state: State): State => ({ ...state, dialog: "saving" }),
-  (state) => (state.dialog === "saving" ? "An event is already being saved" : null),
-)
-
-const saved = Store.action(
-  CalendarEvent,
-  (state: State, event: CalendarEvent): State => ({
-    ...state,
-    dialog: "closed",
-    added: [...state.added, event],
-  }),
-)
-
-export class CalendarStore extends Store.Tag<CalendarStore>()("calendar/Store", {
+export class CalendarStore extends Store.Tag<CalendarStore>()("calendar/CalendarStore", {
   state: State,
   initialState,
-  actions: { dayChosen, dialogOpened, dialogClosed, saveRequested, saved },
+  actions: {
+    dialogOpened: Store.action(
+      Schema.String,
+      (state: State, date: string): State => ({ ...state, dialogDate: date }),
+    ),
+    dialogClosed: Store.action(
+      Schema.Void,
+      (): State => ({ dialogDate: null, saving: false }),
+    ),
+    saveRequested: Store.action(
+      SaveInput,
+      (state: State): State => ({ ...state, saving: true }),
+      (state: State) => (state.saving ? "A save is already in progress" : null),
+    ),
+    saved: Store.action(CalendarEvent, (): State => ({ dialogDate: null, saving: false })),
+  },
   selectors: {
-    selected: Store.selector(Schema.String, (state: State) => state.selected),
-    dayLabel: Store.selector(Schema.String, (state: State) => labelOf(state.selected)),
-    added: Store.selector(Schema.Array(CalendarEvent), (state: State) => state.added),
-    dialogOpen: Store.selector(Schema.Boolean, (state: State) => state.dialog !== "closed"),
-    saving: Store.selector(Schema.Boolean, (state: State) => state.dialog === "saving"),
+    dialogDate: Store.selector(Schema.NullOr(Schema.String), (state: State) => state.dialogDate),
+    dialogOpen: Store.selector(Schema.Boolean, (state: State) => state.dialogDate !== null),
+    saving: Store.selector(Schema.Boolean, (state: State) => state.saving),
   },
 }) {}
 
-export const saveAfter = Store.afterLeading(
+export const saveAfter = Store.after(
   CalendarStore.actions.saveRequested,
-  Effect.fnUntraced(function* (payload, state: State, send) {
-    const calendar = yield* Effect.service(Calendar)
-    const event = yield* calendar.addEvent(state.selected, payload.time, payload.title)
-
+  Effect.fnUntraced(function* (payload: SaveInput, state: State, send) {
+    const server = yield* Effect.service(CalendarServer)
+    const event = yield* server.addEvent(state.dialogDate ?? "", payload.time, payload.title)
     yield* send(CalendarStore.actions.saved, event)
   }),
 )
