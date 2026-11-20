@@ -1,7 +1,13 @@
 import { defineConfig, devices } from "@playwright/test"
 import { readFileSync } from "node:fs"
 
-type Target = { readonly app: string; readonly spec: string; readonly url: string; readonly verifyUrl: string | null }
+type Target = {
+  readonly app: string
+  readonly spec: string
+  readonly url: string
+  readonly verifyUrl: string | null
+  readonly ssr: boolean
+}
 
 const targets: ReadonlyArray<Target> = JSON.parse(readFileSync(process.env["CORPUS_TARGETS"] ?? "results/targets.json", "utf8"))
 
@@ -39,6 +45,15 @@ export default defineConfig({
       retries: 0,
       use: { ...engines.chromium, baseURL: target.url },
     },
+    ...(target.ssr
+      ? [
+          {
+            name: `${target.app}:ssr`,
+            testMatch: ["kit/ssr/*.spec.ts"],
+            use: { ...engines.chromium, baseURL: target.url },
+          },
+        ]
+      : []),
     ...(target.verifyUrl === null
       ? []
       : [

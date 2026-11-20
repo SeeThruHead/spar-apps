@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "effect-tsgo tsrs -p tsconfig.json",
     "bombadil": "bombadil",
-    "lint": "effect-tsgo --tsrs-lint oxlint -c oxlintrc.json src tools perf bombadil"
+    "lint": "effect-tsgo --tsrs-lint oxlint -c oxlintrc.json src tools perf bombadil ssr"
   },
   "dependencies": {
     "effect": "4.1.4",

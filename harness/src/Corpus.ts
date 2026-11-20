@@ -66,7 +66,9 @@ export class Corpus extends Context.Service<
           fs.readFileString(`${Paths.specs}/${generation.spec}/meta.json`),
           decodeMeta,
         )
-        const built = yield* fs.exists(`${Paths.apps}/${app}/dist/index.html`)
+        const page = yield* fs.exists(`${Paths.apps}/${app}/dist/index.html`)
+        const script = yield* fs.exists(`${Paths.apps}/${app}/dist/client.js`)
+        const built = page || script
         const hasSource = yield* fs.exists(`${Paths.apps}/${app}/src`)
         const source = hasSource ? yield* sourceOf(app) : { sourceFiles: 0, sourceLines: 0 }
 

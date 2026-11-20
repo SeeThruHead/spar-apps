@@ -29,7 +29,7 @@ const Perf = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite))
 
 const projectsOf = (engine: Engine): ReadonlyArray<string> =>
   engine === "chromium"
-    ? ["--project=*:chromium", "--project=*:verify", "--project=*:perf"]
+    ? ["--project=*:chromium", "--project=*:verify", "--project=*:perf", "--project=*:ssr"]
     : [`--project=*:${engine}`]
 
 const commandOf = (engine: Engine): { readonly command: string; readonly args: ReadonlyArray<string> } =>
@@ -188,7 +188,9 @@ export class Runner extends Context.Service<
       })
 
       const bundleOf = Effect.fnUntraced(function* (entry: Entry) {
-        const assets = `${Paths.apps}/${entry.app}/dist/assets`
+        const vite = `${Paths.apps}/${entry.app}/dist/assets`
+        const isVite = yield* fs.exists(vite)
+        const assets = isVite ? vite : `${Paths.apps}/${entry.app}/dist`
         const exists = yield* fs.exists(assets)
         if (!exists) return []
 
@@ -252,7 +254,7 @@ export class Runner extends Context.Service<
 
           const { outcomes, explorations } = yield* Effect.scoped(
             Effect.gen(function* () {
-              const targets = yield* Serve.all(entries)
+              const targets = yield* Serve.all(entries, shell.marker)
               const targetsFile = `${Paths.results}/targets.json`
 
               yield* fs.writeFileString(targetsFile, Json.text(targets))

@@ -57,6 +57,10 @@ const promptOf = (variant: Variant, name: "write" | "fix"): string =>
 
 const nameOf = (asked: Asked): string => Paths.appName(asked.spec, asked.model, asked.variant)
 
+const Rendered = Schema.fromJsonString(
+  Schema.Struct({ features: Schema.Struct({ ssr: Schema.optionalKey(Schema.Boolean) }) }),
+)
+
 export class Generator extends Context.Service<
   Generator,
   {
@@ -71,9 +75,20 @@ export class Generator extends Context.Service<
       const claude = yield* Claude
       const builder = yield* Builder
 
+      const templateFor = Effect.fnUntraced(function* (asked: Asked) {
+        if (asked.variant === "react") return Paths.templateOf("react")
+
+        const meta = yield* Effect.flatMap(
+          fs.readFileString(`${Paths.specs}/${asked.spec}/meta.json`),
+          Schema.decodeUnknownEffect(Rendered),
+        )
+
+        return Paths.templateOf(meta.features.ssr === true ? "ssr" : "spar")
+      })
+
       const publish = Effect.fnUntraced(function* (sandbox: string, asked: Asked) {
         const app = nameOf(asked)
-        const template = Paths.templateOf(frameworkOf(asked.variant))
+        const template = yield* templateFor(asked)
         const target = `${Paths.apps}/${app}`
 
         yield* fs.remove(target, { recursive: true, force: true })
@@ -122,7 +137,10 @@ export class Generator extends Context.Service<
         sandbox: string,
         system: string,
         made: ReadonlyArray<Attempt>,
-      ) => Effect.Effect<ReadonlyArray<Attempt>, PlatformError.PlatformError | BuilderError> = Effect.fnUntraced(function* (
+      ) => Effect.Effect<
+        ReadonlyArray<Attempt>,
+        PlatformError.PlatformError | BuilderError | Schema.SchemaError
+      > = Effect.fnUntraced(function* (
         asked,
         sandbox,
         system,
@@ -144,7 +162,9 @@ export class Generator extends Context.Service<
 
         yield* fs.remove(sandbox, { recursive: true, force: true })
         yield* fs.makeDirectory(sandbox, { recursive: true })
-        yield* fs.copy(Paths.templateOf(frameworkOf(asked.variant)), sandbox)
+        const template = yield* templateFor(asked)
+
+        yield* fs.copy(template, sandbox)
         yield* asked.variant === "react" ? Effect.void : fs.writeFileString(`${sandbox}/LLMS.md`, llms)
         yield* asked.variant === "forced"
           ? fs.copyFile(`${Paths.specs}/${asked.spec}/forced.md`, `${sandbox}/MISTAKE.md`)
@@ -163,7 +183,8 @@ export class Generator extends Context.Service<
           const system = yield* fs.readFileString(`${Paths.prompts}/system.md`)
           const write = yield* fs.readFileString(`${Paths.prompts}/${promptOf(asked.variant, "write")}`)
           const fix = yield* fs.readFileString(`${Paths.prompts}/${promptOf(asked.variant, "fix")}`)
-          const contract = yield* fs.readFileString(`${Paths.templateOf(frameworkOf(asked.variant))}/CONTRACT.md`)
+          const template = yield* templateFor(asked)
+          const contract = yield* fs.readFileString(`${template}/CONTRACT.md`)
           const commit = yield* shell.run({
             command: "git",
             args: ["-C", `${Paths.upstream}/current`, "rev-parse", "--short", "HEAD"],

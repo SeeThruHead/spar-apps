@@ -35,6 +35,7 @@ export class Shell extends Context.Service<
   Shell,
   {
     readonly runId: string
+    readonly marker: Readonly<Record<string, string>>
     run(asked: Asked): Effect.Effect<Ran, ShellError>
     readonly survivors: Effect.Effect<ReadonlyArray<string>, ShellError>
   }
@@ -91,7 +92,7 @@ export class Shell extends Context.Service<
         catch: (cause) => new ShellError({ command: "survivors", message: String(cause), cause }),
       })
 
-      return Shell.of({ runId, run, survivors })
+      return Shell.of({ runId, marker: { [marker]: runId }, run, survivors })
     }),
   )
 }

@@ -7,10 +7,19 @@
       "files": [
         "src/e2e.ts",
         "perf/**",
-        "bombadil/**"
+        "bombadil/**",
+        "ssr/**"
       ],
       "rules": {
         "effecttsgo/global-json": "off"
+      }
+    },
+    {
+      "files": [
+        "ssr/**"
+      ],
+      "rules": {
+        "unicorn/consistent-function-scoping": "off"
       }
     }
   ]

@@ -147,6 +147,7 @@ export const appResult = (
       ...engines.flatMap((engine) =>
         suiteCheck("does what the spec says", engine, outcomes.filter((outcome) => outcome.engine === engine && outcome.file === "e2e.spec.ts")),
       ),
+      ...suiteCheck("server render equals client render", "chromium", outcomes.filter((outcome) => outcome.engine === "ssr")),
       ...engines.flatMap((engine) =>
         suiteCheck("avoids the mistake", engine, outcomes.filter((outcome) => outcome.engine === engine && outcome.file === "mistake.spec.ts")),
       ),
