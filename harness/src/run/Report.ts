@@ -51,6 +51,7 @@ export const Examined = Schema.Struct({
     spans: Schema.Finite,
     refused: Schema.Array(SparFinding),
     waited: Schema.Array(SparFinding),
+    noticed: Schema.optionalKey(Schema.Array(SparFinding)),
     failedSpans: Schema.Array(Schema.String),
     data: Schema.Array(SparFinding),
   }),
@@ -73,6 +74,7 @@ export type Outcome = {
   readonly error: string
   readonly console: ReadonlyArray<string>
   readonly perf: string
+  readonly reports: ReadonlyArray<string>
   readonly examined: Option.Option<Examined>
 }
 
@@ -115,6 +117,9 @@ export const outcomesOf = (report: Report): ReadonlyArray<Outcome> =>
           .filter((attachment) => attachment.name === "console")
           .map((attachment) => decodeText(attachment.body)),
         perf: named("perf"),
+        reports: attachments
+          .filter((attachment) => attachment.name === "spar-report")
+          .map((attachment) => decodeText(attachment.body)),
         examined: decodeExamined(named("spar")),
       }
     }),

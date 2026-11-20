@@ -67,6 +67,22 @@ const invariantChecks = (outcomes: ReadonlyArray<Outcome>): ReadonlyArray<Check>
   ]
 }
 
+const reportChecks = (outcomes: ReadonlyArray<Outcome>): ReadonlyArray<Check> => {
+  const reports = outcomes
+    .filter((outcome) => outcome.engine !== "perf")
+    .flatMap((outcome) => outcome.reports.map((text) => ({ test: outcome.title, engine: outcome.engine, text: text.slice(0, 400) })))
+  const codes = [...new Set(reports.map((report) => report.text.split(" ")[0] ?? ""))]
+
+  return [
+    {
+      name: "no run-time reports from Spar",
+      engine: "",
+      status: reports.length === 0 ? "pass" : "fail",
+      detail: Json.text({ failed: codes, findings: reports.slice(0, 8) }),
+    },
+  ]
+}
+
 const consoleChecks = (outcomes: ReadonlyArray<Outcome>): ReadonlyArray<Check> =>
   ["chromium", "firefox", "webkit"].flatMap((engine) => {
     const mine = outcomes.filter((outcome) => outcome.engine === engine)
@@ -136,6 +152,7 @@ export const appResult = (
       ),
       ...invariantChecks(outcomes),
       ...consoleChecks(outcomes),
+      ...reportChecks(outcomes),
     ],
     tests: outcomes
       .filter((outcome) => outcome.engine !== "perf")

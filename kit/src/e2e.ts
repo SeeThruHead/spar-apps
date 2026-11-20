@@ -176,6 +176,7 @@ const summaryOf = (taken: Snapshot) => ({
   spans: taken.spans.length,
   refused: taken.moments.filter((moment) => moment.kind === "refused").map((moment) => ({ name: moment.name, detail: moment.detail })),
   waited: taken.moments.filter((moment) => moment.kind === "waited").map((moment) => ({ name: moment.name, detail: moment.detail })),
+  noticed: taken.moments.filter((moment) => moment.kind === "noticed").map((moment) => ({ name: moment.name, detail: moment.detail })),
   failedSpans: taken.spans.filter((span) => span.failed).map((span) => span.name),
   data: taken.spans
     .filter((span) => span.attributes["spar.kind"] === "data")
@@ -213,6 +214,10 @@ export const test = base.extend<{ readonly watched: void }>({
   watched: [
     async ({ page, browser }, use, info) => {
       page.on("console", (message) => {
+        const code = /SPAR_[A-Z_]+/.exec(message.text())?.[0]
+        if (code !== undefined) {
+          void info.attach("spar-report", { contentType: "text/plain", body: `${code} ${message.text().slice(0, 600)}` })
+        }
         if (message.type() !== "error") return
 
         void info.attach("console", { contentType: "text/plain", body: `console: ${message.text().slice(0, 400)}` })

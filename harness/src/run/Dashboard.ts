@@ -75,6 +75,7 @@ const invariantNames = [
   "every logged moment has its span",
   "no avoidable waterfall",
   "component waits seen",
+  "no run-time reports from Spar",
   "no console errors",
 ]
 
