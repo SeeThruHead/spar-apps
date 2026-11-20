@@ -1,12 +1,11 @@
-import "./styles.css"
 import { Layer } from "effect"
-import { SecureRandom } from "effect/crypto"
-import { ArticlesQuery, AuthorQuery, Feed } from "./Feed.ts"
+import { Root } from "./Root.tsx"
+import { ArticlesQuery, AuthorQuery } from "./queries.ts"
 import { Server } from "./server/Server.ts"
+import "./styles.css"
 
-export const Root = Feed
+export { Root }
 
 export const layer = Layer.mergeAll(ArticlesQuery.live, AuthorQuery.live).pipe(
   Layer.provideMerge(Server.layer),
-  Layer.provide(SecureRandom.layerWebCrypto),
 )

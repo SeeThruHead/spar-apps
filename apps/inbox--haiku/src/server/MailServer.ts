@@ -1,69 +1,109 @@
 import { Context, Effect, Layer, Schema } from "effect"
-import { Folder, Message, startingMessages } from "../domain.ts"
+import { Message } from "../domain.ts"
+import type { Folder } from "../domain.ts"
 
-const storageKey = "inbox/server/messages"
+const storageKey = "mail.server.messages"
 
-const parse = (raw: string): unknown => {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
+export const startingMessages: ReadonlyArray<Message> = [
+  {
+    id: 1,
+    from: "Ada Lovelace",
+    subject: "Engine notes",
+    body: "The analytical engine draft is attached.",
+    folder: "Inbox",
+    read: false,
+  },
+  {
+    id: 2,
+    from: "Grace Hopper",
+    subject: "Compiler meeting",
+    body: "Can we move the meeting to Thursday?",
+    folder: "Inbox",
+    read: false,
+  },
+  {
+    id: 3,
+    from: "Alan Turing",
+    subject: "Lunch on Friday",
+    body: "Shall we try the new place on Friday?",
+    folder: "Inbox",
+    read: true,
+  },
+  {
+    id: 4,
+    from: "Katherine Johnson",
+    subject: "Trajectory figures",
+    body: "The figures for the launch are checked.",
+    folder: "Archive",
+    read: false,
+  },
+  {
+    id: 5,
+    from: "Edsger Dijkstra",
+    subject: "Old thread",
+    body: "Closing this thread.",
+    folder: "Archive",
+    read: true,
+  },
+]
+
+const readAll = (): ReadonlyArray<Message> => {
+  const saved = localStorage.getItem(storageKey)
+
+  return saved === null
+    ? startingMessages
+    : Schema.decodeUnknownSync(Schema.Array(Message))(JSON.parse(saved))
 }
 
-const stored = (): Effect.Effect<ReadonlyArray<Message>> =>
-  Effect.flatMap(
-    Effect.sync(() => localStorage.getItem(storageKey)),
-    (raw) =>
-      raw === null
-        ? Effect.succeed(startingMessages)
-        : Effect.orElseSucceed(
-            Schema.decodeUnknownEffect(Schema.Array(Message))(parse(raw)),
-            () => startingMessages,
-          ),
-  )
+const writeAll = (messages: ReadonlyArray<Message>): void => {
+  localStorage.setItem(storageKey, JSON.stringify(messages))
+}
 
-const save = (messages: ReadonlyArray<Message>): Effect.Effect<void> =>
-  Effect.sync(() => localStorage.setItem(storageKey, JSON.stringify(messages)))
+const edit = (change: (messages: ReadonlyArray<Message>) => ReadonlyArray<Message>) =>
+  Effect.sync(() => {
+    writeAll(change(readAll()))
 
-const change = (id: number, edit: (message: Message) => Message): Effect.Effect<void> =>
-  Effect.flatMap(stored(), (all) =>
-    save(all.map((message) => (message.id === id ? edit(message) : message))),
-  )
+    return "ok"
+  })
 
-const answer = <A>(delay: "300 millis" | "2 seconds", effect: Effect.Effect<A>): Effect.Effect<A> =>
-  Effect.andThen(Effect.sleep(delay), effect)
+const setFolder =
+  (id: number, folder: Folder) =>
+  (messages: ReadonlyArray<Message>): ReadonlyArray<Message> =>
+    messages.map((found) => (found.id === id ? { ...found, folder } : found))
 
-const moveTo =
-  (folder: Folder) =>
-  (message: Message): Message => ({ ...message, folder })
+const setRead =
+  (id: number) =>
+  (messages: ReadonlyArray<Message>): ReadonlyArray<Message> =>
+    messages.map((found) => (found.id === id ? { ...found, read: true } : found))
 
 export class MailServer extends Context.Service<
   MailServer,
   {
     readonly listMessages: Effect.Effect<ReadonlyArray<Message>>
-    readonly getMessage: (id: string) => Effect.Effect<Message | null>
-    readonly markRead: (id: number) => Effect.Effect<void>
-    readonly archive: (id: number) => Effect.Effect<void>
-    readonly unarchive: (id: number) => Effect.Effect<void>
+    readonly getMessage: (id: number) => Effect.Effect<Message | null>
+    readonly markRead: (id: number) => Effect.Effect<string>
+    readonly archive: (id: number) => Effect.Effect<string>
+    readonly unarchive: (id: number) => Effect.Effect<string>
   }
->()("inbox/MailServer") {
-  static readonly layer = Layer.succeed(
-    MailServer,
+>()("mail/MailServer") {}
+
+export const MailServerLive = Layer.effect(
+  MailServer,
+  Effect.succeed(
     MailServer.of({
-      listMessages: answer("300 millis", stored()),
+      listMessages: Effect.andThen(
+        Effect.sleep("300 millis"),
+        Effect.sync(() => readAll()),
+      ),
       getMessage: (id) =>
-        answer(
-          "300 millis",
-          Effect.map(stored(), (all) => all.find((message) => String(message.id) === id) ?? null),
+        Effect.andThen(
+          Effect.sleep("300 millis"),
+          Effect.sync(() => readAll().find((found) => found.id === id) ?? null),
         ),
-      markRead: (id) =>
-        answer(
-          "300 millis",
-          change(id, (message) => ({ ...message, read: true })),
-        ),
-      archive: (id) => answer("2 seconds", change(id, moveTo("Archive"))),
-      unarchive: (id) => answer("2 seconds", change(id, moveTo("Inbox"))),
+      markRead: (id) => Effect.andThen(Effect.sleep("300 millis"), edit(setRead(id))),
+      archive: (id) => Effect.andThen(Effect.sleep("2000 millis"), edit(setFolder(id, "Archive"))),
+      unarchive: (id) =>
+        Effect.andThen(Effect.sleep("2000 millis"), edit(setFolder(id, "Inbox"))),
     }),
-  )
-}
+  ),
+)

@@ -1,11 +1,26 @@
 body {
+  margin: 0;
   font-family: system-ui, sans-serif;
-  margin: 2rem;
-  color: #111827;
+  color: #1d1d1f;
 }
 
-select {
-  margin-right: 0.5rem;
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.filters label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 table {
@@ -15,40 +30,56 @@ table {
 
 th,
 td {
-  border: 1px solid #d1d5db;
-  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid #ddd;
+  padding: 0.35rem 0.75rem;
   text-align: right;
 }
 
-th {
+th:first-child,
+td:first-child {
   text-align: left;
 }
 
-.chart {
-  position: relative;
-  margin: 1rem 0;
+.bars {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
 }
 
-rect {
-  fill: #2563eb;
+.bar {
+  fill: #3b6fd4;
+  cursor: default;
 }
 
-rect:focus {
-  outline: 2px solid #f59e0b;
+.bar:focus {
+  outline: 2px solid #1d1d1f;
 }
 
-polyline {
-  stroke: #059669;
-  stroke-width: 2;
+.lines {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  fill: none;
+  stroke-width: 3;
+}
+
+.line.north {
+  stroke: #3b6fd4;
+}
+
+.line.south {
+  stroke: #d4623b;
+}
+
+.line.west {
+  stroke: #3bb36f;
 }
 
 .tooltip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  margin: 0;
+  display: inline-block;
+  margin-top: 0.5rem;
   padding: 0.25rem 0.5rem;
-  background: #111827;
-  color: #ffffff;
+  background: #1d1d1f;
+  color: #fff;
   border-radius: 4px;
 }

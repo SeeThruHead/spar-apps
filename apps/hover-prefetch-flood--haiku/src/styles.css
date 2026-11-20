@@ -3,38 +3,33 @@ body {
   margin: 2rem;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 16rem;
-  gap: 1.5rem;
-  align-items: start;
+.directory {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
 }
 
-.people {
+ul {
+  columns: 3;
   list-style: none;
-  margin: 0;
   padding: 0;
 }
 
-.people button {
+li {
+  break-inside: avoid;
+}
+
+button {
   background: none;
-  border: 0;
+  border: none;
+  padding: 0.1rem 0;
   font: inherit;
-  padding: 0.15rem 0;
   cursor: default;
 }
 
 .card {
-  border: 1px solid #888;
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
-}
-
-.card h2 {
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
-}
-
-.card p {
-  margin: 0.25rem 0;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  padding: 1rem;
+  min-width: 16rem;
 }

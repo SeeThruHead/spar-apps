@@ -1,12 +1,17 @@
 body {
-  font-family: sans-serif;
-  margin: 1rem;
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+
+.dashboard {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1rem;
 }
 
 .filters {
   display: flex;
-  gap: 0.5rem;
-  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 
@@ -23,22 +28,35 @@ td {
 }
 
 .bar {
-  fill: #4477aa;
+  fill: #3b6fd4;
 }
 
+.bar:hover,
 .bar:focus {
-  fill: #223355;
+  fill: #1f4aa0;
   outline: none;
 }
 
-.bar-chart {
-  position: relative;
-  margin-bottom: 1rem;
-}
-
-[role="tooltip"] {
+.tooltip {
+  display: inline-block;
   background: #222;
   color: #fff;
   padding: 0.25rem 0.5rem;
-  display: inline-block;
+  border-radius: 4px;
+}
+
+.line-north {
+  stroke: #3b6fd4;
+}
+
+.line-south {
+  stroke: #d4893b;
+}
+
+.line-west {
+  stroke: #3bb06f;
+}
+
+.line {
+  stroke-width: 2;
 }

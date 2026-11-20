@@ -9,12 +9,9 @@ label {
   margin-bottom: 0.75rem;
 }
 
-label span {
-  display: block;
-}
-
 input,
 textarea {
+  display: block;
   width: 100%;
   box-sizing: border-box;
 }

@@ -14,7 +14,3 @@ export const PostsPage = Schema.Struct({
 })
 
 export type PostsPage = typeof PostsPage.Type
-
-export const FoundPost = Schema.Struct({ post: Schema.NullOr(Post) })
-
-export type FoundPost = typeof FoundPost.Type

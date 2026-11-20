@@ -1,6 +1,7 @@
 import "./styles.css"
-import { Router } from "spar"
+import { FaqPage } from "./Faq.tsx"
+import { FaqStore } from "./FaqStore.ts"
 
-export { Root } from "./Root.ts"
+export const Root = FaqPage
 
-export const layer = Router.Router.layerBrowser
+export const layer = FaqStore.layer()

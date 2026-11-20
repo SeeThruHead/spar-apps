@@ -1,19 +1,22 @@
-import "./styles.css"
 import { Layer } from "effect"
 import { KeyValueStore } from "effect/persistence"
 import { Router } from "spar"
-import { MailStore, mailReactions } from "./MailStore.ts"
-import { MessageQuery, MessagesQuery } from "./Queries.ts"
-import { MailServer } from "./server/MailServer.ts"
-import { Shell } from "./Shell.ts"
+import "./styles.css"
+import { MailServerLive } from "./server/MailServer.ts"
+import { MailStore, resumesMoves, sendsMoves } from "./MailStore.ts"
+import { MessageQuery, MessagesQuery } from "./queries.ts"
+import { Root as Shell } from "./Root.tsx"
+import { ViewStore, checksRead, expiresToast } from "./ViewStore.ts"
 
 export const Root = Shell
 
 export const layer = Layer.mergeAll(
-  MailStore.layerDurable({}, mailReactions),
+  MailStore.layerDurable({}, [sendsMoves, resumesMoves]),
+  ViewStore.layer([checksRead, expiresToast]),
   MessagesQuery.live,
   MessageQuery.live,
+  Router.Router.layerBrowser,
 ).pipe(
-  Layer.provideMerge(Layer.mergeAll(MailServer.layer, Router.Router.layerBrowser)),
+  Layer.provide(MailServerLive),
   Layer.provide(KeyValueStore.layerStorage(() => localStorage)),
 )

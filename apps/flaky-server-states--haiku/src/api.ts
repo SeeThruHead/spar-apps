@@ -1,19 +1,19 @@
 import { Schema } from "effect"
 
-export class WeatherUnavailable extends Schema.TaggedError<
-  WeatherUnavailable,
+export class ServiceUnavailable extends Schema.TaggedError<
+  ServiceUnavailable,
   { readonly brand: unique symbol }
->()("WeatherUnavailable", {}) {
+>()("ServiceUnavailable", {}) {
   override get message() {
     return "Service unavailable"
   }
 }
 
-export const WeatherRecord = Schema.Struct({
+export const Weather = Schema.Struct({
   city: Schema.String,
-  temperatureC: Schema.Finite,
+  temperatureC: Schema.Int,
   conditions: Schema.String,
-  windKmh: Schema.Finite,
+  windKmh: Schema.Int,
 })
 
-export type WeatherRecord = typeof WeatherRecord.Type
+export type Weather = typeof Weather.Type

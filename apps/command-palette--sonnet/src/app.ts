@@ -1,8 +1,7 @@
-import "@spar/ui/styles.css"
 import "./styles.css"
-import { Workspace } from "./Workspace.ts"
-import { WorkspaceStore, toastTimer } from "./WorkspaceStore.ts"
+import { Workspace } from "./Workspace.tsx"
+import { WorkspaceStore, toastExpires } from "./WorkspaceStore.ts"
 
 export const Root = Workspace
 
-export const layer = WorkspaceStore.layer([toastTimer])
+export const layer = WorkspaceStore.layer([toastExpires])

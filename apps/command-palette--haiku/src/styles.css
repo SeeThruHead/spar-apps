@@ -9,50 +9,47 @@ body {
   padding: 0 1rem;
 }
 
-.files {
-  padding-left: 1.25rem;
-}
-
 .palette {
   position: fixed;
-  top: 15vh;
+  top: 20%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(32rem, 90vw);
+  width: min(30rem, 90vw);
   background: #fff;
   border: 1px solid #888;
   border-radius: 0.5rem;
-  padding: 0.75rem;
+  padding: 1rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
-.palette-filter {
+.palette input {
   width: 100%;
   box-sizing: border-box;
-  font: inherit;
-  padding: 0.4rem;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
-.palette-options {
-  margin-top: 0.5rem;
+.palette ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.palette-option {
-  padding: 0.35rem 0.5rem;
+.palette li {
+  padding: 0.4rem 0.5rem;
   cursor: pointer;
-  border-radius: 0.25rem;
 }
 
-.palette-option[aria-selected="true"] {
+.palette li[aria-selected="true"] {
   background: #dbeafe;
 }
 
-.toast {
+[role="status"] {
   position: fixed;
   bottom: 1rem;
   right: 1rem;
   background: #111;
   color: #fff;
-  padding: 0.6rem 0.9rem;
+  padding: 0.6rem 1rem;
   border-radius: 0.4rem;
 }

@@ -1,61 +1,39 @@
 import { Schema } from "effect"
 
-export const Stock = Schema.Struct({
-  number: Schema.Int,
+export const Listing = Schema.Struct({
   symbol: Schema.String,
   name: Schema.String,
-  start: Schema.Int,
-  cents: Schema.Int,
+  startPrice: Schema.Int,
 })
 
-export type Stock = typeof Stock.Type
+export type Listing = typeof Listing.Type
 
-export const PriceMove = Schema.Struct({
-  number: Schema.Int,
-  change: Schema.Int,
+export const Update = Schema.Struct({
+  position: Schema.Int,
+  delta: Schema.Int,
 })
 
-export type PriceMove = typeof PriceMove.Type
+export type Update = typeof Update.Type
 
-const stockOf = (n: number): Stock => {
-  const start = 1000 + ((n * 7919) % 90000)
+const startPriceOf = (n: number): number => 1000 + ((n * 7919) % 90000)
 
-  return {
-    number: n,
-    symbol: `S${String(n).padStart(4, "0")}`,
-    name: `Company ${n}`,
-    start,
-    cents: start,
-  }
-}
+const listingOf = (n: number): Listing => ({
+  symbol: `S${String(n).padStart(4, "0")}`,
+  name: `Company ${n}`,
+  startPrice: startPriceOf(n),
+})
 
-export const stocks: ReadonlyArray<Stock> = Array.from({ length: 5000 }, (_, index) =>
-  stockOf(index + 1),
+export const listings: ReadonlyArray<Listing> = Array.from({ length: 5000 }, (_, index) =>
+  listingOf(index + 1),
 )
 
-export const moveOf = (update: number): PriceMove => ({
-  number: ((update * 1237) % 5000) + 1,
-  change: update % 2 === 1 ? 100 : -50,
+export const updateFor = (k: number): Update => ({
+  position: ((k * 1237) % 5000) + 1,
+  delta: k % 2 === 1 ? 100 : -50,
 })
 
-export const applyMove = (listed: ReadonlyArray<Stock>, move: PriceMove): ReadonlyArray<Stock> =>
-  listed.map((stock) =>
-    stock.number === move.number ? { ...stock, cents: stock.cents + move.change } : stock,
-  )
+export const cents = (amount: number): string =>
+  `${Math.trunc(amount / 100)}.${String(amount % 100).padStart(2, "0")}`
 
-export const formatPrice = (cents: number): string =>
-  `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`
-
-const signOf = (diff: number): string => (diff > 0 ? "+" : diff < 0 ? "-" : "")
-
-export const formatChange = (diff: number): string =>
-  `${signOf(diff)}${formatPrice(Math.abs(diff))}`
-
-export const matching = (listed: ReadonlyArray<Stock>, filter: string): ReadonlyArray<Stock> => {
-  const wanted = filter.trim().toLowerCase()
-
-  return listed.filter(
-    (stock) =>
-      stock.symbol.toLowerCase().includes(wanted) || stock.name.toLowerCase().includes(wanted),
-  )
-}
+export const changeText = (diff: number): string =>
+  diff > 0 ? `+${cents(diff)}` : diff < 0 ? `-${cents(-diff)}` : "0.00"

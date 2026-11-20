@@ -3,11 +3,11 @@ import { Store } from "spar"
 
 const Entry = Schema.Struct({ id: Schema.Int, text: Schema.String })
 
-export type Entry = typeof Entry.Type
+const Counter = Schema.Struct({ name: Schema.String, count: Schema.Int })
 
 const State = Schema.Struct({
-  counts: Schema.Record(Schema.String, Schema.Finite),
-  total: Schema.Finite,
+  counters: Schema.Array(Counter),
+  total: Schema.Int,
   history: Schema.Array(Entry),
   nextId: Schema.Int,
 })
@@ -15,31 +15,42 @@ const State = Schema.Struct({
 type State = typeof State.Type
 
 const initialState: State = {
-  counts: { Apples: 2, Pears: 0, Plums: 5 },
+  counters: [
+    { name: "Apples", count: 2 },
+    { name: "Pears", count: 0 },
+    { name: "Plums", count: 5 },
+  ],
   total: 7,
   history: [],
   nextId: 1,
 }
 
-const historyLimit = 20
+const maxHistory = 20
 
-const withEntry = (state: State, text: string): ReadonlyArray<Entry> =>
-  [{ id: state.nextId, text }, ...state.history].slice(0, historyLimit)
+const countOf = (state: State, name: string): number =>
+  state.counters.find((counter) => counter.name === name)?.count ?? 0
+
+const signOf = (by: number): string => (by > 0 ? "+1" : "-1")
+
+const addEntry = (state: State, text: string) => [
+  { id: state.nextId, text },
+  ...state.history.slice(0, maxHistory - 1),
+]
 
 export class CounterStore extends Store.Tag<CounterStore>()("counters/CounterStore", {
   state: State,
   initialState,
   actions: {
     changed: Store.action(
-      Schema.Struct({ name: Schema.String, delta: Schema.Int }),
-      (state: State, { name, delta }): State => {
-        const now = (state.counts[name] ?? 0) + delta
-        const sign = delta > 0 ? "+1" : "-1"
-
+      Schema.Struct({ name: Schema.String, by: Schema.Int }),
+      (state: State, { name, by }): State => {
+        const now = countOf(state, name) + by
         return {
-          counts: { ...state.counts, [name]: now },
-          total: state.total + delta,
-          history: withEntry(state, `${name} ${sign} (now ${now})`),
+          counters: state.counters.map((counter) =>
+            counter.name === name ? { name: counter.name, count: now } : counter,
+          ),
+          total: state.total + by,
+          history: addEntry(state, `${name} ${signOf(by)} (now ${now})`),
           nextId: state.nextId + 1,
         }
       },
@@ -47,16 +58,18 @@ export class CounterStore extends Store.Tag<CounterStore>()("counters/CounterSto
     resetAll: Store.action(
       Schema.Void,
       (state: State): State => ({
-        counts: { Apples: 0, Pears: 0, Plums: 0 },
+        counters: state.counters.map((counter) => ({ name: counter.name, count: 0 })),
         total: state.total,
-        history: withEntry(state, "Reset all"),
+        history: addEntry(state, "Reset all"),
         nextId: state.nextId + 1,
       }),
     ),
   },
   selectors: {
-    counts: Store.selector(Schema.Record(Schema.String, Schema.Finite), (state: State) => state.counts),
-    total: Store.selector(Schema.Finite, (state: State) => state.total),
+    apples: Store.selector(Schema.Int, (state: State) => countOf(state, "Apples")),
+    pears: Store.selector(Schema.Int, (state: State) => countOf(state, "Pears")),
+    plums: Store.selector(Schema.Int, (state: State) => countOf(state, "Plums")),
+    total: Store.selector(Schema.Int, (state: State) => state.total),
     history: Store.selector(Schema.Array(Entry), (state: State) => state.history),
     empty: Store.selector(Schema.Boolean, (state: State) => state.history.length === 0),
   },

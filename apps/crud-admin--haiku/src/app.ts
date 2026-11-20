@@ -1,7 +1,7 @@
-import "@spar/ui/styles.css"
-import "./styles.css"
-import { Staff } from "./Staff.ts"
+import { StaffPage } from "./StaffPage.tsx"
 import { StaffStore } from "./StaffStore.ts"
+import "./styles.css"
 
-export const Root = Staff
+export const Root = StaffPage
+
 export const layer = StaffStore.layer()

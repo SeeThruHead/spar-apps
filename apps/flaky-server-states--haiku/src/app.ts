@@ -1,17 +1,8 @@
-import { Effect, Layer } from "effect"
-import { View } from "spar"
-import { PageView } from "./CityView.tsx"
-import { City, WeatherQuery } from "./Weather.ts"
-import { WeatherServer } from "./server/WeatherServer.ts"
+import { Layer } from "effect"
+import "./styles.css"
+import { Server } from "./server/Server.ts"
+import { WeatherQuery } from "./WeatherQuery.ts"
 
-export const Root = View.connect(
-  Effect.fnUntraced(function* () {
-    return {
-      oslo: yield* View.child(City, { city: "Oslo" }),
-      lisbon: yield* View.child(City, { city: "Lisbon" }),
-      tokyo: yield* View.child(City, { city: "Tokyo" }),
-    }
-  }),
-)(PageView)
+export { Root } from "./Root.tsx"
 
-export const layer = Layer.provide(WeatherQuery.live, WeatherServer.layer)
+export const layer = WeatherQuery.live.pipe(Layer.provide(Server.layer))

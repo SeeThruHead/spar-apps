@@ -1,11 +1,31 @@
 import { Context, Effect, Layer, Ref } from "effect"
-import type { Comment, Issue, IssueDetail, IssueState } from "../api.ts"
+import type { Comment, IssueDetail, IssueState, IssueSummary } from "../domain.ts"
 
-type Stored = Issue & { readonly parent: number | null }
+export type Outcome = "accepted" | "refused"
 
-type StoredComment = Comment & { readonly project: string; readonly id: number }
+type Row = {
+  readonly project: string
+  readonly id: number
+  readonly title: string
+  readonly state: IssueState
+  readonly label: string
+  readonly assignee: string | null
+  readonly parent: number | null
+}
 
-const seed = (
+type Remark = {
+  readonly project: string
+  readonly id: number
+  readonly author: string
+  readonly body: string
+}
+
+type Data = {
+  readonly rows: ReadonlyArray<Row>
+  readonly remarks: ReadonlyArray<Remark>
+}
+
+const row = (
   project: string,
   id: number,
   title: string,
@@ -13,42 +33,44 @@ const seed = (
   label: string,
   assignee: string | null,
   parent: number | null,
-): Stored => ({ project, id, title, state, label, assignee, parent })
+): Row => ({ project, id, title, state, label, assignee, parent })
 
-const initialIssues: ReadonlyArray<Stored> = [
-  seed("web", 1, "Login button does nothing", "open", "bug", "ada", null),
-  seed("web", 2, "Add dark mode", "open", "feature", "grace", null),
-  seed("web", 3, "Write setup guide", "closed", "docs", "alan", null),
-  seed("web", 4, "Dark mode: pick colours", "open", "feature", "grace", 2),
-  seed("web", 5, "Dark mode: toggle in settings", "closed", "feature", "ada", 2),
-  seed("web", 6, "Crash on empty search", "open", "bug", null, null),
-  seed("web", 7, "Release checklist", "open", "docs", "ada", null),
-  seed("web", 8, "Release checklist: tag version", "closed", "docs", "ada", 7),
-  seed("api", 1, "Rate limit headers missing", "open", "bug", "alan", null),
-  seed("api", 2, "Document pagination", "open", "docs", "grace", null),
-]
+const initial: Data = {
+  rows: [
+    row("web", 1, "Login button does nothing", "open", "bug", "ada", null),
+    row("web", 2, "Add dark mode", "open", "feature", "grace", null),
+    row("web", 3, "Write setup guide", "closed", "docs", "alan", null),
+    row("web", 4, "Dark mode: pick colours", "open", "feature", "grace", 2),
+    row("web", 5, "Dark mode: toggle in settings", "closed", "feature", "ada", 2),
+    row("web", 6, "Crash on empty search", "open", "bug", null, null),
+    row("web", 7, "Release checklist", "open", "docs", "ada", null),
+    row("web", 8, "Release checklist: tag version", "closed", "docs", "ada", 7),
+    row("api", 1, "Rate limit headers missing", "open", "bug", "alan", null),
+    row("api", 2, "Document pagination", "open", "docs", "grace", null),
+  ],
+  remarks: [
+    { project: "web", id: 1, author: "Grace", body: "I can reproduce this on Firefox." },
+    { project: "web", id: 1, author: "Ada", body: "Looking into it." },
+    { project: "web", id: 2, author: "Alan", body: "Should it follow the system setting?" },
+  ],
+}
 
-const initialComments: ReadonlyArray<StoredComment> = [
-  { project: "web", id: 1, author: "Grace", body: "I can reproduce this on Firefox." },
-  { project: "web", id: 1, author: "Ada", body: "Looking into it." },
-  { project: "web", id: 2, author: "Alan", body: "Should it follow the system setting?" },
-]
-
-const plain = (stored: Stored): Issue => ({
-  project: stored.project,
-  id: stored.id,
-  title: stored.title,
-  state: stored.state,
-  label: stored.label,
-  assignee: stored.assignee,
+const summary = (found: Row): IssueSummary => ({
+  id: found.id,
+  title: found.title,
+  state: found.state,
+  label: found.label,
+  assignee: found.assignee,
 })
 
-const matches = (stored: Stored, project: string, state: string, label: string, assignee: string) =>
-  stored.project === project &&
-  (state === "all" || stored.state === state) &&
-  (label === "any" || stored.label === label) &&
+const matches = (found: Row, project: string, state: string, label: string, assignee: string) =>
+  found.project === project &&
+  (state === "all" || found.state === state) &&
+  (label === "any" || found.label === label) &&
   (assignee === "any" ||
-    (assignee === "none" ? stored.assignee === null : stored.assignee === assignee))
+    (assignee === "none" ? found.assignee === null : found.assignee === assignee))
+
+const delay = Effect.sleep("300 millis")
 
 export class Server extends Context.Service<
   Server,
@@ -58,89 +80,83 @@ export class Server extends Context.Service<
       state: string,
       label: string,
       assignee: string,
-    ) => Effect.Effect<ReadonlyArray<Issue>>
+    ) => Effect.Effect<ReadonlyArray<IssueSummary>>
     readonly getIssue: (project: string, id: number) => Effect.Effect<IssueDetail | null>
     readonly setIssueState: (
       project: string,
       id: number,
       state: IssueState,
-    ) => Effect.Effect<boolean>
+    ) => Effect.Effect<Outcome>
     readonly addComment: (project: string, id: number, body: string) => Effect.Effect<Comment>
   }
 >()("tracker/Server") {
   static readonly layer = Layer.effect(
     Server,
     Effect.gen(function* () {
-      const issues = yield* Ref.make<ReadonlyArray<Stored>>(initialIssues)
-      const comments = yield* Ref.make<ReadonlyArray<StoredComment>>(initialComments)
-      const delay = Effect.sleep("300 millis")
+      const data = yield* Ref.make(initial)
 
       const listIssues = (project: string, state: string, label: string, assignee: string) =>
-        Effect.gen(function* () {
-          yield* delay
-          const all = yield* Ref.get(issues)
-
-          return all.filter((stored) => matches(stored, project, state, label, assignee)).map(plain)
-        })
+        Effect.map(Effect.andThen(delay, Ref.get(data)), (now) =>
+          now.rows
+            .filter((found) => matches(found, project, state, label, assignee))
+            .map(summary),
+        )
 
       const getIssue = (project: string, id: number) =>
-        Effect.gen(function* () {
-          yield* delay
-          const all = yield* Ref.get(issues)
-          const talk = yield* Ref.get(comments)
-          const found = all.find((stored) => stored.project === project && stored.id === id)
-
-          if (found === undefined) return null
-
-          const parent = all.find(
-            (stored) => stored.project === project && stored.id === found.parent,
+        Effect.map(Effect.andThen(delay, Ref.get(data)), (now): IssueDetail | null => {
+          const found = now.rows.find((each) => each.project === project && each.id === id)
+          const parent = now.rows.find(
+            (each) => each.project === project && each.id === found?.parent,
           )
-          const detail: IssueDetail = {
-            issue: plain(found),
-            comments: talk
-              .filter((entry) => entry.project === project && entry.id === id)
-              .map((entry) => ({ author: entry.author, body: entry.body })),
-            subtasks: all
-              .filter((stored) => stored.project === project && stored.parent === id)
-              .map((stored) => ({ id: stored.id, title: stored.title, state: stored.state })),
-            parent: parent === undefined ? null : { id: parent.id, title: parent.title },
-          }
 
-          return detail
+          return found === undefined
+            ? null
+            : {
+                issue: summary(found),
+                comments: now.remarks
+                  .filter((each) => each.project === project && each.id === id)
+                  .map((each) => ({ author: each.author, body: each.body })),
+                subtasks: now.rows
+                  .filter((each) => each.project === project && each.parent === id)
+                  .map((each) => ({ id: each.id, title: each.title, state: each.state })),
+                parent: parent === undefined ? null : { id: parent.id, title: parent.title },
+              }
         })
 
       const setIssueState = (project: string, id: number, state: IssueState) =>
-        Effect.gen(function* () {
-          yield* delay
-          const all = yield* Ref.get(issues)
-          const known = all.some((stored) => stored.project === project && stored.id === id)
+        Effect.flatMap(Effect.andThen(delay, Ref.get(data)), (now): Effect.Effect<Outcome> => {
           const blocked =
             state === "closed" &&
-            all.some(
-              (stored) =>
-                stored.project === project && stored.parent === id && stored.state === "open",
+            now.rows.some(
+              (each) => each.project === project && each.parent === id && each.state === "open",
             )
+          const accepted: Outcome = "accepted"
+          const refused: Outcome = "refused"
 
-          if (blocked || !known) return false
-
-          yield* Ref.update(issues, (current) =>
-            current.map((stored) =>
-              stored.project === project && stored.id === id ? { ...stored, state } : stored,
-            ),
-          )
-
-          return true
+          return blocked
+            ? Effect.succeed(refused)
+            : Effect.as(
+                Ref.update(data, (before) => ({
+                  ...before,
+                  rows: before.rows.map((each) =>
+                    each.project === project && each.id === id ? { ...each, state } : each,
+                  ),
+                })),
+                accepted,
+              )
         })
 
       const addComment = (project: string, id: number, body: string) =>
-        Effect.gen(function* () {
-          yield* delay
-          const comment: Comment = { author: "Ada", body }
-
-          yield* Ref.update(comments, (all) => [...all, { ...comment, project, id }])
-
-          return comment
-        })
+        Effect.andThen(
+          delay,
+          Effect.as(
+            Ref.update(data, (before) => ({
+              ...before,
+              remarks: [...before.remarks, { project, id, author: "Ada", body }],
+            })),
+            { author: "Ada", body },
+          ),
+        )
 
       return Server.of({ listIssues, getIssue, setIssueState, addComment })
     }),

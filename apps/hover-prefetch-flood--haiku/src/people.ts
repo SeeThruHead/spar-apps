@@ -1,12 +1,5 @@
 import { Schema } from "effect"
 
-export const Person = Schema.Struct({
-  id: Schema.Int,
-  name: Schema.String,
-})
-
-export type Person = typeof Person.Type
-
 export const Card = Schema.Struct({
   name: Schema.String,
   email: Schema.String,
@@ -52,13 +45,20 @@ const lastNames: ReadonlyArray<string> = [
   "Jensen",
 ]
 
-export const firstNameOf = (id: number): string => firstNames[(id - 1) % 20] ?? ""
+const teams: ReadonlyArray<string> = ["Engineering", "Design", "Sales"]
 
-export const lastNameOf = (id: number): string => lastNames[Math.floor((id - 1) / 20)] ?? ""
+const pick = (list: ReadonlyArray<string>, index: number): string =>
+  list[index % list.length] ?? ""
 
-export const nameOf = (id: number): string => `${firstNameOf(id)} ${lastNameOf(id)}`
+const firstOf = (id: number): string => pick(firstNames, id - 1)
 
-export const people: ReadonlyArray<Person> = Array.from({ length: 200 }, (_, index) => ({
-  id: index + 1,
-  name: nameOf(index + 1),
-}))
+const lastOf = (id: number): string => pick(lastNames, Math.floor((id - 1) / 20))
+
+export const nameOf = (id: number): string => `${firstOf(id)} ${lastOf(id)}`
+
+export const cardOf = (id: number): Card => ({
+  name: nameOf(id),
+  email: `${firstOf(id).toLowerCase()}.${lastOf(id).toLowerCase()}@example.test`,
+  team: pick(teams, id - 1),
+  office: `Room ${100 + id}`,
+})

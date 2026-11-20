@@ -1,6 +1,6 @@
 import { Context, Effect, Layer, Ref } from "effect"
-import type { CalEvent } from "../api.ts"
-import { monthPrefix } from "../calendar.ts"
+import { prefixOf } from "../dates.ts"
+import type { CalEvent } from "../model.ts"
 
 const seed: ReadonlyArray<CalEvent> = [
   { id: 1, date: "2026-11-03", time: "09:00", title: "Dentist" },
@@ -12,32 +12,37 @@ const seed: ReadonlyArray<CalEvent> = [
   { id: 7, date: "2026-12-31", time: "23:00", title: "New Year party" },
 ]
 
-export class Server extends Context.Service<
-  Server,
+export class CalendarServer extends Context.Service<
+  CalendarServer,
   {
     readonly listEvents: (year: number, month: number) => Effect.Effect<ReadonlyArray<CalEvent>>
     readonly addEvent: (date: string, time: string, title: string) => Effect.Effect<CalEvent>
   }
 >()("calendar/Server") {
   static readonly layer = Layer.effect(
-    Server,
+    CalendarServer,
     Effect.gen(function* () {
-      const events = yield* Ref.make(seed)
+      const events = yield* Ref.make<ReadonlyArray<CalEvent>>(seed)
 
-      return Server.of({
-        listEvents: (year, month) =>
-          Effect.flatMap(Effect.sleep("300 millis"), () => Ref.get(events)).pipe(
-            Effect.map((all) => all.filter((event) => event.date.startsWith(monthPrefix(year, month)))),
+      const listEvents = (year: number, month: number) =>
+        Effect.andThen(
+          Effect.sleep("300 millis"),
+          Effect.map(Ref.get(events), (all) =>
+            all.filter((event) => event.date.startsWith(prefixOf(year, month))),
           ),
-        addEvent: (date, time, title) =>
-          Effect.flatMap(Effect.sleep("300 millis"), () =>
-            Ref.modify(events, (all): [CalEvent, ReadonlyArray<CalEvent>] => {
-              const event: CalEvent = { id: all.length + 1, date, time, title }
+        )
 
-              return [event, [...all, event]]
-            }),
-          ),
-      })
+      const addEvent = (date: string, time: string, title: string) =>
+        Effect.andThen(
+          Effect.sleep("300 millis"),
+          Ref.modify(events, (all): readonly [CalEvent, ReadonlyArray<CalEvent>] => {
+            const event: CalEvent = { id: all.length + 1, date, time, title }
+
+            return [event, [...all, event]]
+          }),
+        )
+
+      return CalendarServer.of({ listEvents, addEvent })
     }),
   )
 }

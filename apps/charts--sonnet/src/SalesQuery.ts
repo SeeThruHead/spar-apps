@@ -7,9 +7,9 @@ export class SalesQuery extends Query.Tag<SalesQuery>()("sales/Sales", {
   input: Filter,
   success: Schema.Array(Entry),
   failure: Schema.Never,
-  load: (filter: Filter) =>
+  load: (filter) =>
     Effect.flatMap(Effect.service(SalesServer), (server) =>
       server.fetchSales(filter.region, filter.from, filter.to),
     ),
-  staleAfter: "1 hour",
+  staleAfter: "365 days",
 }) {}

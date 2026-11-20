@@ -1,37 +1,38 @@
-.app {
+.month {
   max-width: 48rem;
   margin: 0 auto;
   padding: 1rem;
-  font-family: system-ui, sans-serif;
+  font-family: sans-serif;
 }
 
-.nav {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
+[role="grid"] {
+  display: block;
+  margin: 1rem 0;
 }
 
-.week {
+[role="row"] {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
 }
 
-.cell,
-[role="columnheader"] {
+[role="columnheader"],
+[role="gridcell"] {
   min-height: 2.5rem;
   padding: 0.25rem;
   border: 1px solid #ccc;
-  text-align: center;
 }
 
-.cell.day {
-  cursor: pointer;
+[role="gridcell"][aria-selected="true"] {
+  background: #dde8ff;
 }
 
-.cell[aria-selected="true"] {
-  background: #dbeafe;
-}
-
-.cell.today {
+[role="gridcell"][aria-current="date"] {
   font-weight: bold;
+}
+
+.dialog {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #444;
+  background: #fff;
 }

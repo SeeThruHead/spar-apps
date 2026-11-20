@@ -1,10 +1,7 @@
-import "@spar/ui/styles.css"
 import "./styles.css"
-import { Layer } from "effect"
-import { SecureRandom } from "effect/crypto"
-import { Staff } from "./Staff.ts"
 import { StaffStore } from "./StaffStore.ts"
+import { Root } from "./Staff.tsx"
 
-export const Root = Staff
+export { Root }
 
-export const layer = Layer.provide(StaffStore.layer(), SecureRandom.layerWebCrypto)
+export const layer = StaffStore.layer()

@@ -1,10 +1,8 @@
-import "@spar/ui/styles.css"
-import "./styles.css"
 import { Layer } from "effect"
 import { Router } from "spar"
-import { FileStore } from "./FileStore.ts"
-import { Files } from "./Files.ts"
+import { FilesStore } from "./FilesStore.ts"
+import "./styles.css"
 
-export const Root = Files
+export { Root } from "./Root.tsx"
 
-export const layer = Layer.mergeAll(FileStore.layer(), Router.Router.layerBrowser)
+export const layer = Layer.mergeAll(FilesStore.layer(), Router.Router.layerBrowser)

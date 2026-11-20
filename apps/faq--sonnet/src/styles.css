@@ -1,51 +1,39 @@
-[hidden] {
-  display: none !important;
-}
-
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
-  color: #1c2430;
 }
 
-.faq {
+main {
   max-width: 44rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1rem;
 }
 
-.faq input[type="search"] {
+input[type="search"] {
   width: 100%;
+  padding: 0.5rem;
   box-sizing: border-box;
-  padding: 0.6rem 0.75rem;
-  font-size: 1rem;
 }
 
-.faq h2 {
-  margin: 1.5rem 0 0.5rem;
+ul {
+  list-style: none;
+  padding: 0;
 }
 
-.faq h3 {
+h3 {
   margin: 0;
-  font-size: 1rem;
 }
 
-.faq .item {
-  border-bottom: 1px solid #d5dae1;
-}
-
-.faq .item button {
+h3 button {
   width: 100%;
   text-align: left;
-  padding: 0.75rem 0;
+  padding: 0.6rem;
   font: inherit;
-  background: none;
-  border: 0;
   cursor: pointer;
 }
 
-.faq .item [role="region"] {
-  padding: 0 0 0.75rem;
+[hidden] {
+  display: none;
 }
 
 mark {

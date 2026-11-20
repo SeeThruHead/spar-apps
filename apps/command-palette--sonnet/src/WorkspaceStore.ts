@@ -1,140 +1,101 @@
 import { Duration, Effect, Schema } from "effect"
 import { Store } from "spar"
 
-export const commandNames: ReadonlyArray<string> = [
-  "New file",
-  "Open settings",
-  "Toggle theme",
-  "Sign out",
-]
-
 const State = Schema.Struct({
   files: Schema.Array(Schema.String),
   theme: Schema.Literals(["Light", "Dark"]),
   signedIn: Schema.Boolean,
-  made: Schema.Finite,
+  created: Schema.Int,
+  toast: Schema.String,
   open: Schema.Boolean,
   filter: Schema.String,
-  active: Schema.Finite,
-  toast: Schema.String,
+  active: Schema.Int,
 })
 
 type State = typeof State.Type
-
-export const Match = Schema.Struct({ name: Schema.String, active: Schema.Boolean })
-
-export type Match = typeof Match.Type
 
 const initialState: State = {
   files: ["README.md", "notes.txt"],
   theme: "Light",
   signedIn: true,
-  made: 0,
+  created: 0,
+  toast: "",
   open: false,
   filter: "",
   active: 0,
-  toast: "",
 }
 
-const shown = (state: State): ReadonlyArray<string> =>
-  commandNames.filter((name) => name.toLowerCase().includes(state.filter.trim().toLowerCase()))
+const commands: ReadonlyArray<string> = ["New file", "Open settings", "Toggle theme", "Sign out"]
 
-const matches = (state: State): ReadonlyArray<Match> =>
-  shown(state).map((name, index) => ({ name, active: index === state.active }))
+const shownOf = (state: State): ReadonlyArray<string> => {
+  const needle = state.filter.trim().toLowerCase()
 
-const activeName = (state: State): string => shown(state)[state.active] ?? ""
-
-const run = (state: State, name: string): State => {
-  const closed: State = { ...state, open: false }
-  const made = state.made + 1
-  const theme: State["theme"] = state.theme === "Light" ? "Dark" : "Light"
-
-  if (name === "New file") {
-    return {
-      ...closed,
-      made,
-      files: [...state.files, `Untitled ${made}`],
-      toast: `Created Untitled ${made}`,
-    }
-  }
-  if (name === "Open settings") return { ...closed, toast: "Settings opened" }
-  if (name === "Toggle theme") {
-    return { ...closed, theme, toast: `Switched to ${theme.toLowerCase()} theme` }
-  }
-  if (name === "Sign out") return { ...closed, signedIn: false, toast: "You have been signed out" }
-
-  return state
+  return commands.filter((name) => name.toLowerCase().includes(needle))
 }
 
-const whenClosed = (state: State): string | null => (state.open ? null : "The palette is closed")
+const runners: Record<string, (state: State) => State> = {
+  "New file": (state) => ({
+    ...state,
+    files: [...state.files, `Untitled ${state.created + 1}`],
+    created: state.created + 1,
+    toast: `Created Untitled ${state.created + 1}`,
+  }),
+  "Open settings": (state) => ({ ...state, toast: "Settings opened" }),
+  "Toggle theme": (state) =>
+    state.theme === "Light"
+      ? { ...state, theme: "Dark", toast: "Switched to dark theme" }
+      : { ...state, theme: "Light", toast: "Switched to light theme" },
+  "Sign out": (state) => ({ ...state, signedIn: false, toast: "You have been signed out" }),
+}
+
+const applied = (state: State, name: string): State =>
+  (runners[name] ?? ((same: State) => same))({ ...state, open: false })
 
 export class WorkspaceStore extends Store.Tag<WorkspaceStore>()("palette/Workspace", {
   state: State,
   initialState,
   actions: {
-    opened: Store.action(
-      Schema.Void,
-      (state: State): State => ({ ...state, open: true, filter: "", active: 0 }),
-      (state: State) => (state.open ? "The palette is already open" : null),
+    opened: Store.action(Schema.Void, (state: State): State =>
+      state.open ? state : { ...state, open: true, filter: "", active: 0 },
     ),
-    closed: Store.action(
-      Schema.Void,
-      (state: State): State => ({ ...state, open: false }),
-      whenClosed,
-    ),
-    filtered: Store.action(
-      Schema.String,
-      (state: State, text: string): State => ({ ...state, filter: text, active: 0 }),
-      whenClosed,
-    ),
-    moved: Store.action(
-      Schema.Finite,
-      (state: State, by: number): State => {
-        const count = shown(state).length
+    closed: Store.action(Schema.Void, (state: State): State => ({ ...state, open: false })),
+    filterChanged: Store.action(Schema.String, (state: State, filter: string): State => ({
+      ...state,
+      filter,
+      active: 0,
+    })),
+    moved: Store.action(Schema.Int, (state: State, delta: number): State => {
+      const count = shownOf(state).length
 
-        return count === 0
-          ? { ...state, active: 0 }
-          : { ...state, active: (state.active + by + count) % count }
-      },
-      whenClosed,
-    ),
-    ran: Store.action(
+      return count === 0 ? state : { ...state, active: (state.active + delta + count) % count }
+    }),
+    commandRun: Store.action(
       Schema.String,
-      (state: State, name: string): State => run(state, name),
-      (state: State, name: string) => {
-        if (!state.open) return "The palette is closed"
-
-        return commandNames.includes(name) ? null : "There is no such command"
-      },
+      (state: State, name: string): State => applied(state, name),
+      (_state, name) => (commands.includes(name) ? null : "There is no such command"),
     ),
-    toastExpired: Store.action(
-      Schema.Void,
-      (state: State): State => ({ ...state, toast: "" }),
-    ),
+    toastCleared: Store.action(Schema.Void, (state: State): State => ({ ...state, toast: "" })),
   },
   selectors: {
     files: Store.selector(Schema.Array(Schema.String), (state: State) => state.files),
-    theme: Store.selector(Schema.String, (state: State) => `Theme: ${state.theme}`),
-    account: Store.selector(Schema.String, (state: State) =>
+    themeText: Store.selector(Schema.String, (state: State) => `Theme: ${state.theme}`),
+    accountText: Store.selector(Schema.String, (state: State) =>
       state.signedIn ? "Signed in as Ada Lovelace" : "Signed out",
     ),
     open: Store.selector(Schema.Boolean, (state: State) => state.open),
-    filter: Store.selector(Schema.String, (state: State) => state.filter),
-    matches: Store.selector(Schema.Array(Match), matches),
-    empty: Store.selector(Schema.String, (state: State) =>
-      shown(state).length === 0 ? "No matching commands" : "",
-    ),
-    activeName: Store.selector(Schema.String, activeName),
     toast: Store.selector(Schema.String, (state: State) => state.toast),
     hasToast: Store.selector(Schema.Boolean, (state: State) => state.toast !== ""),
+    shown: Store.selector(Schema.Array(Schema.String), (state: State) => shownOf(state)),
+    activeName: Store.selector(Schema.String, (state: State) => shownOf(state)[state.active] ?? ""),
+    none: Store.selector(Schema.Boolean, (state: State) => shownOf(state).length === 0),
   },
 }) {}
 
-export const toastTimer = Store.afterLatest(
-  WorkspaceStore.actions.ran,
+export const toastExpires = Store.afterLatest(
+  WorkspaceStore.actions.commandRun,
   (_payload, _state: State, send) =>
     Effect.andThen(
-      Effect.sleep(Duration.millis(3000)),
-      send(WorkspaceStore.actions.toastExpired, undefined),
+      Effect.sleep(Duration.seconds(3)),
+      send(WorkspaceStore.actions.toastCleared, undefined),
     ),
 )

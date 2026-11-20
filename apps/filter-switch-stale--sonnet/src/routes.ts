@@ -1,6 +1,6 @@
 import { Schema } from "effect"
 import { Router } from "spar"
 
-export const Search = Schema.Struct({ category: Schema.optional(Schema.String) })
+export const Params = Schema.Struct({ category: Schema.optional(Schema.String) })
 
-export const home = Router.route("/", Search)
+export const home = Router.route("/", Params)

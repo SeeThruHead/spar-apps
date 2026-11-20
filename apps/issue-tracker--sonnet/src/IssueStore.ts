@@ -1,142 +1,154 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Comment } from "./api.ts"
-import { IssueQuery } from "./Queries.ts"
+import { Comment, IssueDetail, IssueState, ParentRef, SubTask, personName, stateText } from "./domain.ts"
 import { Server } from "./server/Server.ts"
 
+const CommentItem = Schema.Struct({ n: Schema.Int, author: Schema.String, body: Schema.String })
+
 const State = Schema.Struct({
-  shown: Schema.String,
-  previous: Schema.String,
-  busy: Schema.Boolean,
-  stateError: Schema.String,
-  draft: Schema.String,
+  phase: Schema.Literals(["loading", "ready", "missing"]),
+  project: Schema.String,
+  id: Schema.Int,
+  title: Schema.String,
+  state: IssueState,
+  label: Schema.String,
+  assignee: Schema.NullOr(Schema.String),
+  parents: Schema.Array(ParentRef),
+  subtasks: Schema.Array(SubTask),
+  comments: Schema.Array(CommentItem),
+  changing: Schema.Boolean,
+  problem: Schema.String,
+  commentProblem: Schema.String,
   posting: Schema.Boolean,
-  commentError: Schema.String,
-  added: Schema.Array(Comment),
 })
 
 type State = typeof State.Type
 
 const initialState: State = {
-  shown: "",
-  previous: "",
-  busy: false,
-  stateError: "",
-  draft: "",
+  phase: "loading",
+  project: "",
+  id: 0,
+  title: "",
+  state: "open",
+  label: "",
+  assignee: null,
+  parents: [],
+  subtasks: [],
+  comments: [],
+  changing: false,
+  problem: "",
+  commentProblem: "",
   posting: false,
-  commentError: "",
-  added: [],
 }
 
-const Target = Schema.Struct({ project: Schema.String, id: Schema.String })
+const filled = (state: State, found: IssueDetail): State => ({
+  ...state,
+  phase: "ready",
+  title: found.issue.title,
+  state: found.issue.state,
+  label: found.issue.label,
+  assignee: found.issue.assignee,
+  parents: found.parent === null ? [] : [found.parent],
+  subtasks: found.subtasks,
+  comments: found.comments.map((comment, n) => ({ n, ...comment })),
+})
 
-export class IssueStore extends Store.Tag<IssueStore>()("tracker/IssueStore", {
+const settled = (state: State, accepted: boolean): State => ({
+  ...state,
+  changing: false,
+  state: accepted ? state.state : state.state === "closed" ? "open" : "closed",
+  problem: accepted ? "" : `Could not close #${state.id}: it has open sub-tasks.`,
+})
+
+export class IssueStore extends Store.Tag<IssueStore>()("tracker/Issue", {
   state: State,
   initialState,
   actions: {
-    toggleClicked: Store.action(
-      Target,
-      (state: State): State => state,
-      (state) => (state.busy ? "A change is already in progress" : null),
+    opened: Store.action(
+      Schema.Struct({ project: Schema.String, id: Schema.Int }),
+      (state: State, { project, id }): State => ({ ...state, project, id, phase: "loading" }),
     ),
-    toggleStarted: Store.action(
-      Schema.Struct({
-        project: Schema.String,
-        id: Schema.String,
-        from: Schema.String,
-        to: Schema.String,
-      }),
-      (state: State, { from, to }): State => ({
+    loaded: Store.action(
+      Schema.NullOr(IssueDetail),
+      (state: State, found: IssueDetail | null): State =>
+        found === null ? { ...state, phase: "missing" } : filled(state, found),
+    ),
+    stateRequested: Store.action(
+      IssueState,
+      (state: State, to: IssueState): State => ({
         ...state,
-        shown: to,
-        previous: from,
-        busy: true,
-        stateError: "",
+        state: to,
+        changing: true,
+        problem: "",
       }),
+      (state) => (state.changing ? "A state change is already in progress" : null),
     ),
-    stateAccepted: Store.action(
+    stateSettled: Store.action(
+      Schema.Boolean,
+      (state: State, accepted: boolean): State => settled(state, accepted),
+    ),
+    commentRejected: Store.action(
       Schema.Void,
-      (state: State): State => ({ ...state, busy: false }),
+      (state: State): State => ({ ...state, commentProblem: "Comment cannot be empty" }),
     ),
-    stateRefused: Store.action(
-      Schema.Struct({ id: Schema.String }),
-      (state: State, { id }): State => ({
-        ...state,
-        shown: state.previous,
-        busy: false,
-        stateError: `Could not close #${id}: it has open sub-tasks.`,
-      }),
+    commentStarted: Store.action(
+      Schema.Void,
+      (state: State): State => ({ ...state, posting: true, commentProblem: "" }),
     ),
-    draftChanged: Store.action(
-      Schema.String,
-      (state: State, text: string): State => ({ ...state, draft: text, commentError: "" }),
-    ),
-    commentRequested: Store.action(
-      Target,
-      (state: State): State =>
-        state.draft.trim() === ""
-          ? { ...state, commentError: "Comment cannot be empty" }
-          : { ...state, posting: true, commentError: "" },
-      (state) => (state.posting ? "A comment is already being posted" : null),
-    ),
-    commentPosted: Store.action(
-      Comment,
-      (state: State, comment): State => ({
-        ...state,
-        added: [...state.added, comment],
-        draft: "",
-        posting: false,
-      }),
-    ),
+    commentAdded: Store.action(Comment, (state: State, comment): State => ({
+      ...state,
+      posting: false,
+      comments: [...state.comments, { n: state.comments.length, ...comment }],
+    })),
   },
   selectors: {
-    shown: Store.selector(Schema.String, (state: State) => state.shown),
-    busy: Store.selector(Schema.Boolean, (state: State) => state.busy),
-    stateError: Store.selector(Schema.String, (state: State) => state.stateError),
-    draft: Store.selector(Schema.String, (state: State) => state.draft),
+    loading: Store.selector(Schema.Boolean, (state: State) => state.phase === "loading"),
+    missing: Store.selector(Schema.Boolean, (state: State) => state.phase === "missing"),
+    ready: Store.selector(Schema.Boolean, (state: State) => state.phase === "ready"),
+    title: Store.selector(Schema.String, (state: State) => state.title),
+    stateText: Store.selector(Schema.String, (state: State) => stateText(state.state)),
+    label: Store.selector(Schema.String, (state: State) => state.label),
+    assignee: Store.selector(Schema.String, (state: State) => personName(state.assignee)),
+    toggleLabel: Store.selector(Schema.String, (state: State) =>
+      state.state === "open" ? "Close issue" : "Reopen issue",
+    ),
+    next: Store.selector(IssueState, (state: State) => (state.state === "open" ? "closed" : "open")),
+    changing: Store.selector(Schema.Boolean, (state: State) => state.changing),
+    hasProblem: Store.selector(Schema.Boolean, (state: State) => state.problem !== ""),
+    problem: Store.selector(Schema.String, (state: State) => state.problem),
+    parents: Store.selector(Schema.Array(ParentRef), (state: State) => state.parents),
+    hasParent: Store.selector(Schema.Boolean, (state: State) => state.parents.length > 0),
+    subtasks: Store.selector(Schema.Array(SubTask), (state: State) => state.subtasks),
+    hasSubtasks: Store.selector(Schema.Boolean, (state: State) => state.subtasks.length > 0),
+    noSubtasks: Store.selector(Schema.Boolean, (state: State) => state.subtasks.length === 0),
+    comments: Store.selector(Schema.Array(CommentItem), (state: State) => state.comments),
+    hasComments: Store.selector(Schema.Boolean, (state: State) => state.comments.length > 0),
+    noComments: Store.selector(Schema.Boolean, (state: State) => state.comments.length === 0),
+    hasCommentProblem: Store.selector(
+      Schema.Boolean,
+      (state: State) => state.commentProblem !== "",
+    ),
+    commentProblem: Store.selector(Schema.String, (state: State) => state.commentProblem),
     posting: Store.selector(Schema.Boolean, (state: State) => state.posting),
-    commentError: Store.selector(Schema.String, (state: State) => state.commentError),
-    added: Store.selector(Schema.Array(Comment), (state: State) => state.added),
   },
 }) {}
 
-const startsToggle = Store.after(
-  IssueStore.actions.toggleClicked,
-  Effect.fnUntraced(function* ({ project, id }, state: State, send) {
-    const loaded = yield* IssueQuery.read({ project, id })
-    const current = state.shown !== "" ? state.shown : (loaded?.issue.state ?? "open")
-
-    yield* send(IssueStore.actions.toggleStarted, {
-      project,
-      id,
-      from: current,
-      to: current === "open" ? "closed" : "open",
-    })
-  }),
-)
-
-const asksServerToToggle = Store.after(
-  IssueStore.actions.toggleStarted,
-  Effect.fnUntraced(function* ({ project, id, to }, _state: State, send) {
+export const loadsIssue = Store.after(
+  IssueStore.actions.opened,
+  Effect.fnUntraced(function* (payload, _state: State, send) {
     const server = yield* Server
-    const accepted = yield* server.setIssueState(project, Number(id), to === "closed" ? "closed" : "open")
+    const found = yield* server.getIssue(payload.project, payload.id)
 
-    yield* accepted
-      ? send(IssueStore.actions.stateAccepted, undefined)
-      : send(IssueStore.actions.stateRefused, { id })
+    yield* send(IssueStore.actions.loaded, found)
   }),
 )
 
-const postsComment = Store.after(
-  IssueStore.actions.commentRequested,
-  Effect.fnUntraced(function* ({ project, id }, state: State, send) {
-    if (state.draft.trim() === "") return
-
+export const changesState = Store.after(
+  IssueStore.actions.stateRequested,
+  Effect.fnUntraced(function* (payload, state: State, send) {
     const server = yield* Server
-    const comment = yield* server.addComment(project, Number(id), state.draft)
+    const outcome = yield* server.setIssueState(state.project, state.id, payload)
 
-    yield* send(IssueStore.actions.commentPosted, comment)
+    yield* send(IssueStore.actions.stateSettled, outcome === "accepted")
   }),
 )
-
-export const issueReactions = [startsToggle, asksServerToToggle, postsComment]

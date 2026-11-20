@@ -1,35 +1,19 @@
-body {
-  font-family: system-ui, sans-serif;
-  margin: 0;
-  color: #1d1d1f;
-}
-
 .files {
   display: grid;
   grid-template-columns: 16rem 1fr;
   gap: 1.5rem;
-  padding: 1rem 1.5rem;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
 }
 
-.files > h1 {
+.files h1 {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 1.5rem;
 }
 
-.files nav ul,
-.files nav li > ul {
+.files nav ul {
   list-style: none;
-  margin: 0;
   padding-left: 1rem;
-}
-
-.files nav a[aria-current="page"] {
-  font-weight: 700;
-}
-
-.files main {
-  min-width: 0;
 }
 
 .files table {
@@ -39,11 +23,15 @@ body {
 
 .files th,
 .files td {
-  text-align: left;
-  padding: 0.35rem 0.6rem;
   border-bottom: 1px solid #ddd;
+  padding: 0.4rem;
+  text-align: left;
 }
 
-.files button {
-  margin-right: 0.25rem;
+.dialog {
+  border: 1px solid #888;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 1rem;
+  margin: 0.5rem 0;
 }

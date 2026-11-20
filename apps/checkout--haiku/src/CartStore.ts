@@ -1,13 +1,13 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Line, Server } from "./server/Server.ts"
-
-const Item = Schema.Struct({ name: Schema.String })
+import { Line } from "./domain.ts"
+import { OrdersQuery } from "./Orders.ts"
+import { CheckoutServer } from "./server/Server.ts"
 
 const State = Schema.Struct({
   lines: Schema.Array(Line),
   phase: Schema.Literals(["idle", "placing"]),
-  placed: Schema.NullOr(Schema.Finite),
+  placed: Schema.NullOr(Schema.Int),
 })
 
 type State = typeof State.Type
@@ -21,62 +21,45 @@ const initialState: State = {
   placed: null,
 }
 
-export const totalOf = (lines: ReadonlyArray<Line>): number =>
+const changed = (lines: ReadonlyArray<Line>, name: string, by: number): ReadonlyArray<Line> =>
+  lines
+    .map((line) => (line.name === name ? { ...line, quantity: line.quantity + by } : line))
+    .filter((line) => line.quantity > 0)
+
+const totalOf = (lines: ReadonlyArray<Line>): number =>
   lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
 
-const withOneLess = (lines: ReadonlyArray<Line>, name: string): ReadonlyArray<Line> =>
-  lines.flatMap((line) =>
-    line.name !== name ? [line] : line.quantity > 1 ? [{ ...line, quantity: line.quantity - 1 }] : [],
-  )
-
-const withOneMore = (lines: ReadonlyArray<Line>, name: string): ReadonlyArray<Line> =>
-  lines.map((line) => (line.name === name ? { ...line, quantity: line.quantity + 1 } : line))
-
-const whileOrdering = (state: State): string | null =>
-  state.phase === "placing" ? "An order is being placed" : null
-
-const refusedOrder = (state: State): string | null =>
-  state.phase === "placing"
-    ? "An order is already being placed"
-    : state.lines.length === 0
-      ? "Your cart is empty"
-      : null
+const placedText = (placed: number | null): string =>
+  placed === null ? "" : `Order ${placed} placed`
 
 const orderStateOf = (state: State): string =>
-  state.phase === "placing"
-    ? "Placing order"
-    : state.placed === null
-      ? ""
-      : `Order ${state.placed} placed`
+  state.phase === "placing" ? "Placing order" : placedText(state.placed)
 
-export class CartStore extends Store.Tag<CartStore>()("checkout/Cart", {
+export class CartStore extends Store.Tag<CartStore>()("checkout/CartStore", {
   state: State,
   initialState,
   actions: {
-    added: Store.action(
-      Item,
-      (state: State, { name }: typeof Item.Type): State => ({
-        ...state,
-        lines: withOneMore(state.lines, name),
-      }),
-      whileOrdering,
-    ),
-    removed: Store.action(
-      Item,
-      (state: State, { name }: typeof Item.Type): State => ({
-        ...state,
-        lines: withOneLess(state.lines, name),
-      }),
-      whileOrdering,
-    ),
-    placeRequested: Store.action(
+    added: Store.action(Schema.String, (state: State, name: string): State => ({
+      ...state,
+      lines: changed(state.lines, name, 1),
+    })),
+    removed: Store.action(Schema.String, (state: State, name: string): State => ({
+      ...state,
+      lines: changed(state.lines, name, -1),
+    })),
+    orderRequested: Store.action(
       Schema.Void,
       (state: State): State => ({ ...state, phase: "placing" }),
-      refusedOrder,
+      (state) => (state.lines.length === 0 ? "Your cart is empty" : null),
     ),
-    orderPlaced: Store.action(
-      Schema.Finite,
-      (_state: State, number: number): State => ({ lines: [], phase: "idle", placed: number }),
+    placed: Store.action(
+      Schema.Int,
+      (state: State, number: number): State => ({
+        ...state,
+        lines: [],
+        phase: "idle",
+        placed: number,
+      }),
     ),
   },
   selectors: {
@@ -87,13 +70,20 @@ export class CartStore extends Store.Tag<CartStore>()("checkout/Cart", {
   },
 }) {}
 
-export const placed = Store.after(
-  CartStore.actions.placeRequested,
+export const placeOrder = Store.afterLeading(
+  CartStore.actions.orderRequested,
   Effect.fnUntraced(function* (_payload, state: State, send) {
-    const server = yield* Server
+    const server = yield* CheckoutServer
 
-    const order = yield* server.placeOrder({ lines: state.lines, total: totalOf(state.lines) })
+    const placed = yield* Effect.orDie(
+      server.placeOrder({ lines: state.lines, total: totalOf(state.lines) }),
+    )
 
-    yield* send(CartStore.actions.orderPlaced, order.number)
+    yield* send(CartStore.actions.placed, placed.number)
   }),
 )
+
+export const CartStoreLive = CartStore.layer([
+  placeOrder,
+  OrdersQuery.invalidatedBy(CartStore.actions.placed),
+])

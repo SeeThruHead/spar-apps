@@ -1,28 +1,16 @@
+import { Layer } from "effect"
+import { SecureRandom } from "effect/crypto"
+import { Router } from "spar"
 import "./styles.css"
-import { Effect, Layer } from "effect"
-import { Router, View } from "spar"
-import { FeedPage } from "./Feed.ts"
-import { FeedStore } from "./FeedStore.ts"
-import { PostPage } from "./PostPage.ts"
-import { PostQuery, PostsQuery } from "./queries.ts"
-import { NotFoundView, RootView } from "./RootView.tsx"
-import { home, postRoute } from "./routes.ts"
-import { PostsLive } from "./server/Posts.ts"
+import { FeedStore, loadsPage } from "./FeedStore.ts"
+import { PostQuery } from "./PostQuery.ts"
+import { Server } from "./server/Server.ts"
+import { Shell } from "./Shell.tsx"
 
-export const Root = View.connect(
-  Effect.fnUntraced(function* () {
-    return {
-      page: yield* Router.outlet({
-        routes: [Router.on(home, FeedPage), Router.on(postRoute, PostPage)],
-        otherwise: NotFoundView,
-      }),
-    }
-  }),
-)(RootView)
+export const Root = Shell
 
 export const layer = Layer.mergeAll(
-  FeedStore.layer(),
-  PostsQuery.live,
+  FeedStore.layer([loadsPage]),
   PostQuery.live,
   Router.Router.layerBrowser,
-).pipe(Layer.provide(PostsLive))
+).pipe(Layer.provide(Server.layer), Layer.provide(SecureRandom.layerWebCrypto))

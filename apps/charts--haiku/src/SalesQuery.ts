@@ -1,17 +1,16 @@
 import { Effect, Schema } from "effect"
 import { Query } from "spar"
-import { Entry, Filter } from "./model.ts"
-import { Sales } from "./server/Sales.ts"
+import { Entry, Filter } from "./domain.ts"
+import { SalesServer } from "./server/sales.ts"
 
-export class SalesQuery extends Query.Tag<SalesQuery>()("sales/Figures", {
+export class SalesQuery extends Query.Tag<SalesQuery>()("sales/Monthly", {
   input: Filter,
   success: Schema.Array(Entry),
-  failure: Schema.String,
-  load: (filter) =>
-    Effect.flatMap(Effect.service(Sales), (sales) =>
-      sales.fetchSales(filter.region, filter.from, filter.to),
+  failure: Schema.Never,
+  load: (filter: Filter) =>
+    Effect.flatMap(Effect.service(SalesServer), (server) =>
+      server.fetchSales(filter.region, filter.from, filter.to),
     ),
-  staleAfter: "1000 days",
-  dropAfter: "1000 days",
-  keepAtMost: 1000,
+  staleAfter: "1 hour",
+  dropAfter: "1 hour",
 }) {}

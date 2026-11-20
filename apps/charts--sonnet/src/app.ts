@@ -1,23 +1,12 @@
+import { Layer } from "effect"
+import { Router } from "spar"
 import "./styles.css"
-import { Effect, Layer } from "effect"
-import { Router, View } from "spar"
-import { salesRoute } from "./routes.ts"
-import { SalesPage } from "./Sales.ts"
 import { SalesQuery } from "./SalesQuery.ts"
 import { SalesServer } from "./server/SalesServer.ts"
-import { MissingView, RootView } from "./SalesView.tsx"
+import { Shell } from "./Shell.tsx"
 
-export const Root = View.connect(
-  Effect.fnUntraced(function* () {
-    return {
-      page: yield* Router.outlet({
-        routes: [Router.live(salesRoute, SalesPage)],
-        otherwise: MissingView,
-      }),
-    }
-  }),
-)(RootView)
+export const Root = Shell
 
-export const layer = SalesQuery.live.pipe(
-  Layer.provideMerge(Layer.mergeAll(SalesServer.layer, Router.Router.layerBrowser)),
+export const layer = Layer.mergeAll(SalesQuery.live, Router.Router.layerBrowser).pipe(
+  Layer.provideMerge(SalesServer.layer),
 )

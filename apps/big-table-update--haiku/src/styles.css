@@ -3,14 +3,9 @@ body {
   margin: 1.5rem;
 }
 
-.status span {
-  margin-right: 1rem;
-}
-
 table {
   border-collapse: collapse;
   margin-top: 1rem;
-  min-width: 36rem;
 }
 
 th,
@@ -21,13 +16,9 @@ td {
 }
 
 td:nth-child(3),
-td:nth-child(4) {
-  font-variant-numeric: tabular-nums;
+td:nth-child(4),
+th:nth-child(3),
+th:nth-child(4) {
   text-align: right;
-}
-
-input[type="text"] {
-  font: inherit;
-  padding: 0.25rem 0.5rem;
-  width: 16rem;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,60 +1,54 @@
-import { Context, Effect, Layer, Schema } from "effect"
-import { Message, ServerUnreachable, startingMessages } from "../api.ts"
+import { Context, Effect, Layer } from "effect"
+import { seed } from "../domain.ts"
+import type { Message } from "../domain.ts"
 
-const storageKey = "mail-server-data"
-
-const Stored = Schema.Array(Message)
+const storageKey = "inbox/server-data"
 
 const read = (): ReadonlyArray<Message> => {
-  const raw = localStorage.getItem(storageKey)
+  const stored = localStorage.getItem(storageKey)
+  const parsed: ReadonlyArray<Message> = stored === null ? seed : JSON.parse(stored)
 
-  return raw === null ? startingMessages : Schema.decodeUnknownSync(Stored)(JSON.parse(raw))
+  return parsed
 }
 
-const write = (messages: ReadonlyArray<Message>): void =>
+const write = (messages: ReadonlyArray<Message>): void => {
   localStorage.setItem(storageKey, JSON.stringify(messages))
+}
 
-const update = (id: number, change: (message: Message) => Message): void =>
-  write(read().map((message) => (message.id === id ? change(message) : message)))
+const after = <A>(millis: number, work: () => A): Effect.Effect<A> =>
+  Effect.andThen(Effect.sleep(`${millis} millis`), Effect.sync(work))
 
-const done = (): "ok" => "ok"
-
-const after = <A>(millis: number, run: () => A): Effect.Effect<A> =>
-  Effect.flatMap(Effect.sleep(millis), () => Effect.sync(run))
+const change = (id: string, update: (message: Message) => Message): (() => void) => () =>
+  write(read().map((message) => (message.id === id ? update(message) : message)))
 
 export class Server extends Context.Service<
   Server,
   {
-    readonly listMessages: Effect.Effect<ReadonlyArray<Message>, ServerUnreachable>
-    readonly getMessage: (id: string) => Effect.Effect<Message | null, ServerUnreachable>
-    readonly markRead: (id: number) => Effect.Effect<"ok">
-    readonly archive: (id: number) => Effect.Effect<"ok">
-    readonly unarchive: (id: number) => Effect.Effect<"ok">
+    readonly listMessages: Effect.Effect<ReadonlyArray<Message>>
+    readonly getMessage: (id: string) => Effect.Effect<Message | null>
+    readonly markRead: (id: string) => Effect.Effect<void>
+    readonly archive: (id: string) => Effect.Effect<void>
+    readonly unarchive: (id: string) => Effect.Effect<void>
   }
->()("mail/Server") {
+>()("inbox/Server") {
   static readonly layer = Layer.succeed(
     Server,
     Server.of({
-      listMessages: after(300, read),
-      getMessage: (id) => after(300, () => read().find((message) => String(message.id) === id) ?? null),
+      listMessages: Effect.suspend(() => after(300, read)),
+      getMessage: (id) =>
+        Effect.suspend(() =>
+          after(300, () => read().find((message) => message.id === id) ?? null),
+        ),
       markRead: (id) =>
-        after(300, () => {
-          update(id, (message) => ({ ...message, read: true }))
-
-          return done()
-        }),
+        Effect.suspend(() => after(300, change(id, (message) => ({ ...message, read: true })))),
       archive: (id) =>
-        after(2000, () => {
-          update(id, (message) => ({ ...message, folder: "Archive" }))
-
-          return done()
-        }),
+        Effect.suspend(() =>
+          after(2000, change(id, (message) => ({ ...message, folder: "Archive" }))),
+        ),
       unarchive: (id) =>
-        after(2000, () => {
-          update(id, (message) => ({ ...message, folder: "Inbox" }))
-
-          return done()
-        }),
+        Effect.suspend(() =>
+          after(2000, change(id, (message) => ({ ...message, folder: "Inbox" }))),
+        ),
     }),
   )
 }

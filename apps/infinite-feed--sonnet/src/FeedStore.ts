@@ -1,69 +1,74 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Post, PostsPage } from "./api.ts"
+import { Post } from "./api.ts"
 import { Server } from "./server/Server.ts"
 
 const State = Schema.Struct({
   posts: Schema.Array(Post),
   nextPage: Schema.Int,
-  phase: Schema.Literals(["idle", "loading", "done"]),
-  scrollY: Schema.Finite,
+  loading: Schema.Boolean,
+  hasMore: Schema.Boolean,
 })
 
 type State = typeof State.Type
 
-const initialState: State = { posts: [], nextPage: 1, phase: "idle", scrollY: 0 }
+const initialState: State = { posts: [], nextPage: 1, loading: false, hasMore: true }
 
-const refuseRequest = (state: State): string | null => {
-  if (state.phase === "loading") return "A page is already loading"
-  if (state.phase === "done") return "There are no more posts"
+const Arrival = Schema.Struct({
+  page: Schema.Int,
+  posts: Schema.Array(Post),
+  hasMore: Schema.Boolean,
+})
 
-  return null
+type Arrival = typeof Arrival.Type
+
+const whyNotRequested = (state: State): string | null => {
+  if (state.loading) return "A page is already loading"
+  return state.hasMore ? null : "There are no more posts"
 }
 
-const refuseAnswer = (state: State): string | null =>
-  state.phase === "loading" ? null : "No page was asked for"
-
-export class FeedStore extends Store.Tag<FeedStore>()("feed/FeedStore", {
+export class FeedStore extends Store.Tag<FeedStore>()("feed/Feed", {
   state: State,
   initialState,
   actions: {
-    loadRequested: Store.action(
+    nextRequested: Store.action(
       Schema.Void,
-      (state: State): State => ({ ...state, phase: "loading" }),
-      refuseRequest,
+      (state: State): State => ({ ...state, loading: true }),
+      whyNotRequested,
     ),
-    pageLoaded: Store.action(
-      PostsPage,
-      (state: State, page: PostsPage): State => ({
-        ...state,
-        posts: [...state.posts, ...page.posts],
-        nextPage: state.nextPage + 1,
-        phase: page.hasMore ? "idle" : "done",
+    pageArrived: Store.action(
+      Schema.Struct({
+        page: Schema.Int,
+        posts: Schema.Array(Post),
+        hasMore: Schema.Boolean,
       }),
-      refuseAnswer,
-    ),
-    scrolled: Store.action(
-      Schema.Finite,
-      (state: State, scrollY: number): State => ({ ...state, scrollY }),
+      (state: State, arrival: Arrival): State => ({
+        posts: [...state.posts, ...arrival.posts],
+        nextPage: arrival.page + 1,
+        loading: false,
+        hasMore: arrival.hasMore,
+      }),
+      (state) => (state.loading ? null : "No page is loading"),
     ),
   },
   selectors: {
     posts: Store.selector(Schema.Array(Post), (state: State) => state.posts),
-    count: Store.selector(Schema.Int, (state: State) => state.posts.length),
-    loading: Store.selector(Schema.Boolean, (state: State) => state.phase === "loading"),
-    more: Store.selector(Schema.Boolean, (state: State) => state.phase !== "done"),
-    done: Store.selector(Schema.Boolean, (state: State) => state.phase === "done"),
-    scrollY: Store.selector(Schema.Finite, (state: State) => state.scrollY),
+    summary: Store.selector(Schema.String, (state: State) => `${state.posts.length} posts loaded`),
+    loading: Store.selector(Schema.Boolean, (state: State) => state.loading),
+    hasMore: Store.selector(Schema.Boolean, (state: State) => state.hasMore),
   },
 }) {}
 
-export const loadsPages = Store.after(
-  FeedStore.actions.loadRequested,
+export const loadsPosts = Store.after(
+  FeedStore.actions.nextRequested,
   Effect.fnUntraced(function* (_payload, state: State, send) {
-    const server = yield* Server
-    const page = yield* server.getPosts(state.nextPage)
+    const server = yield* Effect.service(Server)
+    const answer = yield* server.getPosts(state.nextPage)
 
-    yield* send(FeedStore.actions.pageLoaded, page)
+    yield* send(FeedStore.actions.pageArrived, {
+      page: state.nextPage,
+      posts: answer.posts,
+      hasMore: answer.hasMore,
+    })
   }),
 )

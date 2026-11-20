@@ -1,22 +1,20 @@
 body {
   font-family: system-ui, sans-serif;
-  margin: 0;
-  padding: 16px;
+  margin: 2rem;
 }
 
 .chat {
-  max-width: 480px;
+  max-width: 40rem;
 }
 
 .log {
-  box-sizing: border-box;
   height: 240px;
   overflow-y: auto;
   border: 1px solid #ccc;
-  padding: 0 8px;
+  padding: 0.5rem;
 }
 
-.log ol {
+.log ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -25,25 +23,13 @@ body {
 .log li {
   min-height: 32px;
   display: flex;
+  gap: 0.5rem;
   align-items: center;
-  gap: 8px;
 }
 
-.author {
-  font-weight: bold;
-}
-
-.status {
-  color: #666;
-  font-size: 0.85em;
-}
-
-form {
+.composer {
+  margin-top: 1rem;
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-input {
-  flex: 1;
+  gap: 0.5rem;
+  align-items: flex-end;
 }

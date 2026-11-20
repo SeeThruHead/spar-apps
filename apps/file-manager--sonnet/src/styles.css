@@ -1,14 +1,17 @@
-.app {
-  display: grid;
-  grid-template-columns: 14rem 1fr;
-  gap: 1rem 2rem;
+body {
   font-family: system-ui, sans-serif;
-  padding: 1rem;
+  margin: 1rem;
 }
 
-.app h1 {
-  grid-column: 1 / -1;
-  margin: 0;
+.page {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0 2rem;
+}
+
+.page > h1 {
+  grid-column: 1 / 3;
 }
 
 nav ul {
@@ -16,7 +19,7 @@ nav ul {
   padding-left: 1rem;
 }
 
-nav a[aria-current="page"] {
+a[aria-current="page"] {
   font-weight: bold;
 }
 
@@ -28,10 +31,20 @@ th,
 td {
   text-align: left;
   padding: 0.25rem 0.75rem;
-  border-bottom: 1px solid #ddd;
 }
 
-.toolbar {
-  display: flex;
-  gap: 0.5rem;
+.dialog {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 1px solid #888;
+  padding: 1rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}
+
+[role="alert"] {
+  color: #b00020;
 }

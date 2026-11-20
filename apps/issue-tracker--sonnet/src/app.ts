@@ -1,12 +1,9 @@
-import "./styles.css"
 import { Layer } from "effect"
 import { Router } from "spar"
-import { IssueQuery, IssuesQuery } from "./Queries.ts"
+import { Shell } from "./Shell.tsx"
 import { Server } from "./server/Server.ts"
-import { Shell } from "./Shell.ts"
+import "./styles.css"
 
 export const Root = Shell
 
-export const layer = Layer.mergeAll(IssuesQuery.live, IssueQuery.live).pipe(
-  Layer.provideMerge(Layer.mergeAll(Server.layer, Router.Router.layerBrowser)),
-)
+export const layer = Layer.merge(Server.layer, Router.Router.layerBrowser)

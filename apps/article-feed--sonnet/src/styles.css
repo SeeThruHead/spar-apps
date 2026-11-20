@@ -1,16 +1,17 @@
-body {
-  font-family: system-ui, sans-serif;
-  margin: 2rem;
+main {
+  font-family: sans-serif;
+  max-width: 40rem;
+  margin: 2rem auto;
 }
 
-ul {
+ul[aria-label="Articles"] {
   list-style: none;
   padding: 0;
 }
 
-li article {
+article {
   border: 1px solid #ccc;
-  border-radius: 6px;
-  margin: 0.5rem 0;
+  border-radius: 0.5rem;
   padding: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
 }

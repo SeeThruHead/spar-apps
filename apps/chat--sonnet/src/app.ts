@@ -1,9 +1,11 @@
-import "./styles.css"
 import { Layer } from "effect"
-import { Chat } from "./Chat.ts"
-import { MessageStoreLive } from "./MessageStore.ts"
+import "./styles.css"
+import { Chat } from "./Chat.tsx"
+import { ChatStore, deliverRetried, deliverSubmitted } from "./ChatStore.ts"
 import { Server } from "./server/Server.ts"
 
 export const Root = Chat
 
-export const layer = MessageStoreLive.pipe(Layer.provideMerge(Server.layer))
+export const layer = ChatStore.layer([deliverSubmitted, deliverRetried]).pipe(
+  Layer.provideMerge(Server.layer),
+)

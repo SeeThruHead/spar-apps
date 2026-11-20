@@ -1,6 +1,7 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 2rem;
+  color: #1a1a1a;
 }
 
 table {
@@ -11,12 +12,28 @@ table {
 th,
 td {
   border: 1px solid #ccc;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.7rem;
   text-align: left;
 }
 
 form {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
   max-width: 24rem;
+}
+
+.dialog {
+  border: 1px solid #333;
+  background: #fff;
+  padding: 1rem;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+  margin: 0;
 }

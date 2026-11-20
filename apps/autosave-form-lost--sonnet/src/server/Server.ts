@@ -1,6 +1,6 @@
 import { Context, Effect, Layer, Ref } from "effect"
-import { startingProfile } from "../Profile.ts"
-import type { Profile } from "../Profile.ts"
+import { startingProfile } from "../api.ts"
+import type { Profile } from "../api.ts"
 
 const trimmed = (profile: Profile): Profile => ({
   name: profile.name.trim(),
@@ -23,8 +23,11 @@ export class Server extends Context.Service<
 
       const saveProfile = Effect.fn("Server.saveProfile")(function* (profile: Profile) {
         yield* Effect.sleep("600 millis")
-        yield* Ref.set(stored, trimmed(profile))
-        return yield* Ref.get(stored)
+        const kept = trimmed(profile)
+
+        yield* Ref.set(stored, kept)
+
+        return kept
       })
 
       return Server.of({ saveProfile })

@@ -1,14 +1,14 @@
 import { Layer } from "effect"
 import { Router } from "spar"
 import "./styles.css"
-import { EventStoreLive } from "./EventStore.ts"
-import { MonthEvents } from "./MonthEvents.ts"
-import { Root as CalendarRoot } from "./Root.ts"
-import { CalendarServer } from "./server/CalendarServer.ts"
+import { CalendarStore, saveAfter } from "./CalendarStore.ts"
+import { EventsQuery } from "./EventsQuery.ts"
+import { Calendar } from "./server/Calendar.ts"
 
-export const Root = CalendarRoot
+export { Root } from "./Root.tsx"
 
-export const layer = EventStoreLive.pipe(
-  Layer.provideMerge(MonthEvents.live),
-  Layer.provideMerge(Layer.mergeAll(CalendarServer.layer, Router.Router.layerBrowser)),
-)
+export const layer = Layer.mergeAll(
+  CalendarStore.layer([saveAfter]),
+  EventsQuery.live,
+  Router.Router.layerBrowser,
+).pipe(Layer.provide(Calendar.layer))

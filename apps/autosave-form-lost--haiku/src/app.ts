@@ -1,9 +1,20 @@
 import { Layer } from "effect"
-import "./styles.css"
-import { ProfilePage } from "./ProfilePage.ts"
-import { ProfileStore, profileReactions } from "./ProfileStore.ts"
+import { ProfilePage } from "./ProfilePage.tsx"
+import {
+  ProfileStore,
+  callServer,
+  pauseAfterEdit,
+  startAfterAnswer,
+  startAfterWait,
+} from "./ProfileStore.ts"
 import { ProfileServer } from "./server/ProfileServer.ts"
+import "./styles.css"
 
 export const Root = ProfilePage
 
-export const layer = ProfileStore.layer(profileReactions).pipe(Layer.provide(ProfileServer.layer))
+export const layer = ProfileStore.layer([
+  pauseAfterEdit,
+  startAfterWait,
+  startAfterAnswer,
+  callServer,
+]).pipe(Layer.provide(ProfileServer.layer))

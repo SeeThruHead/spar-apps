@@ -1,11 +1,10 @@
-import { Layer } from "effect"
+import "@spar/ui/styles.css"
 import "./styles.css"
-import { Chat } from "./Chat.ts"
-import { ChatStore, deliver, redeliver } from "./ChatStore.ts"
+import { Layer } from "effect"
+import { Chat } from "./Chat.tsx"
+import { ChatStore, reactions } from "./ChatStore.ts"
 import { ChatServer } from "./server/ChatServer.ts"
 
 export const Root = Chat
 
-export const layer = ChatStore.layer([deliver, redeliver]).pipe(
-  Layer.provideMerge(ChatServer.layer),
-)
+export const layer = ChatStore.layer(reactions).pipe(Layer.provideMerge(ChatServer.layer))

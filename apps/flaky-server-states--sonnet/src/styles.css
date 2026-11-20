@@ -3,13 +3,9 @@ body {
   margin: 2rem;
 }
 
-.city {
+section {
   border: 1px solid #ccc;
   border-radius: 6px;
-  margin-bottom: 1rem;
+  margin: 1rem 0;
   padding: 0.5rem 1rem;
-}
-
-.problem {
-  color: #b00020;
 }

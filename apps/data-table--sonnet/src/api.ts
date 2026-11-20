@@ -1,11 +1,11 @@
 import { Schema } from "effect"
 
-export class OrdersUnavailable extends Schema.TaggedError<
-  OrdersUnavailable,
+export class ServerUnreachable extends Schema.TaggedError<
+  ServerUnreachable,
   { readonly brand: unique symbol }
->()("OrdersUnavailable", {}) {
+>()("ServerUnreachable", {}) {
   override get message() {
-    return "The orders could not be loaded."
+    return "The server did not answer."
   }
 }
 
@@ -18,18 +18,10 @@ export const Order = Schema.Struct({
 
 export type Order = typeof Order.Type
 
-export const Status = Schema.Literals(["all", "paid", "pending", "refunded"])
-
-export type Status = typeof Status.Type
-
-export const Sort = Schema.Literals(["id", "total"])
-
-export type Sort = typeof Sort.Type
-
 export const OrdersInput = Schema.Struct({
   text: Schema.String,
-  status: Status,
-  sort: Sort,
+  status: Schema.String,
+  sort: Schema.String,
   page: Schema.Int,
 })
 
@@ -42,4 +34,16 @@ export const OrdersResult = Schema.Struct({
 
 export type OrdersResult = typeof OrdersResult.Type
 
+export const OrdersPage = Schema.Struct({
+  rows: Schema.Array(Order),
+  total: Schema.Int,
+  page: Schema.Int,
+})
+
+export type OrdersPage = typeof OrdersPage.Type
+
 export const pageSize = 20
+
+export const statuses: ReadonlyArray<string> = ["all", "paid", "pending", "refunded"]
+
+export const sorts: ReadonlyArray<string> = ["id", "total"]

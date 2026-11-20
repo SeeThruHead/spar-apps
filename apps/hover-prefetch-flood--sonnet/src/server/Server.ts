@@ -1,27 +1,17 @@
-import { Context, Effect, Layer, SubscriptionRef } from "effect"
-import { cardOf } from "../People.ts"
-import type { CardDetails } from "../People.ts"
+import { Context, Effect, Layer } from "effect"
+import { cardFor } from "../people.ts"
+import type { Card } from "../people.ts"
 
 export class Server extends Context.Service<
   Server,
   {
-    readonly calls: SubscriptionRef.SubscriptionRef<number>
-    readonly getCard: (id: number) => Effect.Effect<CardDetails>
+    readonly getCard: (id: number) => Effect.Effect<Card>
   }
->()("directory/Server") {
-  static readonly layer = Layer.effect(
+>()("people/Server") {
+  static readonly layer = Layer.succeed(
     Server,
-    Effect.gen(function* () {
-      const calls = yield* SubscriptionRef.make(0)
-
-      const getCard = (id: number): Effect.Effect<CardDetails> =>
-        Effect.gen(function* () {
-          yield* SubscriptionRef.update(calls, (count) => count + 1)
-          yield* Effect.sleep("300 millis")
-          return cardOf(id)
-        })
-
-      return Server.of({ calls, getCard })
+    Server.of({
+      getCard: (id) => Effect.as(Effect.sleep("300 millis"), cardFor(id)),
     }),
   )
 }

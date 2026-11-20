@@ -10,15 +10,7 @@ export const Profile = Schema.Struct({
 
 export type Profile = typeof Profile.Type
 
-export const Field = Schema.Literals(["name", "email", "phone", "city", "bio"])
-
-export type Field = typeof Field.Type
-
-export const Edit = Schema.Struct({ field: Field, value: Schema.String })
-
-export type Edit = typeof Edit.Type
-
-export const startingProfile: Profile = {
+export const starting: Profile = {
   name: "Ada Lovelace",
   email: "ada@example.test",
   phone: "555-0100",
