@@ -1,0 +1,5 @@
+{
+  "title": "Shared notes (multi-tab, kept on the device)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "list", "async": "none", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": true, "tabs": true }
+}

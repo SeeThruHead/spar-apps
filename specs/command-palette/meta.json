@@ -1,0 +1,5 @@
+{
+  "title": "Command palette (dialog, keyboard list, toast)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "list", "async": "none", "state": "plain", "ssr": false, "forms": false, "overlay": true, "durable": false }
+}

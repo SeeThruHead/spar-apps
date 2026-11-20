@@ -1,0 +1,5 @@
+{
+  "title": "Mail inbox (folders, read state, archive with undo)",
+  "kind": "good",
+  "features": { "routing": 2, "data": "list and record", "async": "queries and an outbox", "state": "plain", "ssr": false, "forms": false, "overlay": "toast", "durable": true }
+}

@@ -1,0 +1,24 @@
+body {
+  font-family: sans-serif;
+  margin: 1rem auto;
+  max-width: 40rem;
+}
+
+nav a {
+  margin-right: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+}
+
+[role="alert"] {
+  color: #b00020;
+}

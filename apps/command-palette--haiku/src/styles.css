@@ -1,0 +1,58 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+
+.workspace {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.files {
+  padding-left: 1.25rem;
+}
+
+.palette {
+  position: fixed;
+  top: 15vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(32rem, 90vw);
+  background: #fff;
+  border: 1px solid #888;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.palette-filter {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.4rem;
+}
+
+.palette-options {
+  margin-top: 0.5rem;
+}
+
+.palette-option {
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+  border-radius: 0.25rem;
+}
+
+.palette-option[aria-selected="true"] {
+  background: #dbeafe;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  background: #111;
+  color: #fff;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.4rem;
+}

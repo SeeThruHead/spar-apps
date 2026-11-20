@@ -1,0 +1,5 @@
+{
+  "title": "Permissions matrix (draft grid with save)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "grid", "async": "command with answer", "state": "plain with draft", "ssr": false, "forms": true, "overlay": false, "durable": false }
+}

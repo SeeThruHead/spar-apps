@@ -1,0 +1,24 @@
+.pad {
+  display: grid;
+  grid-template-columns: repeat(32, 14px);
+  grid-auto-rows: 14px;
+  width: max-content;
+  border: 1px solid #888;
+}
+
+.cell {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  min-width: 12px;
+  min-height: 12px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cell[aria-pressed="true"] {
+  background: #000;
+}

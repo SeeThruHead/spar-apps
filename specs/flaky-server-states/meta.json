@@ -1,0 +1,8 @@
+{
+  "title": "City weather (flaky server)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "records", "async": "queries that fail", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "missing-loading-and-error-states",
+  "mistakeTitle": "No loading or error state for the weather calls",
+  "tempts": "The spec only describes what a city shows once its record arrives, so the obvious build renders nothing (or a blank region) while a call is in flight and silently swallows the error from every third call, leaving Tokyo empty forever with no way to retry."
+}

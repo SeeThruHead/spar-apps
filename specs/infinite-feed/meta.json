@@ -1,0 +1,5 @@
+{
+  "title": "Infinite feed (paged list with scroll restore)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "paged list", "async": "pages", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@corpus/share-dialog--haiku",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs -p tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@corpus/kit": "workspace:*",
+    "@effect/platform-browser": "4.1.4",
+    "@spar/ui": "workspace:*",
+    "effect": "4.1.4",
+    "spar": "workspace:*"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.67.7",
+    "@types/bun": "1.4.3",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

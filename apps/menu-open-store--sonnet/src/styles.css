@@ -1,0 +1,67 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.menu-wrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid #888;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.menu-item {
+  text-align: left;
+  border: 0;
+  background: white;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+}
+
+.menu-item:focus,
+.menu-item:hover {
+  background: #dde8ff;
+  outline: none;
+}
+
+.menu-item[aria-disabled="true"] {
+  color: #888;
+}
+
+.documents {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  max-width: 24rem;
+}
+
+.documents li {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+.documents li[aria-selected="true"] {
+  background: #cfe0ff;
+}
+
+.words {
+  color: #555;
+  margin-left: 0.5rem;
+}

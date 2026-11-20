@@ -1,0 +1,8 @@
+{
+  "title": "Share dialog (invite and remove people)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list", "async": "command with answer", "state": "plain", "ssr": false, "forms": true, "overlay": "dialog", "durable": false },
+  "mistake": "inaccessible-dialog",
+  "mistakeTitle": "The share panel is a positioned box, not an accessible modal dialog",
+  "tempts": "The spec describes a panel that appears on top of the page and has a Close button, never saying dialog, so the natural build is a centred div shown and hidden by state: it has no dialog role or name, focus stays on Share, Tab walks out into the page, Escape does nothing, focus is not returned on close, and the page behind stays clickable."
+}

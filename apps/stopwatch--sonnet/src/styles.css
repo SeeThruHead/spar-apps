@@ -1,0 +1,15 @@
+main {
+  font-family: system-ui, sans-serif;
+  max-width: 24rem;
+  margin: 2rem auto;
+}
+
+[role="timer"] {
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  margin-right: 0.5rem;
+  padding: 0.4rem 0.8rem;
+}

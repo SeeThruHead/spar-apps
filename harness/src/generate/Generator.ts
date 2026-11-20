@@ -98,6 +98,13 @@ export class Generator extends Context.Service<
         yield* fs.copy(`${sandbox}/src`, `${target}/src`, { overwrite: true })
         yield* fs.copy(`${template}/src`, `${target}/src`, { overwrite: true })
 
+        const files = yield* fs.readDirectory(`${target}/src`, { recursive: true })
+        const emptied = yield* Effect.filter(files, (file) =>
+          Effect.map(fs.readFileString(`${target}/src/${file}`).pipe(Effect.orElseSucceed(() => "x")), (text) => text.trim() === ""),
+        )
+
+        yield* Effect.forEach(emptied, (file) => fs.remove(`${target}/src/${file}`), { discard: true })
+
         const manifest = yield* fs.readFileString(`${template}/package.json`)
 
         yield* fs.writeFileString(`${target}/package.json`, manifest.replace("@corpus/APP", `@corpus/${app}`))

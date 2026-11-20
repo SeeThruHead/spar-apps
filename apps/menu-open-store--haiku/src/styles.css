@@ -1,0 +1,56 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+[role="toolbar"] {
+  display: flex;
+  gap: 0.25rem;
+  position: relative;
+}
+
+[role="menu"] {
+  position: absolute;
+  top: 100%;
+  background: white;
+  border: 1px solid #999;
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+}
+
+[role="menuitem"],
+[role="menuitemcheckbox"] {
+  padding: 0.25rem 0.75rem;
+  cursor: default;
+}
+
+[role="menuitem"]:focus,
+[role="menuitemcheckbox"]:focus {
+  outline: 2px solid #3366cc;
+}
+
+[aria-disabled="true"] {
+  color: #888;
+}
+
+[role="listbox"] {
+  list-style: none;
+  padding: 0;
+  border: 1px solid #ccc;
+  min-height: 2rem;
+}
+
+[role="option"] {
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+[role="option"][aria-selected="true"] {
+  background: #dde7ff;
+}
+
+.detail {
+  margin-left: 0.5rem;
+  color: #555;
+}

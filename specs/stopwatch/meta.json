@@ -1,0 +1,5 @@
+{
+  "title": "Stopwatch with laps",
+  "kind": "good",
+  "features": { "routing": 0, "data": "list", "async": "clock", "state": "machine", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

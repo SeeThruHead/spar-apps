@@ -1,0 +1,16 @@
+[role="tablist"] {
+  display: flex;
+  gap: 0.5rem;
+}
+
+[role="tab"] {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #888;
+  text-decoration: none;
+  color: inherit;
+}
+
+[role="tab"][aria-selected="true"] {
+  font-weight: bold;
+  background: #eee;
+}

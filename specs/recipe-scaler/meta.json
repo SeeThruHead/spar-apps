@@ -1,0 +1,5 @@
+{
+  "title": "Recipe scaler (servings, unit conversion, shopping list)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "lists", "async": "none", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": true }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Cinema seat booking (hold with countdown)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "grid", "async": "commands with answers and a timer", "state": "machine", "ssr": false, "forms": true, "overlay": false, "durable": false }
+}

@@ -1,0 +1,18 @@
+body {
+  font-family: sans-serif;
+  margin: 1rem;
+}
+
+.space {
+  display: flex;
+  gap: 2rem;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+a[aria-current="page"] {
+  font-weight: bold;
+}

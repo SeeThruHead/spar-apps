@@ -1,0 +1,16 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+.order ul {
+  padding-left: 1.25rem;
+}
+
+.order [role="status"] {
+  font-weight: 600;
+}
+
+.spar-button:disabled {
+  opacity: 0.5;
+}

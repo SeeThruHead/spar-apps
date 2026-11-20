@@ -1,0 +1,24 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 1rem;
+}
+
+.document {
+  max-width: 48rem;
+}
+
+section[role="region"] {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin: 0.75rem 0;
+  padding: 0.5rem 1rem;
+}
+
+form label {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+}

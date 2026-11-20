@@ -1,0 +1,5 @@
+{
+  "title": "Document editor (sections with undo, redo and outline)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "ordered list", "async": "none", "state": "plain with history", "ssr": false, "forms": true, "overlay": false, "durable": true }
+}

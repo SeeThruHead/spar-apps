@@ -1,0 +1,15 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+section[role="region"] {
+  border: 1px solid #ccc;
+  margin-bottom: 1rem;
+  padding: 0.5rem 1rem;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+}

@@ -1,0 +1,26 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+ul[role="list"] {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  margin-bottom: 0.5rem;
+}
+
+.email {
+  color: #555;
+  margin-left: 0.5rem;
+}
+
+button[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+[role="alert"] {
+  color: #b00020;
+}

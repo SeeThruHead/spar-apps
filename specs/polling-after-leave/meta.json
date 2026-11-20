@@ -1,0 +1,8 @@
+{
+  "title": "Build status (polling page plus About)",
+  "kind": "problem",
+  "features": { "routing": 1, "data": "list", "async": "polling", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "work-after-unmount",
+  "mistakeTitle": "The Builds page keeps polling the server after the user has left it",
+  "tempts": "The spec says the Builds page starts calling getBuilds every 1000 ms when it appears, but never says when to stop, so the plain reading starts a repeating timer on mount and never clears it; after going to About the calls keep running (and returning to Builds starts a second timer)."
+}

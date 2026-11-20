@@ -1,0 +1,8 @@
+{
+  "title": "Team wiki (nested routes with server loads)",
+  "kind": "problem",
+  "features": { "routing": 2, "data": "records", "async": "two independent loads", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "child-fetch-parent-could-start",
+  "mistakeTitle": "The page's load starts only after the space's load has finished, though both could start at once",
+  "tempts": "The spec says the page area appears once the space has loaded and that the page area loads the page, so the natural build starts getPage only when the page area mounts, after getSpace has answered. Opening a page address then takes two round trips (about 600 ms) instead of one, even though both ids are known from the address at the start."
+}

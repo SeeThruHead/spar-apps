@@ -1,0 +1,5 @@
+{
+  "title": "Board that syncs (kanban with offline outbox)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "lists", "async": "outbox", "state": "plain", "ssr": false, "forms": false, "overlay": "toast", "durable": true }
+}

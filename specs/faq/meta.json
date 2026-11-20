@@ -1,0 +1,5 @@
+{
+  "title": "FAQ with search (accordion, filter, deep links)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "list", "async": "none", "state": "UI only", "ssr": false, "forms": false, "overlay": false, "durable": false }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Sales dashboard with charts",
+  "kind": "good",
+  "features": { "routing": 1, "data": "series", "async": "query", "state": "plain", "ssr": false, "forms": false, "overlay": "tooltip", "durable": false }
+}

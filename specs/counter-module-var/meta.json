@@ -1,0 +1,8 @@
+{
+  "title": "Click counters with history",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "numbers", "async": "none", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "updates-outside-the-log",
+  "mistakeTitle": "Running total kept in a variable outside the app's state",
+  "tempts": "The spec describes the total as a separate running number bumped by each plus and minus press, which invites a variable outside the framework's state (or a second, independently updated value). It then drifts from the counters: it may not re-render on change, and Reset all, which the spec never ties to the total, leaves it at its old value instead of the sum of the counters."
+}

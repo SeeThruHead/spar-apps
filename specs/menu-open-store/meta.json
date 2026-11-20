@@ -1,0 +1,8 @@
+{
+  "title": "Documents toolbar with File, Edit and View menus",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list", "async": "none", "state": "plain", "ssr": false, "forms": false, "overlay": "menu", "durable": true },
+  "mistake": "ui-state-in-a-store",
+  "mistakeTitle": "Which menu is open and the highlighted item are kept in the saved app store",
+  "tempts": "The spec lists the open menu and the highlighted item as parts of the one app store, says every part of the screen reads from and writes to it, and says that store is kept in localStorage. The plain reading saves the whole store on every change, so opening or hovering a menu writes to the device and a reload comes back with a menu open."
+}

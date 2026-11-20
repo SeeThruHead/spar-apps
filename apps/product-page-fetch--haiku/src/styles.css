@@ -1,0 +1,13 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+  line-height: 1.5;
+}
+
+section {
+  margin-block: 1.5rem;
+}
+
+ul {
+  padding-left: 1.25rem;
+}

@@ -1,0 +1,37 @@
+.app {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.cell,
+[role="columnheader"] {
+  min-height: 2.5rem;
+  padding: 0.25rem;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+.cell.day {
+  cursor: pointer;
+}
+
+.cell[aria-selected="true"] {
+  background: #dbeafe;
+}
+
+.cell.today {
+  font-weight: bold;
+}

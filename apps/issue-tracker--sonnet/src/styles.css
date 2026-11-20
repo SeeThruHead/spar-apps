@@ -1,0 +1,39 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+
+.shell > header,
+.shell > nav,
+.shell > main {
+  padding: 0.5rem 1rem;
+}
+
+.shell > header {
+  background: #223;
+  color: #fff;
+}
+
+.shell > header a {
+  color: #fff;
+  font-weight: bold;
+}
+
+.filter {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+ul {
+  padding-left: 1.2rem;
+}
+
+textarea {
+  display: block;
+  width: 24rem;
+  min-height: 4rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+}

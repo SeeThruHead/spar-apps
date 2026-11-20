@@ -1,0 +1,5 @@
+{
+  "title": "File manager (folder tree with catch-all path)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "tree", "async": "none", "state": "plain", "ssr": false, "forms": true, "overlay": true, "durable": false }
+}

@@ -1,0 +1,16 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+ul[aria-label="Stores"] {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 0.5rem;
+}
+
+button[aria-pressed="true"] {
+  background: #222;
+  color: #fff;
+}

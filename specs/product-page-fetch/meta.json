@@ -1,0 +1,8 @@
+{
+  "title": "Product page (product, stock and reviews from the server)",
+  "kind": "problem",
+  "features": { "routing": 1, "data": "record and list", "async": "three independent loads", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "fetching-in-a-view",
+  "mistakeTitle": "Fetching in a view",
+  "tempts": "The spec says the product page calls the server when it appears and passes what it got to the parts below, which invites fetching inside the page view after it renders, often awaiting the calls one after another or holding the whole page until every answer is in, so the three 300 ms loads turn into a waterfall or block parts that do not need them."
+}

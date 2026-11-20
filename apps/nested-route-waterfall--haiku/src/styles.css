@@ -1,0 +1,27 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 1rem 2rem;
+  line-height: 1.5;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 1rem;
+}
+
+nav[aria-label="Space pages"] ul {
+  flex-direction: column;
+}
+
+div > div:has(> nav[aria-label="Space pages"]) {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+a[aria-current="page"] {
+  font-weight: bold;
+}

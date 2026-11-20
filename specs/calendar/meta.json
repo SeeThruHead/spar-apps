@@ -1,0 +1,5 @@
+{
+  "title": "Calendar (month view)",
+  "kind": "good",
+  "features": { "routing": 1, "data": "grid", "async": "query", "state": "plain", "ssr": false, "forms": true, "overlay": true, "durable": false }
+}

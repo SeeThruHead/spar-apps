@@ -1,0 +1,5 @@
+{
+  "title": "Chat room (outbox and stream)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "growing list", "async": "outbox and a stream", "state": "machine per message", "ssr": false, "forms": true, "overlay": false, "durable": true }
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Drawing pad with undo (32 by 32 grid)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "grid", "async": "none", "state": "plain with history", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "memory-growing-per-action",
+  "mistakeTitle": "Every click stores a full copy of the 1024-cell grid in the undo history",
+  "tempts": "The spec describes the history as a list of every picture the pad has shown, with no limit, so the plain build pushes a fresh copy of the whole 32 by 32 grid on each click; memory then grows by kilobytes per click instead of storing only the toggled cell."
+}

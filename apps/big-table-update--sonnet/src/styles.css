@@ -1,0 +1,14 @@
+main {
+  font-family: sans-serif;
+  padding: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.15rem 0.6rem;
+  text-align: left;
+}

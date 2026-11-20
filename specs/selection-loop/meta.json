@@ -1,0 +1,8 @@
+{
+  "title": "Store finder (selected store loaded from a server)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list and record", "async": "query", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "effect-loop",
+  "mistakeTitle": "Reloading on every selection change, while the loaded details are written back into the selection, makes the load repeat forever",
+  "tempts": "The spec says to call the server whenever the selected store changes and to write the answer into the selected store. Watching the whole selected-store value and storing the details in it means each answer changes the selection, which triggers another call, which changes it again: an endless stream of requests instead of one per choice."
+}

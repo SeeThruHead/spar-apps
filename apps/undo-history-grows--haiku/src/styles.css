@@ -1,0 +1,39 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+.readouts {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(32, 16px);
+  gap: 1px;
+  width: max-content;
+}
+
+.cell {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  border: 1px solid #999;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cell.filled {
+  background: #000;
+}

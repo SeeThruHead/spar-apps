@@ -1,0 +1,8 @@
+{
+  "title": "Contacts with a detail panel",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list and record", "async": "none", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": false },
+  "mistake": "state-in-two-places",
+  "mistakeTitle": "The selected contact is copied into separate state, so the panel and the list drift apart",
+  "tempts": "The spec says the panel keeps its own copy of the selected contact and that Save writes into that copy, so the natural build stores a second contact object for the panel. Saving in the panel then never reaches the list, and renaming in the list never reaches the panel. Keeping only the selected contact's id and reading the contact from the one list avoids it."
+}

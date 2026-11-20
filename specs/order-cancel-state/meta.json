@@ -1,0 +1,8 @@
+{
+  "title": "Order tracking (status stream with cancel)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "record", "async": "a stream and a command", "state": "machine", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "command-in-wrong-state",
+  "mistakeTitle": "Cancel is sent to the server for an order that has already shipped",
+  "tempts": "The spec only says that Cancel order sends a cancel to the server and lists when the button is disabled, so the plain reading leaves it enabled after Shipped and Delivered and forwards the cancel, which the server accepts and the page then shows as Cancelled instead of refusing it."
+}

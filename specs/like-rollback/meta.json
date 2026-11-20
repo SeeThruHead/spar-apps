@@ -1,0 +1,8 @@
+{
+  "title": "Photo grid with likes (optimistic like)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list", "async": "optimistic command", "state": "plain", "ssr": false, "forms": false, "overlay": "toast", "durable": false },
+  "mistake": "optimistic-update-never-rolled-back",
+  "mistakeTitle": "An optimistic like is never rolled back when the server refuses it",
+  "tempts": "The spec only says the like shows at once and describes the refusing answer without saying what the page does with it, so the plain build bumps the count and presses the button and then ignores the refusal: the count stays one too high, the button stays pressed and disabled, and nothing tells the user the like failed."
+}

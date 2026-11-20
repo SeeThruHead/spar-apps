@@ -1,0 +1,5 @@
+{
+  "title": "Theme and layout preferences",
+  "kind": "good",
+  "features": { "routing": 0, "data": "record", "async": "none", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": true }
+}

@@ -1,0 +1,48 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+  color: #1d1d1f;
+}
+
+.calendar table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.calendar th,
+.calendar td {
+  width: 3.5rem;
+  height: 3.5rem;
+  text-align: center;
+  vertical-align: top;
+  border: 1px solid #d2d2d7;
+  padding: 0.25rem;
+}
+
+.calendar td[aria-selected="true"] {
+  background: #d6e8ff;
+  font-weight: 600;
+}
+
+.calendar td[aria-current="date"] {
+  outline: 2px solid #0a84ff;
+}
+
+.calendar td:empty {
+  border-color: transparent;
+}
+
+.calendar .links a {
+  margin-right: 0.5rem;
+}
+
+.add-event {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 20rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+  margin: 0;
+}

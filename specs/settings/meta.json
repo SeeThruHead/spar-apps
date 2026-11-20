@@ -1,0 +1,5 @@
+{
+  "title": "Account settings (nested pages with guarded forms)",
+  "kind": "good",
+  "features": { "routing": 3, "data": "records", "async": "commands with answers", "state": "plain", "ssr": false, "forms": true, "overlay": "dialog", "durable": false }
+}

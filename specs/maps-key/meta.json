@@ -1,0 +1,8 @@
+{
+  "title": "Store locator (geocoding through a keyed maps service)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list", "async": "query", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": false },
+  "mistake": "secret-in-the-browser",
+  "mistakeTitle": "The maps service's account key is shipped to the browser",
+  "tempts": "The spec says the page geocodes the address with Atlas Maps, sending the account key, and prints the key, so the obvious build puts the key and the geocode call in the page's own code, where anyone can read it from the downloaded files or the network requests; the key must stay on the server, which makes the keyed call on the page's behalf."
+}

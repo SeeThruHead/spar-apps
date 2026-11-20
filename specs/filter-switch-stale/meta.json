@@ -1,0 +1,8 @@
+{
+  "title": "Product list with category tabs",
+  "kind": "problem",
+  "features": { "routing": 1, "data": "list", "async": "query per category", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "stale-data-after-newer-request",
+  "mistakeTitle": "An older, slower answer overwrites the newer one",
+  "tempts": "The spec only says that choosing a tab fetches that category and shows the answer when it arrives. The direct implementation stores whatever answer comes back, so choosing Shoes (900 ms) and then quickly Hats (200 ms) shows Hats first and then replaces it with Shoes while the Hats tab stays selected."
+}

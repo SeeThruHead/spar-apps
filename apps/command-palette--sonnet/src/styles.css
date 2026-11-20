@@ -1,0 +1,25 @@
+main {
+  font-family: sans-serif;
+  max-width: 40rem;
+  margin: 2rem auto;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  background: #222;
+  color: #fff;
+  border-radius: 4px;
+}
+
+.palette ul {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.palette li[aria-selected="true"] {
+  background: #cde;
+}

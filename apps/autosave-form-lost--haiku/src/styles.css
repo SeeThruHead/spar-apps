@@ -1,0 +1,25 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+.profile form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.profile label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.profile input,
+.profile textarea {
+  font: inherit;
+  padding: 0.4rem;
+}
+
+.profile textarea {
+  min-height: 5rem;
+}

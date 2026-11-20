@@ -1,0 +1,8 @@
+{
+  "title": "Profile form that saves itself (autosave)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "record", "async": "debounced command", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": false },
+  "mistake": "lost-edits-in-a-form",
+  "mistakeTitle": "The save answer overwrites edits made while the save was running",
+  "tempts": "The spec says that when the answer arrives the form fields show the values in the answer. Copying the whole answer into the form wipes out anything typed into another field during the 600 ms the save was running, so that edit disappears from the form and never reaches the server."
+}

@@ -1,0 +1,20 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+.app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+button[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+.toast {
+  border: 1px solid #888;
+  padding: 0.5rem;
+  margin: 0.5rem 0;
+}

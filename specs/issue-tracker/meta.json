@@ -1,0 +1,5 @@
+{
+  "title": "Issue tracker (routed list and record, optimistic status change)",
+  "kind": "good",
+  "features": { "routing": 3, "data": "list and record", "async": "queries and optimistic command", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": false }
+}

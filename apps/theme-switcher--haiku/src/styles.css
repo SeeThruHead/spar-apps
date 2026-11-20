@@ -1,0 +1,23 @@
+html[data-theme="light"] body {
+  background-color: #ffffff;
+  color: #1a1a1a;
+}
+
+html[data-theme="dark"] body {
+  background-color: #121212;
+  color: #eeeeee;
+}
+
+html[data-density="compact"] .sample li {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+html[data-density="comfortable"] .sample li {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.sample li {
+  font-size: inherit;
+}

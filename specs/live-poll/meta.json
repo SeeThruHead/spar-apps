@@ -1,0 +1,5 @@
+{
+  "title": "Live poll (vote command and results stream)",
+  "kind": "good",
+  "features": { "routing": 0, "data": "counts", "async": "command and a stream", "state": "machine", "ssr": false, "forms": false, "overlay": false, "durable": true }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Contact form with server checks",
+  "kind": "good",
+  "features": { "routing": 0, "data": "form", "async": "command with answer", "state": "plain", "ssr": false, "forms": true, "overlay": false, "durable": false }
+}

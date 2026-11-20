@@ -1,0 +1,8 @@
+{
+  "title": "People directory with hover cards",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "list and record", "async": "query on intent", "state": "plain", "ssr": false, "forms": false, "overlay": "popover", "durable": false },
+  "mistake": "duplicate-requests-on-hover",
+  "mistakeTitle": "Every hover over the same name calls the server again",
+  "tempts": "The spec says the card opens when the pointer moves over a name and that its details come from getCard, showing Loading… until they are there. Read plainly, that means calling getCard on every pointer-enter, so moving over the same name repeatedly fires a new 300 ms request each time instead of reusing the answer already received or the call already in flight."
+}

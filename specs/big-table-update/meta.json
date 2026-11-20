@@ -1,0 +1,8 @@
+{
+  "title": "Stock ticker (5,000 live rows)",
+  "kind": "problem",
+  "features": { "routing": 0, "data": "large list", "async": "stream", "state": "plain", "ssr": false, "forms": false, "overlay": false, "durable": false },
+  "mistake": "unbounded-list-rerendered",
+  "mistakeTitle": "The whole 5,000-row table is redrawn on every price tick",
+  "tempts": "The spec says each update builds a new list and the table is drawn from that list, so the plain reading rebuilds all 5,000 rows (and their DOM) every 200 ms instead of touching only the one row whose price changed, which churns thousands of nodes per tick and makes typing in the filter lag."
+}

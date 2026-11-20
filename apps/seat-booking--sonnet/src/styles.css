@@ -1,0 +1,38 @@
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+[role="rowheader"] {
+  width: 1.5rem;
+  font-weight: bold;
+}
+
+.seat {
+  width: 2.25rem;
+  height: 2rem;
+  cursor: pointer;
+}
+
+.seat[aria-pressed="true"] {
+  background: #2563eb;
+  color: white;
+}
+
+.seat:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+[role="alert"] {
+  color: #b91c1c;
+}

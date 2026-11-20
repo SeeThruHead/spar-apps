@@ -1,0 +1,44 @@
+body {
+  font-family: sans-serif;
+  margin: 1rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 0.25rem 0.75rem;
+  text-align: right;
+}
+
+.bar {
+  fill: #4477aa;
+}
+
+.bar:focus {
+  fill: #223355;
+  outline: none;
+}
+
+.bar-chart {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+[role="tooltip"] {
+  background: #222;
+  color: #fff;
+  padding: 0.25rem 0.5rem;
+  display: inline-block;
+}

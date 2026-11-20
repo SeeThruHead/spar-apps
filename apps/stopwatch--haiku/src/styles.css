@@ -1,0 +1,21 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem auto;
+  max-width: 28rem;
+  padding: 0 1rem;
+}
+
+.elapsed {
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.laps ul {
+  padding-left: 1.25rem;
+}
