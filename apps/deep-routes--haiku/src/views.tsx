@@ -1,96 +1,100 @@
 import { Schema } from "effect"
 import { Props, Router, View } from "spar"
 
-export const ShellView = View.make(
-  "ShellView",
-  { crumbs: Props.Element, page: Props.Element },
-  (props) => (
-    <main>
-      {props.crumbs}
-      {props.page}
-    </main>
+export const LinkView = View.make(
+  "LinkView",
+  { text: Schema.String, link: Router.Link },
+  ({ text, link }) => (
+    <a
+      href={link.href}
+      onClick={link.onClick}
+      onPointerenter={link.onIntent}
+      onFocus={link.onIntent}
+    >
+      {text}
+    </a>
   ),
 )
 
-export const HomeView = View.make("HomeView", { link: Router.Link }, (props) => (
-  <section>
-    <h1>Handbook</h1>
-    <p>
-      <a href={props.link.href} onClick={props.link.onClick}>
-        Acme
-      </a>
-    </p>
-  </section>
+export const CrumbView = View.make(
+  "CrumbView",
+  { id: Schema.String, link: Router.Link },
+  ({ id, link }) => (
+    <li>
+      <LinkView text={id} link={link} />
+    </li>
+  ),
+)
+
+export const HeadingView = View.make(
+  "HeadingView",
+  { text: Props.Reactive(Schema.String) },
+  ({ text }) => <h2>{text}</h2>,
+)
+
+export const LoadingView = View.make("LoadingView", {}, () => <p role="status">Loading</p>)
+
+export const AuthorLoadingView = View.make("AuthorLoadingView", {}, () => (
+  <p role="status">Loading author</p>
 ))
+
+export const WrittenByView = View.make(
+  "WrittenByView",
+  { name: Props.Reactive(Schema.String) },
+  ({ name }) => <p>Written by {name}</p>,
+)
 
 export const NotFoundView = View.make("NotFoundView", {}, () => <h1>Not found</h1>)
 
-export const EmptyCrumbsView = View.make("EmptyCrumbsView", {}, () => (
-  <nav aria-label="Breadcrumbs" />
+export const NothingView = View.make("NothingView", {}, () => <span hidden />)
+
+export const NoTrailView = View.make("NoTrailView", {}, () => (
+  <nav aria-label="Breadcrumbs">
+    <ol />
+  </nav>
 ))
 
-export const QuietView = View.make("QuietView", {}, () => <span />)
+export const CompanyLinksView = View.make(
+  "CompanyLinksView",
+  { engineering: Router.Link },
+  (props) => <LinkView text="Engineering" link={props.engineering} />,
+)
 
-export const HeadingView = View.make("HeadingView", { text: Props.Reactive(Schema.String) }, (props) => (
-  <h2>{props.text}</h2>
+export const DepartmentLinksView = View.make(
+  "DepartmentLinksView",
+  { coreTeam: Router.Link },
+  (props) => <LinkView text="Core team" link={props.coreTeam} />,
+)
+
+export const TeamLinksView = View.make("TeamLinksView", { ada: Router.Link }, (props) => (
+  <LinkView text="Ada" link={props.ada} />
 ))
 
-export const StatusView = View.make("StatusView", { text: Schema.String }, (props) => (
-  <p role="status" aria-label={props.text}>
-    {props.text}
-  </p>
-))
-
-export const BylineView = View.make("BylineView", { text: Props.Reactive(Schema.String) }, (props) => (
-  <p>{props.text}</p>
-))
+export const MemberLinksView = View.make(
+  "MemberLinksView",
+  { onboarding: Router.Link, travel: Router.Link },
+  (props) => (
+    <p>
+      <LinkView text="Onboarding" link={props.onboarding} />{" "}
+      <LinkView text="Travel" link={props.travel} />
+    </p>
+  ),
+)
 
 export const RegionView = View.make(
   "RegionView",
   {
     label: Schema.String,
-    heading: Props.Element,
+    title: Props.Element,
     loading: Props.Element,
-    linkText: Schema.String,
-    link: Router.Link,
+    links: Props.Element,
     inner: Props.Element,
   },
   (props) => (
     <section role="region" aria-label={props.label}>
-      {props.heading}
+      {props.title}
       {props.loading}
-      <p>
-        <a href={props.link.href} onClick={props.link.onClick}>
-          {props.linkText}
-        </a>
-      </p>
-      {props.inner}
-    </section>
-  ),
-)
-
-export const MemberRegionView = View.make(
-  "MemberRegionView",
-  {
-    label: Schema.String,
-    heading: Props.Element,
-    loading: Props.Element,
-    onboarding: Router.Link,
-    travel: Router.Link,
-    inner: Props.Element,
-  },
-  (props) => (
-    <section role="region" aria-label={props.label}>
-      {props.heading}
-      {props.loading}
-      <p>
-        <a href={props.onboarding.href} onClick={props.onboarding.onClick}>
-          Onboarding
-        </a>{" "}
-        <a href={props.travel.href} onClick={props.travel.onClick}>
-          Travel
-        </a>
-      </p>
+      {props.links}
       {props.inner}
     </section>
   ),
@@ -99,105 +103,137 @@ export const MemberRegionView = View.make(
 export const DocumentRegionView = View.make(
   "DocumentRegionView",
   {
-    label: Schema.String,
-    heading: Props.Element,
+    title: Props.Element,
     loading: Props.Element,
-    byline: Props.Element,
-    loadingAuthor: Props.Element,
+    written: Props.Element,
+    authorLoading: Props.Element,
   },
   (props) => (
-    <section role="region" aria-label={props.label}>
-      {props.heading}
+    <section role="region" aria-label="Document">
+      {props.title}
       {props.loading}
-      {props.byline}
-      {props.loadingAuthor}
+      {props.written}
+      {props.authorLoading}
     </section>
   ),
 )
 
-export const CrumbView = View.make(
-  "CrumbView",
-  { text: Schema.String, link: Router.Link },
+export const CompanyTrailView = View.make(
+  "CompanyTrailView",
+  { company: Schema.String, companyLink: Router.Link },
   (props) => (
-    <li>
-      <a href={props.link.href} onClick={props.link.onClick}>
-        {props.text}
-      </a>
-    </li>
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <CrumbView id={props.company} link={props.companyLink} />
+      </ol>
+    </nav>
   ),
 )
 
-export const CrumbsOneView = View.make("CrumbsOneView", { first: Props.Element }, (props) => (
-  <nav aria-label="Breadcrumbs">
-    <ol>{props.first}</ol>
-  </nav>
+export const DepartmentTrailView = View.make(
+  "DepartmentTrailView",
+  {
+    company: Schema.String,
+    companyLink: Router.Link,
+    department: Schema.String,
+    departmentLink: Router.Link,
+  },
+  (props) => (
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <CrumbView id={props.company} link={props.companyLink} />
+        <CrumbView id={props.department} link={props.departmentLink} />
+      </ol>
+    </nav>
+  ),
+)
+
+export const TeamTrailView = View.make(
+  "TeamTrailView",
+  {
+    company: Schema.String,
+    companyLink: Router.Link,
+    department: Schema.String,
+    departmentLink: Router.Link,
+    team: Schema.String,
+    teamLink: Router.Link,
+  },
+  (props) => (
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <CrumbView id={props.company} link={props.companyLink} />
+        <CrumbView id={props.department} link={props.departmentLink} />
+        <CrumbView id={props.team} link={props.teamLink} />
+      </ol>
+    </nav>
+  ),
+)
+
+export const MemberTrailView = View.make(
+  "MemberTrailView",
+  {
+    company: Schema.String,
+    companyLink: Router.Link,
+    department: Schema.String,
+    departmentLink: Router.Link,
+    team: Schema.String,
+    teamLink: Router.Link,
+    member: Schema.String,
+    memberLink: Router.Link,
+  },
+  (props) => (
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <CrumbView id={props.company} link={props.companyLink} />
+        <CrumbView id={props.department} link={props.departmentLink} />
+        <CrumbView id={props.team} link={props.teamLink} />
+        <CrumbView id={props.member} link={props.memberLink} />
+      </ol>
+    </nav>
+  ),
+)
+
+export const DocumentTrailView = View.make(
+  "DocumentTrailView",
+  {
+    company: Schema.String,
+    companyLink: Router.Link,
+    department: Schema.String,
+    departmentLink: Router.Link,
+    team: Schema.String,
+    teamLink: Router.Link,
+    member: Schema.String,
+    memberLink: Router.Link,
+    doc: Schema.String,
+    docLink: Router.Link,
+  },
+  (props) => (
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <CrumbView id={props.company} link={props.companyLink} />
+        <CrumbView id={props.department} link={props.departmentLink} />
+        <CrumbView id={props.team} link={props.teamLink} />
+        <CrumbView id={props.member} link={props.memberLink} />
+        <CrumbView id={props.doc} link={props.docLink} />
+      </ol>
+    </nav>
+  ),
+)
+
+export const HomeView = View.make("HomeView", { acme: Router.Link }, (props) => (
+  <div>
+    <h1>Handbook</h1>
+    <LinkView text="Acme" link={props.acme} />
+  </div>
 ))
 
-export const CrumbsTwoView = View.make(
-  "CrumbsTwoView",
-  { first: Props.Element, second: Props.Element },
+export const ShellView = View.make(
+  "ShellView",
+  { crumbs: Props.Element, page: Props.Element },
   (props) => (
-    <nav aria-label="Breadcrumbs">
-      <ol>
-        {props.first}
-        {props.second}
-      </ol>
-    </nav>
-  ),
-)
-
-export const CrumbsThreeView = View.make(
-  "CrumbsThreeView",
-  { first: Props.Element, second: Props.Element, third: Props.Element },
-  (props) => (
-    <nav aria-label="Breadcrumbs">
-      <ol>
-        {props.first}
-        {props.second}
-        {props.third}
-      </ol>
-    </nav>
-  ),
-)
-
-export const CrumbsFourView = View.make(
-  "CrumbsFourView",
-  {
-    first: Props.Element,
-    second: Props.Element,
-    third: Props.Element,
-    fourth: Props.Element,
-  },
-  (props) => (
-    <nav aria-label="Breadcrumbs">
-      <ol>
-        {props.first}
-        {props.second}
-        {props.third}
-        {props.fourth}
-      </ol>
-    </nav>
-  ),
-)
-
-export const CrumbsFiveView = View.make(
-  "CrumbsFiveView",
-  {
-    first: Props.Element,
-    second: Props.Element,
-    third: Props.Element,
-    fourth: Props.Element,
-    fifth: Props.Element,
-  },
-  (props) => (
-    <nav aria-label="Breadcrumbs">
-      <ol>
-        {props.first}
-        {props.second}
-        {props.third}
-        {props.fourth}
-        {props.fifth}
-      </ol>
-    </nav>
+    <main>
+      {props.crumbs}
+      {props.page}
+    </main>
   ),
 )

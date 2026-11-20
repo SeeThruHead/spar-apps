@@ -1,18 +1,22 @@
-import "./styles.css"
-import { Layer } from "effect"
-import { SecureRandom } from "effect/crypto"
-import { Checkout } from "./Checkout.ts"
-import { CartStore, placeOrderAfter } from "./CartStore.ts"
-import { ServerOrders } from "./ServerOrders.ts"
-import { ShopServer } from "./server/Shop.ts"
+import { Effect, Layer } from "effect"
+import { View } from "spar"
+import { Cart } from "./Cart.ts"
+import { CartStore, placed } from "./CartStore.ts"
+import { Orders } from "./Orders.ts"
+import { OrdersQuery } from "./OrdersQuery.ts"
+import { RootView } from "./RootView.tsx"
+import { Server } from "./server/Server.ts"
 
-export const Root = Checkout
+export const Root = View.connect(
+  Effect.fnUntraced(function* () {
+    return {
+      cart: yield* View.child(Cart, {}),
+      orders: yield* View.child(Orders, {}),
+    }
+  }),
+)(RootView)
 
 export const layer = CartStore.layer([
-  placeOrderAfter,
-  ServerOrders.invalidatedBy(CartStore.actions.placed),
-]).pipe(
-  Layer.provideMerge(ServerOrders.live),
-  Layer.provide(ShopServer.layer),
-  Layer.provide(SecureRandom.layerWebCrypto),
-)
+  placed,
+  OrdersQuery.invalidatedBy(CartStore.actions.orderPlaced),
+]).pipe(Layer.provideMerge(OrdersQuery.live), Layer.provide(Server.layer))

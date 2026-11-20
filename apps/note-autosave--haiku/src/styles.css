@@ -1,0 +1,20 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem auto;
+  max-width: 40rem;
+  padding: 0 1rem;
+}
+
+.note textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 10rem;
+  font: inherit;
+  padding: 0.5rem;
+}
+
+.note section {
+  border-top: 1px solid #ccc;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}

@@ -1,35 +1,48 @@
 import { Effect } from "effect"
 import { Router, View } from "spar"
-import { CrumbsFive, CrumbsFour, CrumbsOne, CrumbsThree, CrumbsTwo } from "./crumbs.ts"
-import { CompanyLevel } from "./levels.ts"
-import { EmptyCrumbs, HomePage, NotFoundPage } from "./pages.ts"
 import {
-  companyLayer,
-  companyPage,
-  departmentPage,
-  docPage,
+  companyPath,
+  companyRoute,
+  departmentRoute,
+  documentRoute,
   home,
-  memberPage,
-  teamPage,
+  memberRoute,
+  teamRoute,
 } from "./routes.ts"
-import { ShellView } from "./views.tsx"
+import { CompanySegment } from "./segments.ts"
+import {
+  CompanyTrail,
+  DepartmentTrail,
+  DocumentTrail,
+  MemberTrail,
+  TeamTrail,
+} from "./trails.ts"
+import { HomeView, NoTrailView, NotFoundView, ShellView } from "./views.tsx"
+
+const Home = View.connect(
+  Effect.fnUntraced(function* () {
+    const router = yield* Router.Router
+
+    return { acme: router.link(companyPath, { company: "acme" }) }
+  }),
+)(HomeView)
 
 export const Shell = View.connect(
   Effect.fnUntraced(function* () {
     return {
       crumbs: yield* Router.outlet({
         routes: [
-          Router.on(companyPage, CrumbsOne),
-          Router.on(departmentPage, CrumbsTwo),
-          Router.on(teamPage, CrumbsThree),
-          Router.on(memberPage, CrumbsFour),
-          Router.on(docPage, CrumbsFive),
+          Router.on(documentRoute, DocumentTrail),
+          Router.on(memberRoute, MemberTrail),
+          Router.on(teamRoute, TeamTrail),
+          Router.on(departmentRoute, DepartmentTrail),
+          Router.on(companyRoute, CompanyTrail),
         ],
-        otherwise: EmptyCrumbs,
+        otherwise: NoTrailView,
       }),
       page: yield* Router.outlet({
-        routes: [Router.on(home, HomePage), Router.live(companyLayer, CompanyLevel)],
-        otherwise: NotFoundPage,
+        routes: [Router.on(home, Home), Router.live(companyRoute, CompanySegment)],
+        otherwise: NotFoundView,
       }),
     }
   }),

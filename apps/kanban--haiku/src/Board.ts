@@ -1,11 +1,13 @@
 import { Effect, Option, Schema, pipe } from "effect"
 import { Form, Reactive, Store, View } from "spar"
-import { BoardStore, type Card, type Column } from "./BoardStore.ts"
-import { BoardView, DoingCardView, DoneCardView, RefusalView, TodoCardView } from "./BoardView.tsx"
+import { BoardStore, Card, Column } from "./BoardStore.ts"
+import { AlertView, BoardView, CardView, ColumnView, MoveButtonView } from "./BoardView.tsx"
 
-const Draft = Schema.Struct({
-  title: Schema.String.check(Schema.makeFilter((title) => title.trim().length > 0 || "Write a title")),
-})
+const NewCard = Schema.Struct({ title: Schema.String })
+
+const rightOf = (column: Column): Column => (column === "todo" ? "doing" : "done")
+
+const leftOf = (column: Column): Column => (column === "done" ? "doing" : "todo")
 
 const told = (refused: Option.Option<Store.Refusal>): string =>
   Option.match(refused, {
@@ -13,51 +15,78 @@ const told = (refused: Option.Option<Store.Refusal>): string =>
     onSome: (refusal) => refusal.reason,
   })
 
-const cardKey = (card: Card): string => card.title
+const CardPanel = View.taking(
+  { title: Schema.String, column: Column },
+  Effect.fnUntraced(function* ({ title, column }) {
+    const store = yield* BoardStore
+
+    const left = yield* pipe(
+      Reactive.succeed(column !== "todo"),
+      Reactive.when(MoveButtonView, {
+        label: `Move ${title} left`,
+        onMove: store.commands.moved({ title, to: leftOf(column) }),
+      }),
+    )
+
+    const right = yield* pipe(
+      Reactive.succeed(column !== "done"),
+      Reactive.when(MoveButtonView, {
+        label: `Move ${title} right`,
+        onMove: store.commands.moved({ title, to: rightOf(column) }),
+      }),
+    )
+
+    return {
+      title,
+      left,
+      right,
+      onRemove: store.commands.removed({ title }),
+    }
+  }),
+)(CardView)
+
+const ColumnPanel = View.taking(
+  { column: Column, name: Schema.String },
+  Effect.fnUntraced(function* ({ column, name }) {
+    const store = yield* BoardStore
+
+    const cards = Reactive.map(store.select.cards, (all) =>
+      all.filter((card: Card) => card.column === column),
+    )
+
+    return {
+      name,
+      count: Reactive.map(cards, (list) => list.length),
+      cards: yield* pipe(
+        cards,
+        Reactive.mapBy(
+          (card: Card) => card.title,
+          CardPanel,
+          (_card, title) => ({ title, column }),
+        ),
+      ),
+    }
+  }),
+)(ColumnView)
 
 export const Board = View.connect(
   Effect.fnUntraced(function* () {
     const store = yield* BoardStore
-    const form = yield* Form.make(Draft, { title: "" })
+    const form = yield* Form.make(NewCard, { title: "" })
 
-    const inColumn = (column: Column) =>
-      Reactive.map(store.select.cards, (cards) => cards.filter((card) => card.column === column))
-
-    const countOf = (column: Column) => Reactive.map(inColumn(column), (cards) => cards.length)
-
-    const rowFor = (title: string) => ({
-      title,
-      onRight: store.commands.movedRight({ title }),
-      onLeft: store.commands.movedLeft({ title }),
-      onRemove: store.commands.removed({ title }),
-    })
+    const alert = yield* pipe(
+      Reactive.map(store.refused, Option.isSome),
+      Reactive.when(AlertView, { message: Reactive.map(store.refused, told) }),
+    )
 
     return {
-      todo: yield* pipe(
-        inColumn("todo"),
-        Reactive.mapBy(cardKey, TodoCardView, (_card, title) => rowFor(title)),
-      ),
-      doing: yield* pipe(
-        inColumn("doing"),
-        Reactive.mapBy(cardKey, DoingCardView, (_card, title) => rowFor(title)),
-      ),
-      done: yield* pipe(
-        inColumn("done"),
-        Reactive.mapBy(cardKey, DoneCardView, (_card, title) => rowFor(title)),
-      ),
-      todoCount: countOf("todo"),
-      doingCount: countOf("doing"),
-      doneCount: countOf("done"),
-      alert: yield* pipe(
-        Reactive.map(store.refused, (refused) => Option.isSome(refused)),
-        Reactive.when(RefusalView, { message: Reactive.map(store.refused, told) }),
-      ),
+      alert,
       field: form.field("title"),
       busy: form.submitting,
-      onSubmit: form.submitThen(
-        ({ title }) => store.commands.added({ title: title.trim() }),
-        form.reset,
-      ),
+      onSubmit: form.submitThen(({ title }) => store.commands.added({ title }), form.reset),
+      todo: yield* View.child(ColumnPanel, { column: "todo", name: "To do" }),
+      doing: yield* View.child(ColumnPanel, { column: "doing", name: "Doing" }),
+      done: yield* View.child(ColumnPanel, { column: "done", name: "Done" }),
     }
   }),
 )(BoardView)

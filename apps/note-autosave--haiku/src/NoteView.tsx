@@ -5,26 +5,29 @@ export const NoteView = View.make(
   "NoteView",
   {
     text: Props.Reactive(Schema.String),
-    status: Props.Reactive(Schema.String),
-    serverText: Props.Reactive(Schema.String),
-    serverVersion: Props.Reactive(Schema.Int),
-    onText: Props.Callback(Schema.String),
+    saveState: Props.Reactive(Schema.String),
+    savedText: Props.Reactive(Schema.String),
+    savedVersion: Props.Reactive(Schema.String),
+    onEdit: Props.Callback(Schema.String),
   },
   (props) => (
-    <main>
+    <main class="note">
       <h1>Note</h1>
       <textarea
         aria-label="Note text"
         value={props.text}
-        onInput={(event) => props.onText(event.currentTarget.value)}
+        onInput={(event) => props.onEdit(event.currentTarget.value)}
       />
-      <p>
-        <output aria-label="Save state">{props.status}</output>
+      <p role="status" aria-label="Save state">
+        {props.saveState}
       </p>
       <section aria-label="Server copy">
-        <p>{props.serverText}</p>
+        <p>{props.savedText}</p>
         <p>
-          Version <output aria-label="Server version">{props.serverVersion}</output>
+          Version{" "}
+          <span role="status" aria-label="Server version">
+            {props.savedVersion}
+          </span>
         </p>
       </section>
     </main>

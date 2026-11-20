@@ -328,6 +328,54 @@
         "vite": "8.3.8",
       },
     },
+    "apps/offline-notes--haiku": {
+      "name": "@corpus/offline-notes--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/offline-notes--sonnet": {
+      "name": "@corpus/offline-notes--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/offline-notes--sonnet-probe": {
+      "name": "@corpus/offline-notes--sonnet-probe",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
     "apps/people-search--haiku": {
       "name": "@corpus/people-search--haiku",
       "dependencies": {
@@ -751,6 +799,12 @@
     "@corpus/note-autosave--sonnet-forced": ["@corpus/note-autosave--sonnet-forced@workspace:apps/note-autosave--sonnet-forced"],
 
     "@corpus/note-autosave--sonnet-react": ["@corpus/note-autosave--sonnet-react@workspace:apps/note-autosave--sonnet-react"],
+
+    "@corpus/offline-notes--haiku": ["@corpus/offline-notes--haiku@workspace:apps/offline-notes--haiku"],
+
+    "@corpus/offline-notes--sonnet": ["@corpus/offline-notes--sonnet@workspace:apps/offline-notes--sonnet"],
+
+    "@corpus/offline-notes--sonnet-probe": ["@corpus/offline-notes--sonnet-probe@workspace:apps/offline-notes--sonnet-probe"],
 
     "@corpus/people-search--haiku": ["@corpus/people-search--haiku@workspace:apps/people-search--haiku"],
 

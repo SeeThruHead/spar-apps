@@ -1,7 +1,7 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
-  padding: 1rem;
+  padding: 1.5rem;
 }
 
 .columns {
@@ -21,11 +21,20 @@ body {
   padding: 0;
 }
 
-.column li {
-  margin-bottom: 0.5rem;
+.card {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin: 0.5rem 0;
+  padding: 0.5rem;
 }
 
-[role="alert"] {
-  color: #a40000;
-  font-weight: 600;
+.alert {
+  background: #fdecea;
+  border: 1px solid #e57373;
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+.add-card {
+  margin-top: 1.5rem;
 }

@@ -1,0 +1,27 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 1fr 20rem;
+  gap: 2rem;
+  padding: 1rem 2rem;
+}
+
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+[role="alert"] {
+  color: #b00020;
+}

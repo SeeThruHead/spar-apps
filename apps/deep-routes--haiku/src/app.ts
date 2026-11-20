@@ -1,6 +1,4 @@
-import "./styles.css"
 import { Layer } from "effect"
-import { SecureRandom } from "effect/crypto"
 import { Router } from "spar"
 import {
   AuthorQuery,
@@ -22,7 +20,5 @@ export const layer = Layer.mergeAll(
   MemberQuery.live,
   DocumentQuery.live,
   AuthorQuery.live,
-).pipe(
-  Layer.provideMerge(Layer.mergeAll(Server.layer, Router.Router.layerBrowser)),
-  Layer.provide(SecureRandom.layerWebCrypto),
-)
+  Router.Router.layerBrowser,
+).pipe(Layer.provide(Server.layer))

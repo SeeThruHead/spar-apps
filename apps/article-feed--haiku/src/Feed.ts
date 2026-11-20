@@ -1,40 +1,33 @@
-import { Effect, pipe } from "effect"
+import { Effect, Schedule, Stream, pipe } from "effect"
 import { Reactive, View } from "spar"
-import { ArticleCard } from "./ArticleCard.ts"
-import { ArticleFeedView, ArticleListView, LoadingView } from "./FeedView.tsx"
-import type { Article } from "./model.ts"
+import { ArticleList } from "./ArticleList.ts"
+import { FeedView, LoadingView } from "./FeedView.tsx"
 import { ArticlesQuery } from "./queries.ts"
 import { Server } from "./server/Server.ts"
 
+const LoadingStatus = View.connect(() => Effect.succeed({ text: "Loading articles" }))(LoadingView)
+
 export const Feed = View.connect(
   Effect.fnUntraced(function* () {
-    const server = yield* Server
     const articles = yield* ArticlesQuery.ask()
-
-    const rows = yield* pipe(
-      Reactive.map(articles.value, (loaded) => loaded ?? []),
-      Reactive.mapBy(
-        (article: Article) => String(article.id),
-        ArticleCard,
-        (article) => ({ article }),
+    const server = yield* Server
+    const calls = yield* Reactive.fromStream(
+      0,
+      Stream.fromSchedule(Schedule.spaced("100 millis")).pipe(
+        Stream.mapEffect(() => server.calls),
       ),
     )
 
-    const status = yield* pipe(
-      articles.loading,
-      Reactive.when(LoadingView, { text: "Loading articles" }),
-    )
-
-    const list = yield* pipe(
-      Reactive.map(articles.loading, (now) => !now),
-      Reactive.when(ArticleListView, { rows }),
-    )
-
     return {
-      status,
-      list,
-      calls: Reactive.fromSubscriptionRef(server.calls),
+      status: yield* pipe(articles.loading, Reactive.when(LoadingStatus, {})),
+      list: yield* pipe(
+        Reactive.map(articles.loading, (now) => !now),
+        Reactive.when(ArticleList, {
+          articles: Reactive.map(articles.value, (loaded) => loaded ?? []),
+        }),
+      ),
+      calls: Reactive.map(calls, (count) => String(count)),
       onReload: articles.refetch,
     }
   }),
-)(ArticleFeedView)
+)(FeedView)

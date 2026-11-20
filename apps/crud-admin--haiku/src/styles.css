@@ -5,13 +5,13 @@ body {
 
 table {
   border-collapse: collapse;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 th,
 td {
   border: 1px solid #ccc;
-  padding: 0.4rem 0.6rem;
+  padding: 0.4rem 0.75rem;
   text-align: left;
 }
 
@@ -19,10 +19,4 @@ form {
   display: grid;
   gap: 0.5rem;
   max-width: 24rem;
-}
-
-[role="alert"] ul {
-  color: #a00;
-  margin: 0;
-  padding-left: 1.2rem;
 }

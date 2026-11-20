@@ -1,8 +1,8 @@
 import { Schema } from "effect"
 import { Props, View } from "spar"
 
-export const PersonView = View.make(
-  "PersonView",
+export const ResultView = View.make(
+  "ResultView",
   {
     name: Props.Reactive(Schema.String),
   },
@@ -12,27 +12,23 @@ export const PersonView = View.make(
 export const SearchView = View.make(
   "SearchView",
   {
-    text: Props.Reactive(Schema.String),
+    onType: Props.Callback(Schema.String),
     status: Props.Reactive(Schema.String),
-    results: Props.Element,
-    onText: Props.Callback(Schema.String),
+    rows: Props.Element,
   },
   (props) => (
-    <main class="search">
+    <main>
       <h1>People</h1>
       <input
         type="search"
         role="searchbox"
         aria-label="Search people"
-        value={props.text}
-        onInput={(event) => props.onText(event.currentTarget.value)}
+        onInput={(event) => props.onType(event.currentTarget.value)}
       />
-      <p>
-        <output aria-label="Search state">{props.status}</output>
+      <p role="status" aria-label="Search state">
+        {props.status}
       </p>
-      <ul aria-label="Results" class="results">
-        {props.results}
-      </ul>
+      <ul aria-label="Results">{props.rows}</ul>
     </main>
   ),
 )

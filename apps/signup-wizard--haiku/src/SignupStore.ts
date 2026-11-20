@@ -1,18 +1,19 @@
 import { Effect, Schema } from "effect"
 import { Store } from "spar"
-import { Plan, SignupServer } from "./server/SignupServer.ts"
+import { Accounts } from "./server/Accounts.ts"
+
+export const Plan = Schema.Literals(["Free", "Team", "Business"])
 
 const Step = Schema.Literals(["account", "plan", "review", "done"])
 
-type Step = typeof Step.Type
-
 const State = Schema.Struct({
   step: Step,
-  phase: Schema.Literals(["idle", "checking", "creating"]),
+  checking: Schema.Boolean,
+  taken: Schema.NullOr(Schema.String),
   username: Schema.String,
   email: Schema.String,
   plan: Schema.NullOr(Plan),
-  taken: Schema.NullOr(Schema.String),
+  creating: Schema.Boolean,
   accountId: Schema.NullOr(Schema.String),
 })
 
@@ -20,140 +21,111 @@ type State = typeof State.Type
 
 const initialState: State = {
   step: "account",
-  phase: "idle",
+  checking: false,
+  taken: null,
   username: "",
   email: "",
   plan: null,
-  taken: null,
+  creating: false,
   accountId: null,
 }
 
-const Credentials = Schema.Struct({ username: Schema.String, email: Schema.String })
+const Check = Schema.Struct({ username: Schema.String, email: Schema.String })
 
-const stepNumber = (step: Step): number => (step === "account" ? 1 : step === "plan" ? 2 : 3)
+const Answer = Schema.Struct({
+  username: Schema.String,
+  email: Schema.String,
+  free: Schema.Boolean,
+})
 
-const planName = (plan: Plan): string => (plan === "free" ? "Free" : plan === "team" ? "Team" : "Business")
+const Created = Schema.Struct({ id: Schema.String })
 
-export class SignupStore extends Store.Tag<SignupStore>()("signup/SignupStore", {
+export class SignupStore extends Store.Tag<SignupStore>()("signup/Wizard", {
   state: State,
   initialState,
   actions: {
-    checkStarted: Store.action(
-      Credentials,
-      (state: State, credentials): State => ({
-        ...state,
-        username: credentials.username,
-        email: credentials.email,
-        phase: "checking",
-        taken: null,
-      }),
-      (state) =>
-        state.step !== "account"
-          ? "The account step is not showing"
-          : state.phase !== "idle"
-            ? "A check is already running"
-            : null,
+    checkRequested: Store.action(
+      Check,
+      (state: State): State => ({ ...state, checking: true, taken: null }),
+      (state) => (state.checking ? "A username check is already running" : null),
     ),
-    checkFinished: Store.action(
-      Schema.Struct({ username: Schema.String, free: Schema.Boolean }),
+    checkAnswered: Store.action(
+      Answer,
       (state: State, answer): State =>
         answer.free
-          ? { ...state, phase: "idle", step: "plan" }
-          : { ...state, phase: "idle", taken: answer.username },
-      (state) => (state.phase === "checking" ? null : "No check is running"),
+          ? {
+              ...state,
+              checking: false,
+              taken: null,
+              step: "plan",
+              username: answer.username,
+              email: answer.email,
+            }
+          : { ...state, checking: false, taken: answer.username },
+      (state) => (state.checking ? null : "No username check is running"),
     ),
-    planChosen: Store.action(
-      Plan,
-      (state: State, plan): State => ({ ...state, plan }),
-      (state) => (state.step === "plan" ? null : "The plan step is not showing"),
-    ),
-    continued: Store.action(
+    planPicked: Store.action(Plan, (state: State, plan): State => ({ ...state, plan })),
+    planContinued: Store.action(
       Schema.Void,
       (state: State): State => ({ ...state, step: "review" }),
-      (state) =>
-        state.step !== "plan"
-          ? "The plan step is not showing"
-          : state.plan === null
-            ? "Choose a plan"
-            : null,
+      (state) => (state.plan === null ? "Choose a plan" : null),
     ),
     backToAccount: Store.action(
       Schema.Void,
       (state: State): State => ({ ...state, step: "account" }),
-      (state) => (state.step === "plan" ? null : "The plan step is not showing"),
     ),
-    backToPlan: Store.action(
+    backToPlan: Store.action(Schema.Void, (state: State): State => ({ ...state, step: "plan" })),
+    createRequested: Store.action(
       Schema.Void,
-      (state: State): State => ({ ...state, step: "plan" }),
-      (state) =>
-        state.step !== "review"
-          ? "The review step is not showing"
-          : state.phase !== "idle"
-            ? "A registration is running"
-            : null,
+      (state: State): State => ({ ...state, creating: true }),
+      (state) => (state.creating ? "Your account is already being created" : null),
     ),
-    registrationStarted: Store.action(
-      Schema.Void,
-      (state: State): State => ({ ...state, phase: "creating" }),
-      (state) =>
-        state.step !== "review"
-          ? "The review step is not showing"
-          : state.phase !== "idle"
-            ? "A registration is already running"
-            : null,
-    ),
-    registrationFinished: Store.action(
-      Schema.String,
-      (state: State, accountId): State => ({ ...state, phase: "idle", step: "done", accountId }),
-      (state) => (state.phase === "creating" ? null : "No registration is running"),
+    created: Store.action(
+      Created,
+      (state: State, { id }): State => ({
+        ...state,
+        creating: false,
+        step: "done",
+        accountId: id,
+      }),
     ),
   },
   selectors: {
     step: Store.selector(Step, (state: State) => state.step),
-    stepLabel: Store.selector(
-      Schema.String,
-      (state: State) => `Step ${stepNumber(state.step)} of 3`,
-    ),
-    checking: Store.selector(Schema.Boolean, (state: State) => state.phase === "checking"),
-    creating: Store.selector(Schema.Boolean, (state: State) => state.phase === "creating"),
-    takenMessage: Store.selector(Schema.String, (state: State) =>
-      state.taken === null ? "" : `${state.taken} is taken`,
-    ),
+    checking: Store.selector(Schema.Boolean, (state: State) => state.checking),
+    creating: Store.selector(Schema.Boolean, (state: State) => state.creating),
+    taken: Store.selector(Schema.NullOr(Schema.String), (state: State) => state.taken),
     username: Store.selector(Schema.String, (state: State) => state.username),
     email: Store.selector(Schema.String, (state: State) => state.email),
     plan: Store.selector(Schema.NullOr(Plan), (state: State) => state.plan),
-    planLabel: Store.selector(Schema.String, (state: State) =>
-      state.plan === null ? "" : planName(state.plan),
-    ),
-    accountId: Store.selector(Schema.String, (state: State) => state.accountId ?? ""),
+    accountId: Store.selector(Schema.NullOr(Schema.String), (state: State) => state.accountId),
   },
 }) {}
 
-export const signupReactions = [
-  Store.after(
-    SignupStore.actions.checkStarted,
-    Effect.fnUntraced(function* (credentials, _state: State, send) {
-      const server = yield* SignupServer
-      const free = yield* server.available(credentials.username)
+export const checkingUsername = Store.after(
+  SignupStore.actions.checkRequested,
+  Effect.fnUntraced(function* (check, _state: State, send) {
+    const accounts = yield* Accounts
+    const free = yield* accounts.available(check.username)
 
-      yield* send(SignupStore.actions.checkFinished, { username: credentials.username, free })
-    }),
-  ),
-  Store.after(
-    SignupStore.actions.registrationStarted,
-    Effect.fnUntraced(function* (_payload, state: State, send) {
-      const server = yield* SignupServer
-      const plan = state.plan
+    yield* send(SignupStore.actions.checkAnswered, {
+      username: check.username,
+      email: check.email,
+      free,
+    })
+  }),
+)
 
-      if (plan === null) return
+export const registeringAccount = Store.after(
+  SignupStore.actions.createRequested,
+  Effect.fnUntraced(function* (_payload, state: State, send) {
+    const accounts = yield* Accounts
+    const account = yield* accounts.register({
+      username: state.username,
+      email: state.email,
+      plan: state.plan ?? "",
+    })
 
-      const registered = yield* server.register({
-        username: state.username,
-        email: state.email,
-        plan,
-      })
-
-      yield* send(SignupStore.actions.registrationFinished, registered.id)
-    }),
-  ),
-]
+    yield* send(SignupStore.actions.created, { id: account.id })
+  }),
+)

@@ -1,40 +1,50 @@
-import { Effect, Schema } from "effect"
+import { Effect, Layer, Schema } from "effect"
 import { Query } from "spar"
-import { ActivityFeed, BillingInfo, Notifications, Person, TeamInfo } from "./data.ts"
-import { DashboardServer } from "./server/DashboardServer.ts"
+import { Activity, Billing, DashboardUnavailable, Me, Notifications, Team } from "./api.ts"
+import { Server } from "./server/Server.ts"
 
-export class MeQuery extends Query.Tag<MeQuery>()("dashboard/Me", {
+export class MeQuery extends Query.Tag<MeQuery>()("team-dashboard/Me", {
   input: Schema.Void,
-  success: Person,
-  failure: Schema.String,
-  load: () => Effect.flatMap(Effect.service(DashboardServer), (server) => server.me),
+  success: Me,
+  failure: DashboardUnavailable,
+  load: () => Effect.flatMap(Effect.service(Server), (server) => server.me),
 }) {}
 
-export class TeamQuery extends Query.Tag<TeamQuery>()("dashboard/Team", {
+export class TeamQuery extends Query.Tag<TeamQuery>()("team-dashboard/Team", {
   input: Schema.String,
-  success: TeamInfo,
-  failure: Schema.String,
-  load: (teamId: string) =>
-    Effect.flatMap(Effect.service(DashboardServer), (server) => server.team(teamId)),
+  success: Team,
+  failure: DashboardUnavailable,
+  load: (teamId) => Effect.flatMap(Effect.service(Server), (server) => server.team(teamId)),
 }) {}
 
-export class NotificationsQuery extends Query.Tag<NotificationsQuery>()("dashboard/Notifications", {
+export class NotificationsQuery extends Query.Tag<NotificationsQuery>()(
+  "team-dashboard/Notifications",
+  {
+    input: Schema.Void,
+    success: Notifications,
+    failure: DashboardUnavailable,
+    load: () => Effect.flatMap(Effect.service(Server), (server) => server.notifications),
+  },
+) {}
+
+export class BillingQuery extends Query.Tag<BillingQuery>()("team-dashboard/Billing", {
   input: Schema.Void,
-  success: Notifications,
-  failure: Schema.String,
-  load: () => Effect.flatMap(Effect.service(DashboardServer), (server) => server.notifications),
+  success: Billing,
+  failure: DashboardUnavailable,
+  load: () => Effect.flatMap(Effect.service(Server), (server) => server.billing),
 }) {}
 
-export class BillingQuery extends Query.Tag<BillingQuery>()("dashboard/Billing", {
+export class ActivityQuery extends Query.Tag<ActivityQuery>()("team-dashboard/Activity", {
   input: Schema.Void,
-  success: BillingInfo,
-  failure: Schema.String,
-  load: () => Effect.flatMap(Effect.service(DashboardServer), (server) => server.billing),
+  success: Activity,
+  failure: DashboardUnavailable,
+  load: () => Effect.flatMap(Effect.service(Server), (server) => server.activity),
 }) {}
 
-export class ActivityQuery extends Query.Tag<ActivityQuery>()("dashboard/Activity", {
-  input: Schema.Void,
-  success: ActivityFeed,
-  failure: Schema.String,
-  load: () => Effect.flatMap(Effect.service(DashboardServer), (server) => server.activity),
-}) {}
+export const layer = Layer.mergeAll(
+  MeQuery.live,
+  TeamQuery.live,
+  NotificationsQuery.live,
+  BillingQuery.live,
+  ActivityQuery.live,
+).pipe(Layer.provide(Server.layer))

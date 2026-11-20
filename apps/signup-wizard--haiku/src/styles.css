@@ -3,18 +3,24 @@ body {
   margin: 2rem auto;
   max-width: 32rem;
   padding: 0 1rem;
+  line-height: 1.5;
 }
 
 form,
 section {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin: 1rem 0;
 }
 
 [role="alert"] {
   color: #b00020;
+  margin: 0;
+}
+
+[role="status"] {
+  color: #444;
+  margin: 0;
 }
 
 dl {
@@ -25,4 +31,8 @@ dl {
 
 dt {
   font-weight: 600;
+}
+
+dd {
+  margin: 0;
 }

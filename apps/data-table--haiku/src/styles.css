@@ -3,27 +3,23 @@ body {
   margin: 2rem;
 }
 
-.controls {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
 table {
   border-collapse: collapse;
-  width: 100%;
+  margin: 1rem 0;
+  min-width: 32rem;
 }
 
 th,
 td {
   border-bottom: 1px solid #ddd;
-  padding: 0.4rem 0.6rem;
+  padding: 0.4rem 0.8rem;
   text-align: left;
 }
 
+table[aria-busy="true"] {
+  opacity: 0.6;
+}
+
 nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   margin-top: 1rem;
 }

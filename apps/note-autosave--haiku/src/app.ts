@@ -1,3 +1,4 @@
+import "./styles.css"
 import { Note } from "./Note.ts"
 import { NoteServer } from "./server/NoteServer.ts"
 

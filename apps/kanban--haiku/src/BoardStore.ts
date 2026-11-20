@@ -13,9 +13,15 @@ const State = Schema.Struct({ cards: Schema.Array(Card) })
 
 type State = typeof State.Type
 
-const Title = Schema.Struct({ title: Schema.String })
+const Named = Schema.Struct({ title: Schema.String })
 
-type Title = typeof Title.Type
+type Named = typeof Named.Type
+
+const Moved = Schema.Struct({ title: Schema.String, to: Column })
+
+type Moved = typeof Moved.Type
+
+const columns: ReadonlyArray<Column> = ["todo", "doing", "done"]
 
 const initialState: State = {
   cards: [
@@ -24,72 +30,67 @@ const initialState: State = {
   ],
 }
 
-const doingLimit = 2
+const doingCount = (state: State): number =>
+  state.cards.filter((card) => card.column === "doing").length
 
-const find = (state: State, title: string): Card | undefined =>
-  state.cards.find((card) => card.title === title)
+const duplicateRefusal = (state: State, { title }: Named): string | null => {
+  const name = title.trim()
 
-const countIn = (state: State, column: Column): number =>
-  state.cards.filter((card) => card.column === column).length
-
-const rightOf = (column: Column): Column => (column === "todo" ? "doing" : "done")
-
-const leftOf = (column: Column): Column => (column === "done" ? "doing" : "todo")
-
-const moved = (state: State, title: string, to: (column: Column) => Column): State => {
-  const found = find(state, title)
-  return found === undefined
-    ? state
-    : {
-        cards: [
-          ...state.cards.filter((card) => card.title !== title),
-          { title, column: to(found.column) },
-        ],
-      }
+  return state.cards.some((card) => card.title === name)
+    ? `There is already a card called ${name}`
+    : null
 }
 
-const fullWhenMovingTo =
-  (to: (column: Column) => Column) =>
-  (state: State, { title }: Title): string | null => {
-    const found = find(state, title)
-    return found !== undefined &&
-      to(found.column) === "doing" &&
-      countIn(state, "doing") >= doingLimit
-      ? "Doing is full (2 cards)"
-      : null
+const moveRefusal = (state: State, { title, to }: Moved): string | null => {
+  const card = state.cards.find((found) => found.title === title)
+
+  if (card === undefined) {
+    return null
   }
 
-const addRefusal = (state: State, { title }: Title): string | null =>
-  title.trim().length === 0
-    ? "A card needs a title"
-    : state.cards.some((card) => card.title === title)
-      ? `There is already a card called ${title}`
-      : null
+  if (Math.abs(columns.indexOf(to) - columns.indexOf(card.column)) !== 1) {
+    return "A card moves one column at a time"
+  }
+
+  if (to === "doing" && doingCount(state) >= 2) {
+    return "Doing is full (2 cards)"
+  }
+
+  return null
+}
 
 export class BoardStore extends Store.Tag<BoardStore>()("kanban/Board", {
   state: State,
   initialState,
   actions: {
     added: Store.action(
-      Title,
-      (state: State, { title }: Title): State => ({
-        cards: [...state.cards, { title, column: "todo" }],
-      }),
-      addRefusal,
+      Named,
+      (state: State, { title }: Named): State => {
+        const name = title.trim()
+
+        return name === "" ? state : { cards: [...state.cards, { title: name, column: "todo" }] }
+      },
+      duplicateRefusal,
     ),
-    movedRight: Store.action(
-      Title,
-      (state: State, { title }: Title): State => moved(state, title, rightOf),
-      fullWhenMovingTo(rightOf),
-    ),
-    movedLeft: Store.action(
-      Title,
-      (state: State, { title }: Title): State => moved(state, title, leftOf),
-      fullWhenMovingTo(leftOf),
+    moved: Store.action(
+      Moved,
+      (state: State, { title, to }: Moved): State => {
+        const card = state.cards.find((found) => found.title === title)
+
+        return card === undefined
+          ? state
+          : {
+              cards: [
+                ...state.cards.filter((found) => found.title !== title),
+                { title: card.title, column: to },
+              ],
+            }
+      },
+      moveRefusal,
     ),
     removed: Store.action(
-      Title,
-      (state: State, { title }): State => ({
+      Named,
+      (state: State, { title }: Named): State => ({
         cards: state.cards.filter((card) => card.title !== title),
       }),
     ),

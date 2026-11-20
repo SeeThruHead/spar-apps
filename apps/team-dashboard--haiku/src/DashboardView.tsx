@@ -1,53 +1,45 @@
 import { Schema } from "effect"
 import { Props, View } from "spar"
 
+export const StatusView = View.make(
+  "StatusView",
+  { text: Schema.String },
+  (props) => <p role="status">{props.text}</p>,
+)
+
 export const TextView = View.make(
-  "DashboardText",
-  {
-    text: Props.Reactive(Schema.String),
-  },
+  "TextView",
+  { text: Props.Reactive(Schema.String) },
   (props) => <p>{props.text}</p>,
 )
 
-export const LoadingView = View.make(
-  "DashboardLoading",
-  {
-    message: Schema.String,
-  },
-  (props) => <p role="status">{props.message}</p>,
+export const ActivityListView = View.make(
+  "ActivityListView",
+  { rows: Props.Element },
+  (props) => <ul>{props.rows}</ul>,
 )
 
 export const ActivityItemView = View.make(
-  "ActivityItem",
-  {
-    text: Props.Reactive(Schema.String),
-  },
+  "ActivityItemView",
+  { text: Props.Reactive(Schema.String) },
   (props) => <li>{props.text}</li>,
-)
-
-export const ActivityListView = View.make(
-  "ActivityList",
-  {
-    rows: Props.Element,
-  },
-  (props) => <ul>{props.rows}</ul>,
 )
 
 export const DashboardView = View.make(
   "DashboardView",
   {
     state: Props.Reactive(Schema.String),
-    onRefresh: Props.Action,
-    profile: Props.Element,
     profileLoading: Props.Element,
-    team: Props.Element,
+    profileLoaded: Props.Element,
     teamLoading: Props.Element,
-    notifications: Props.Element,
+    teamLoaded: Props.Element,
     notificationsLoading: Props.Element,
-    billing: Props.Element,
+    notificationsLoaded: Props.Element,
     billingLoading: Props.Element,
-    activity: Props.Element,
+    billingLoaded: Props.Element,
     activityLoading: Props.Element,
+    activityLoaded: Props.Element,
+    onRefresh: Props.Action,
   },
   (props) => (
     <main>
@@ -59,24 +51,24 @@ export const DashboardView = View.make(
         Refresh
       </button>
       <section role="region" aria-label="Profile">
-        {props.profile}
         {props.profileLoading}
+        {props.profileLoaded}
       </section>
       <section role="region" aria-label="Team">
-        {props.team}
         {props.teamLoading}
+        {props.teamLoaded}
       </section>
       <section role="region" aria-label="Notifications">
-        {props.notifications}
         {props.notificationsLoading}
+        {props.notificationsLoaded}
       </section>
       <section role="region" aria-label="Billing">
-        {props.billing}
         {props.billingLoading}
+        {props.billingLoaded}
       </section>
       <section role="region" aria-label="Activity">
-        {props.activity}
         {props.activityLoading}
+        {props.activityLoaded}
       </section>
     </main>
   ),

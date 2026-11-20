@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, SubscriptionRef } from "effect"
+import { Context, Effect, Layer, Ref } from "effect"
 import type { Article, Author } from "../model.ts"
 
 const articles: ReadonlyArray<Article> = [
@@ -12,38 +12,35 @@ const articles: ReadonlyArray<Article> = [
   { id: 8, title: "Keyed lists", authorId: "grace" },
 ]
 
-const names: Readonly<Partial<Record<string, string>>> = {
-  ada: "Ada Lovelace",
-  grace: "Grace Hopper",
-  alan: "Alan Turing",
-}
+const names = new Map<string, string>([
+  ["ada", "Ada Lovelace"],
+  ["grace", "Grace Hopper"],
+  ["alan", "Alan Turing"],
+])
 
 export class Server extends Context.Service<
   Server,
   {
     readonly articles: Effect.Effect<ReadonlyArray<Article>>
     readonly author: (authorId: string) => Effect.Effect<Author>
-    readonly calls: SubscriptionRef.SubscriptionRef<number>
+    readonly calls: Effect.Effect<number>
   }
 >()("article-feed/Server") {
   static readonly layer = Layer.effect(
     Server,
     Effect.gen(function* () {
-      const calls = yield* SubscriptionRef.make(0)
+      const answered = yield* Ref.make(0)
 
       const answer = <A>(value: A): Effect.Effect<A> =>
         Effect.as(
-          Effect.andThen(
-            Effect.sleep("200 millis"),
-            SubscriptionRef.update(calls, (count) => count + 1),
-          ),
+          Effect.andThen(Effect.sleep("200 millis"), Ref.update(answered, (count) => count + 1)),
           value,
         )
 
       return Server.of({
         articles: answer(articles),
-        author: (authorId) => answer({ name: names[authorId] ?? "Unknown author" }),
-        calls,
+        author: (authorId) => answer({ name: names.get(authorId) ?? "Unknown author" }),
+        calls: Ref.get(answered),
       })
     }),
   )

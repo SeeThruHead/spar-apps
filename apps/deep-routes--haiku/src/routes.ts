@@ -18,23 +18,32 @@ export const MemberParams = Schema.Struct({
   member: Schema.String,
 })
 
-export const DocParams = Schema.Struct({
+export const DocumentParams = Schema.Struct({
   ...MemberParams.fields,
   doc: Schema.String,
 })
 
 export const home = Router.route("/")
 
-export const companyLayer = Router.route("/c/:company/*", CompanyParams)
-export const companyPage = Router.route("/c/:company", CompanyParams)
+export const companyPath = Router.route("/c/:company", CompanyParams)
 
-export const departmentLayer = Router.under(companyLayer, "/d/:department/*", DepartmentParams)
-export const departmentPage = Router.under(companyLayer, "/d/:department", DepartmentParams)
+export const departmentPath = Router.route("/c/:company/d/:department", DepartmentParams)
 
-export const teamLayer = Router.under(departmentLayer, "/t/:team/*", TeamParams)
-export const teamPage = Router.under(departmentLayer, "/t/:team", TeamParams)
+export const teamPath = Router.route("/c/:company/d/:department/t/:team", TeamParams)
 
-export const memberLayer = Router.under(teamLayer, "/m/:member/*", MemberParams)
-export const memberPage = Router.under(teamLayer, "/m/:member", MemberParams)
+export const memberPath = Router.route("/c/:company/d/:department/t/:team/m/:member", MemberParams)
 
-export const docPage = Router.under(memberLayer, "/doc/:doc", DocParams)
+export const documentPath = Router.route(
+  "/c/:company/d/:department/t/:team/m/:member/doc/:doc",
+  DocumentParams,
+)
+
+export const companyRoute = Router.route("/c/:company/*", CompanyParams)
+
+export const departmentRoute = Router.under(companyRoute, "/d/:department/*", DepartmentParams)
+
+export const teamRoute = Router.under(departmentRoute, "/t/:team/*", TeamParams)
+
+export const memberRoute = Router.under(teamRoute, "/m/:member/*", MemberParams)
+
+export const documentRoute = Router.under(memberRoute, "/doc/:doc", DocumentParams)

@@ -1,39 +1,23 @@
 import { Schema } from "effect"
 import { Props, View } from "spar"
 
-export const LoadingView = View.make(
-  "LoadingView",
-  {
-    text: Schema.String,
-  },
-  (props) => (
-    <p role="status" aria-label={props.text}>
-      {props.text}
-    </p>
-  ),
-)
+export const LoadingView = View.make("LoadingView", { text: Schema.String }, (props) => (
+  <output aria-label={props.text}>{props.text}</output>
+))
 
-export const ArticleListView = View.make(
-  "ArticleListView",
-  {
-    rows: Props.Element,
-  },
-  (props) => <ul aria-label="Articles">{props.rows}</ul>,
-)
-
-export const ArticleFeedView = View.make(
-  "ArticleFeedView",
+export const FeedView = View.make(
+  "FeedView",
   {
     status: Props.Element,
     list: Props.Element,
-    calls: Props.Reactive(Schema.Finite),
+    calls: Props.Reactive(Schema.String),
     onReload: Props.Action,
   },
   (props) => (
     <main>
       <h1>Articles</h1>
       <p>
-        Server calls <span role="status" aria-label="Server calls">{props.calls}</span>
+        Server calls <output aria-label="Server calls">{props.calls}</output>
       </p>
       <button type="button" onClick={props.onReload}>
         Reload
