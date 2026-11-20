@@ -23,23 +23,45 @@ jobs:
           bun-version: "1.4.4"
       - name: Fetch Spar at the commit to test
         env:
-          SPAR_READ_TOKEN: ${{ secrets.SPAR_READ_TOKEN }}
+          SPAR_DEPLOY_KEY: ${{ secrets.SPAR_DEPLOY_KEY }}
           WANTED: ${{ inputs.spar }}
         run: |
-          git clone -q "https://sth:${SPAR_READ_TOKEN}@gitea.sthloc.vip/sth/spar.git" upstream/src
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SPAR_DEPLOY_KEY" > ~/.ssh/spar_deploy
+          chmod 600 ~/.ssh/spar_deploy
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/spar_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone -q ssh://git@gitea.sthloc.vip:2223/sth/spar.git upstream/src
           commit=$(git -C upstream/src rev-parse --short "${WANTED:-origin/main}")
           git -C upstream/src checkout -q "$commit"
           git -C upstream/src remote remove origin
           mv upstream/src "upstream/$commit"
           ln -sfn "$commit" upstream/current
           echo "Testing Spar $commit"
+      - name: Bring back the results of earlier runs
+        run: |
+          mkdir -p results
+          if git fetch -q origin corpus-data; then
+            git show origin/corpus-data:corpus.sqlite > results/corpus.sqlite || true
+          fi
       - name: Install
         run: bun install
       - name: Chromium and Firefox (WebKit runs from the Playwright container)
         run: bun run browsers
       - name: Build every app against this Spar and run every check
         run: bun run corpus run --explore 30
-      - name: Keep the dashboard and the results
+      - name: Publish the results and the dashboard to the corpus-data branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -f results/dashboard.html || exit 0
+          remote="https://sth:${TOKEN}@gitea.sthloc.vip/sth/spar-apps.git"
+          git clone -q --depth 1 --branch corpus-data "$remote" publish || { mkdir publish && git -C publish init -q -b corpus-data && git -C publish remote add origin "$remote"; }
+          cp results/corpus.sqlite results/dashboard.html results/run.json publish/
+          git -C publish add corpus.sqlite dashboard.html run.json
+          git -C publish -c user.name=corpus -c user.email=corpus@sthloc.vip commit -q -m "Corpus run against Spar $(readlink upstream/current)"
+          git -C publish push -q origin corpus-data
+      - name: Keep the dashboard as an artifact too
         if: always()
         uses: actions/upload-artifact@v3
         with:
