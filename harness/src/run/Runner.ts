@@ -246,7 +246,11 @@ export class Runner extends Context.Service<
           const started = yield* Effect.clockWith((clock) => clock.currentTimeMillis)
           const wanted = (entry: Entry) => asked.apps.length === 0 || asked.apps.includes(entry.app)
           const rebuilt = asked.rebuild ? yield* rebuildAll(wanted) : []
-          const entries = (yield* corpus.entries).filter(wanted)
+          const entries = (yield* corpus.entries).filter(wanted).map((entry) => {
+            const again = rebuilt.find((one) => one.app === entry.app)
+
+            return again === undefined ? entry : { ...entry, built: entry.built && again.built.ok }
+          })
           const [commit = "", date = "", subject = ""] = yield* upstreamCommit
 
           yield* fs.makeDirectory(Paths.results, { recursive: true })
