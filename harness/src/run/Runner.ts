@@ -12,6 +12,7 @@ import type { Outcome } from "./Report.ts"
 import { Results } from "./Results.ts"
 import type { Check, Measure, Run } from "./Results.ts"
 import * as Serve from "./Serve.ts"
+import { standingOf } from "./Standing.ts"
 import * as Surface from "./Surface.ts"
 
 export class RunnerError extends Schema.TaggedError<RunnerError, { readonly brand: unique symbol }>()("RunnerError", {
@@ -292,7 +293,7 @@ export class Runner extends Context.Service<
               const found = explorations.find((one) => one.app === entry.app)
               const again = rebuilt.find((one) => one.app === entry.app)
 
-              return {
+              const judged = {
                 ...assembled,
                 built: again === undefined ? assembled.built : again.built.ok,
                 checks: [
@@ -302,6 +303,8 @@ export class Runner extends Context.Service<
                   ...budgetChecks(assembled.measures, budgets),
                 ],
               }
+
+              return { ...judged, standing: standingOf(judged, commit) }
             }),
           )
           const survivors = yield* shell.survivors

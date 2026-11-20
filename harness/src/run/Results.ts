@@ -61,6 +61,8 @@ export const AppResult = Schema.Struct({
   tests: Schema.Array(TestRow),
   measures: Schema.Array(Measure),
   used: Schema.Array(Schema.String),
+  madeOn: Schema.optionalKey(Schema.String),
+  standing: Schema.optionalKey(Schema.String),
 })
 
 export type AppResult = typeof AppResult.Type
@@ -90,12 +92,19 @@ export type Point = typeof Point.Type
 
 const decodePoints = Schema.decodeUnknownEffect(Schema.Array(Point))
 
+export const Pinned = Schema.Struct({ app: Schema.String, madeOn: Schema.String, standing: Schema.String })
+
+export type Pinned = typeof Pinned.Type
+
+const decodePinned = Schema.decodeUnknownEffect(Schema.Array(Pinned))
+
 const schema = [
   `create table if not exists runs (id text primary key, started_at text not null, spar_commit text not null, spar_subject text not null, spar_date text not null, millis real not null, survivors integer not null)`,
   `create table if not exists apps (run_id text not null, app text not null, spec text not null, model text not null, model_id text not null, framework text not null, kind text not null, mistake text not null, attempts integer not null, built integer not null, first_stage text not null, first_codes text not null, cost_usd real not null, input_tokens real not null, output_tokens real not null, cache_read_tokens real not null, cache_write_tokens real not null, generation_millis real not null, source_lines integer not null, source_files integer not null, features text not null, primary key (run_id, app))`,
   `create table if not exists checks (run_id text not null, app text not null, name text not null, engine text not null, status text not null, detail text not null)`,
   `create table if not exists tests (run_id text not null, app text not null, engine text not null, file text not null, title text not null, status text not null, millis real not null, error text not null)`,
   `create table if not exists measures (run_id text not null, app text not null, metric text not null, value real not null, unit text not null)`,
+  `create table if not exists verdicts (run_id text not null, app text not null, spar_commit text not null, made_on text not null, standing text not null)`,
 ]
 
 export class Results extends Context.Service<
@@ -103,6 +112,7 @@ export class Results extends Context.Service<
   {
     record(run: Run): Effect.Effect<void, ResultsError>
     readonly points: Effect.Effect<ReadonlyArray<Point>, ResultsError>
+    readonly pinned: Effect.Effect<ReadonlyArray<Pinned>, ResultsError>
   }
 >()("corpus/run/Results") {
   static readonly layerNoDeps = Layer.effect(
@@ -112,7 +122,14 @@ export class Results extends Context.Service<
 
       yield* Effect.forEach(schema, (statement) => sql.unsafe(statement), { discard: true })
 
-      const recordApp = Effect.fnUntraced(function* (runId: string, app: AppResult) {
+      const recordApp = Effect.fnUntraced(function* (runId: string, sparCommit: string, app: AppResult) {
+        yield* sql`insert into verdicts ${sql.insert({
+          run_id: runId,
+          app: app.app,
+          spar_commit: sparCommit,
+          made_on: app.madeOn ?? "",
+          standing: app.standing ?? "",
+        })}`
         yield* sql`insert into apps ${sql.insert({
           run_id: runId,
           app: app.app,
@@ -166,7 +183,7 @@ export class Results extends Context.Service<
                 millis: run.millis,
                 survivors: run.survivors,
               })}`
-              yield* Effect.forEach(run.apps, (app) => recordApp(run.id, app), { discard: true })
+              yield* Effect.forEach(run.apps, (app) => recordApp(run.id, run.sparCommit, app), { discard: true })
             }),
           )
         },
@@ -184,7 +201,17 @@ export class Results extends Context.Service<
         Effect.mapError((cause) => new ResultsError({ message: String(cause), cause })),
       )
 
-      return Results.of({ record, points })
+      const pinned = sql`
+        select v.app as app, v.made_on as "madeOn", v.standing as standing
+        from verdicts v
+        where v.spar_commit = v.made_on
+          and v.run_id = (select max(w.run_id) from verdicts w where w.app = v.app and w.spar_commit = w.made_on)
+      `.pipe(
+        Effect.flatMap(decodePinned),
+        Effect.mapError((cause) => new ResultsError({ message: String(cause), cause })),
+      )
+
+      return Results.of({ record, points, pinned })
     }),
   )
 

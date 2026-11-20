@@ -1,6 +1,8 @@
 import { Array, Option, Schema } from "effect"
 import * as Json from "../Json.ts"
-import type { AppResult, Check, Point, Run } from "./Results.ts"
+import type { AppResult, Check, Pinned, Point, Run } from "./Results.ts"
+import { allPass, checksNamed, invariantNames, standingOf } from "./Standing.ts"
+import type { Standing } from "./Standing.ts"
 
 export const Triaged = Schema.Struct({
   spec: Schema.String,
@@ -50,12 +52,6 @@ const mean = (values: ReadonlyArray<number>): number =>
 
 const share = (part: number, whole: number): string => (whole === 0 ? "0 of 0" : `${part} of ${whole}`)
 
-const checksNamed = (app: AppResult, name: string): ReadonlyArray<Check> =>
-  app.checks.filter((check) => check.name === name)
-
-const allPass = (checks: ReadonlyArray<Check>): boolean =>
-  checks.length > 0 && checks.every((check) => check.status === "pass")
-
 const propertyNames = [
   "focusIsNeverLostToARemovedElement",
   "whatWasTypedIsNotLostByWaiting",
@@ -68,34 +64,10 @@ const propertyNames = [
   "noUnhandledPromiseRejections",
 ].map((name) => `property: ${name}`)
 
-const invariantNames = [
-  "replay gives the same state",
-  "every store change is in the log",
-  "every span joins its trace",
-  "every logged moment has its span",
-  "no avoidable waterfall",
-  "component waits seen",
-  "no run-time reports from Spar",
-  "no console errors",
-]
-
-export type Standing = "passes" | "breaks an invariant" | "fails its spec" | "does not build" | "not run"
-
-export const standingOf = (app: AppResult): Standing => {
-  if (!app.built) return "does not build"
-
-  const spec = checksNamed(app, "does what the spec says")
-  if (spec.length === 0) return "not run"
-  if (!allPass(spec)) return "fails its spec"
-  if (invariantNames.some((name) => checksNamed(app, name).some((check) => check.status === "fail")))
-    return "breaks an invariant"
-
-  return "passes"
-}
-
 const toneOf = (standing: Standing): "good" | "bad" | "plain" => {
   if (standing === "passes") return "good"
   if (standing === "not run") return "plain"
+  if (standing === "made on an older API") return "plain"
 
   return "bad"
 }
@@ -109,18 +81,25 @@ const avoidedIfTempted = (app: AppResult): boolean => {
   return allPass(checks)
 }
 
-const firstTry = (app: AppResult): boolean => {
+const firstTry = (app: AppResult, standing: Standing): boolean => {
   if (app.attempts !== 1) return false
-  if (standingOf(app) !== "passes") return false
+  if (standing !== "passes") return false
 
   return avoidedIfTempted(app)
 }
 
-const standingBadge = (app: AppResult): string => {
-  const standing = standingOf(app)
+const pinnedNote = (app: AppResult, standing: Standing, pinned: ReadonlyArray<Pinned>): string => {
+  if (standing !== "made on an older API") return ""
+
+  const verdict = pinned.find((one) => one.app === app.app)?.standing ?? "not recorded"
+
+  return `<br><span class="where">verdict on ${escape(app.madeOn ?? "")}: ${escape(verdict)}</span>`
+}
+
+const standingBadge = (app: AppResult, standing: Standing, pinned: ReadonlyArray<Pinned>): string => {
   const tries = app.attempts === 1 ? "1 attempt" : `${app.attempts} attempts`
 
-  return `${badge(toneOf(standing), standing)}<br><span class="where">${tries}</span>`
+  return `${badge(toneOf(standing), standing)}<br><span class="where">${tries}</span>${pinnedNote(app, standing, pinned)}`
 }
 
 const metric = (app: AppResult, name: string): Option.Option<number> =>
@@ -220,15 +199,18 @@ type Given = {
   readonly stylesheet: string
   readonly budgets: Readonly<Record<string, number>>
   readonly gallery: ReadonlyArray<GalleryRow>
+  readonly pinned: ReadonlyArray<Pinned>
 }
 
-export const render = ({ run, points, surface, triage, stylesheet, budgets, gallery }: Given): string => {
+export const render = ({ run, points, surface, triage, stylesheet, budgets, gallery, pinned }: Given): string => {
+  const standingOfApp = (app: AppResult): Standing => standingOf(app, run.sparCommit)
   const apps = run.apps
   const specs = Array.dedupe(apps.map((app) => app.spec))
   const models = Array.dedupe(apps.map((app) => app.model))
   const appOf = (spec: string, model: string) => apps.find((app) => app.spec === spec && app.model === model)
   const titleOf = (spec: string) => apps.find((app) => app.spec === spec)?.title ?? spec
-  const count = (standing: Standing) => apps.filter((app) => standingOf(app) === standing).length
+  const count = (standing: Standing) => apps.filter((app) => standingOfApp(app) === standing).length
+  const rightFirst = (app: AppResult): boolean => firstTry(app, standingOfApp(app))
   const problems = specs.filter((spec) => apps.some((app) => app.spec === spec && app.kind === "problem"))
   const tempted = apps.filter(
     (app) => natural(app) && app.kind === "problem" && app.built && checksNamed(app, "avoids the mistake").length > 0,
@@ -262,7 +244,7 @@ ${stylesheet}
 <h1>Spar app corpus: results</h1>
 <div class="meta"><span><b>Spar commit</b> ${escape(run.sparCommit)} (${escape(run.sparSubject.slice(0, 90))})</span><span><b>Run</b> ${escape(run.startedAt.slice(0, 16).replace("T", " "))} UTC, ${(run.millis / 60000).toFixed(1)} min</span><span><b>Apps</b> ${apps.length} from ${specs.length} specs</span><span><b>Processes left running</b> ${run.survivors}</span></div>
 <nav class="toc"><a href="#status">Apps by status</a><a href="#models">Models</a><a href="#mistakes">Mistakes</a><a href="#failures">Failures by cause</a><a href="#invariants">Spar's invariants</a><a href="#perf">Performance</a><a href="#coverage">Coverage</a><a href="#apps">Each app</a></nav>
-<div class="summary"><p><b>${count("passes")}</b> of ${apps.length} apps build, do what their spec says in every browser run, and keep Spar's invariants. ${count("fails its spec")} fail part of their spec, ${count("breaks an invariant")} break an invariant, ${count("does not build")} do not build. ${share(apps.filter(firstTry).length, apps.length)} were right on the first attempt. Of the ${tempted.length} apps a model wrote on Spar from a spec that tempts a known mistake, ${avoided.length} avoided it without being told.</p></div>
+<div class="summary"><p><b>${count("passes")}</b> of ${apps.length} apps build, do what their spec says in every browser run, and keep Spar's invariants. ${count("fails its spec")} fail part of their spec, ${count("breaks an invariant")} break an invariant, ${count("does not build")} do not build, ${count("made on an older API")} were made on an older Spar API and no longer build. ${share(apps.filter(rightFirst).length, apps.length)} were right on the first attempt. Of the ${tempted.length} apps a model wrote on Spar from a spec that tempts a known mistake, ${avoided.length} avoided it without being told.</p></div>
 
 <section id="status">
 <h2>Apps by status</h2>
@@ -272,7 +254,7 @@ ${table(
   specs.map((spec) => [
     `<a href="#spec-${escape(spec)}">${escape(titleOf(spec))}</a>`,
     escape(apps.find((app) => app.spec === spec)?.kind === "problem" ? "tempts a mistake" : "good"),
-    ...models.map((model) => Option.match(Option.fromNullishOr(appOf(spec, model)), { onNone: () => "", onSome: standingBadge })),
+    ...models.map((model) => Option.match(Option.fromNullishOr(appOf(spec, model)), { onNone: () => "", onSome: (app) => standingBadge(app, standingOfApp(app), pinned) })),
   ]),
 )}
 </section>
@@ -288,8 +270,8 @@ ${table(
       `${escape(model)}<br><span class="where">${escape(mine[0]?.modelId ?? "")}</span>`,
       share(mine.filter((app) => app.built).length, mine.length),
       share(mine.filter((app) => app.built && app.attempts === 1).length, mine.length),
-      share(mine.filter((app) => standingOf(app) === "passes").length, mine.length),
-      share(mine.filter(firstTry).length, mine.length),
+      share(mine.filter((app) => standingOfApp(app) === "passes").length, mine.length),
+      share(mine.filter(rightFirst).length, mine.length),
       money(mean(mine.map((app) => app.costUsd))),
       Math.round(mean(mine.map((app) => app.outputTokens))).toLocaleString("en"),
       `${(mean(mine.map((app) => app.generationMillis)) / 60000).toFixed(1)} min`,
@@ -454,7 +436,7 @@ ${specs
 ${apps
   .filter((app) => app.spec === spec)
   .map(
-    (app) => `<details><summary>${escape(app.model)}: ${escape(standingOf(app))}, ${app.attempts} attempt(s), ${money(app.costUsd)}, ${app.sourceLines} lines in ${app.sourceFiles} files</summary>
+    (app) => `<details><summary>${escape(app.model)}: ${escape(standingOfApp(app))}, ${app.attempts} attempt(s), ${money(app.costUsd)}, ${app.sourceLines} lines in ${app.sourceFiles} files</summary>
 ${table(
   ["Check", "Browser", "Result", "Detail"],
   app.checks.map((check) => [

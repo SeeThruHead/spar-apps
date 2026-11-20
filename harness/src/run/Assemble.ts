@@ -167,5 +167,7 @@ export const appResult = (
       })),
     measures,
     used,
+    madeOn: entry.generation.sparCommit,
+    standing: "",
   }
 }

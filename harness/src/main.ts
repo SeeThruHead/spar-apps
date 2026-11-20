@@ -77,6 +77,7 @@ const drawn = Effect.fnUntraced(function* (record: Run) {
       fs.readFileString(`${Paths.repo}gallery.json`),
       Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(Dashboard.GalleryRow))),
     ),
+    pinned: yield* results.pinned,
     budgets: yield* Effect.flatMap(
       fs.readFileString(`${Paths.repo}budgets.json`),
       Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite))),
