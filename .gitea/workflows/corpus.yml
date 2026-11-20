@@ -29,7 +29,8 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SPAR_DEPLOY_KEY" > ~/.ssh/spar_deploy
           chmod 600 ~/.ssh/spar_deploy
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/spar_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          ssh-keyscan -p 2223 gitea.sthloc.vip >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/spar_deploy -o IdentitiesOnly=yes"
           git clone -q ssh://git@gitea.sthloc.vip:2223/sth/spar.git upstream/src
           commit=$(git -C upstream/src rev-parse --short "${WANTED:-origin/main}")
           git -C upstream/src checkout -q "$commit"
