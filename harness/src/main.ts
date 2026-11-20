@@ -58,7 +58,7 @@ class ProcessesLeftRunning extends Schema.TaggedError<ProcessesLeftRunning, { re
   }
 }
 
-const stylesheet = `${Bun.env["HOME"] ?? ""}/.agents/shared/doc-style/trm-admin.css`
+const stylesheet = `${Paths.repo}harness/assets/house.css`
 
 const decodeTriage = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(Dashboard.Triaged)))
 
