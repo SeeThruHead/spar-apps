@@ -24,7 +24,7 @@ const failedAt = (stage: "typecheck" | "build", ran: Ran): Built => ({
   ok: false,
   stage,
   codes: codesIn(ran.output),
-  output: ran.output.slice(-12_000),
+  output: ran.output.slice(-16_000),
 })
 
 const passed: Built = { ok: true, stage: "passed", codes: [], output: "" }
@@ -57,12 +57,15 @@ export class Builder extends Context.Service<
             return { ok: false, stage: "nothing written", codes: [], output: `${rootFile} was not written` } satisfies Built
 
           const typed = yield* shell.run({ command: "bun", args: ["run", "typecheck"], cwd, timeout: "3 minutes" })
-          if (typed.exitCode !== 0) return failedAt("typecheck", typed)
-
           const bundled = yield* shell.run({ command: "bun", args: ["run", "build"], cwd, timeout: "3 minutes" })
-          if (bundled.exitCode !== 0) return failedAt("build", bundled)
+          if (typed.exitCode === 0 && bundled.exitCode === 0) return passed
 
-          return passed
+          const both = {
+            ...bundled,
+            output: `Typecheck (exit ${typed.exitCode}):\n${typed.output.slice(0, 9_000)}\n\nBuild with Spar's checks (exit ${bundled.exitCode}):\n${bundled.output.slice(-6_000)}`,
+          }
+
+          return failedAt(typed.exitCode === 0 ? "build" : "typecheck", both)
         },
         Effect.mapError((cause) => new BuilderError({ message: String(cause), cause })),
       )
