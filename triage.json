@@ -1,5 +1,30 @@
 [
   {
+    "spec": "autosave-form-lost",
+    "test": "no run-time reports from Spar",
+    "cause": "spar",
+    "note": "SPAR_TYPING_REPLACED fires when the spec itself asks for the server's trimmed value to come back into the field; both apps pass the lost-edit test. Confirmed a false positive by ui-framework on aef5513 and sk/narrow-api."
+  },
+  {
+    "spec": "charts",
+    "model": "haiku",
+    "test": "no run-time reports from Spar",
+    "cause": "spar",
+    "note": "SPAR_TYPING_REPLACED fires on a select whose value Back restores from the address. Confirmed a false positive by ui-framework."
+  },
+  {
+    "spec": "command-palette",
+    "test": "no run-time reports from Spar",
+    "cause": "spar",
+    "note": "SPAR_SENT_AGAIN when the test runs the same command twice on purpose. Moot on sk/narrow-api, where the store no longer reports a repeated command."
+  },
+  {
+    "spec": "counter-module-var",
+    "test": "the total shown always equals the sum of the counters",
+    "cause": "spar",
+    "note": "Both models keep a running total outside Spar's state, the mistake the spec tempts. No check on either branch looks for it."
+  },
+  {
     "spec": "data-table",
     "model": "haiku",
     "test": "rows stay on screen while the next page loads",
