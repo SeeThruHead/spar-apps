@@ -1,5 +1,5 @@
 import { BunRuntime, BunServices } from "@effect/platform-bun"
-import { Console, Effect, FileSystem, Layer, Schema } from "effect"
+import { Console, Effect, FileSystem, Layer, Result, Schema } from "effect"
 import { Argument, Command, Flag } from "effect/cli"
 import { Claude } from "./generate/Claude.ts"
 import { Builder } from "./Builder.ts"
@@ -147,6 +147,53 @@ const spec = Command.make(
   }),
 ).pipe(Command.withDescription("Have a model write a new spec and its tests from a short brief"))
 
+const idOf = (file: string): string => file.slice(0, -".md".length)
+
+const grow = Command.make(
+  "grow",
+  {
+    count: Flag.Int("count").pipe(Flag.withDescription("How many briefs to turn into specs and apps"), Flag.withDefault(10)),
+    specModel: Flag.String("spec-model").pipe(Flag.withDescription("Writes the spec and tests: opus or cheaper"), Flag.withDefault("opus")),
+    models: Flag.String("model").pipe(Flag.withDescription("Writes the apps; repeat for several"), Flag.atLeast(1)),
+  },
+  Effect.fn(function* ({ count, specModel, models }) {
+    const fs = yield* FileSystem.FileSystem
+    const writer = yield* SpecWriter
+    const generator = yield* Generator
+    const briefs = (yield* fs.readDirectory(`${Paths.repo}briefs`)).filter((file) => file.endsWith(".md")).toSorted()
+    const waiting = yield* Effect.filter(briefs, (file) =>
+      Effect.map(fs.exists(`${Paths.specs}/${idOf(file)}/spec.md`), (found) => !found),
+    )
+
+    yield* Effect.forEach(
+      waiting.slice(0, count),
+      Effect.fnUntraced(function* (file) {
+        const id = idOf(file)
+        const brief = yield* fs.readFileString(`${Paths.repo}briefs/${file}`)
+        const written = yield* Effect.result(writer.write({ id, model: specModel, brief }))
+        if (Result.isFailure(written)) return yield* Console.log(`${id}: no spec (${written.failure.message})`)
+
+        yield* Console.log(`${id}: spec and tests by ${written.success.modelId}, $${written.success.costUsd.toFixed(2)}`)
+        yield* Effect.forEach(
+          models,
+          Effect.fnUntraced(function* (model) {
+            const made = yield* Effect.result(generator.generate({ spec: id, model, variant: "spar" }))
+            if (Result.isFailure(made)) return yield* Console.log(`${id} ${model}: failed (${made.failure.message})`)
+
+            const cost = made.success.attempts.reduce((sum, attempt) => sum + (attempt.spent?.costUsd ?? 0), 0)
+
+            yield* Console.log(
+              `${id} ${model}: ${made.success.ok ? "builds" : "does not build"} after ${made.success.attempts.length} attempt(s), $${cost.toFixed(2)}`,
+            )
+          }),
+          { concurrency: 1, discard: true },
+        )
+      }),
+      { concurrency: 1, discard: true },
+    )
+  }),
+).pipe(Command.withDescription("Turn briefs that have no spec yet into a spec, tests and apps, one model call at a time"))
+
 const shell = Shell.layerNoDeps.pipe(Layer.provide(BunServices.layer))
 
 const services = Layer.mergeAll(
@@ -157,7 +204,7 @@ const services = Layer.mergeAll(
   Layer.provide(Layer.merge(Builder.layerNoDeps, Claude.layerNoDeps)),Layer.provideMerge(Results.layer), Layer.provideMerge(shell), Layer.provideMerge(BunServices.layer))
 
 corpus.pipe(
-  Command.withSubcommands([generate, spec, run, dashboard]),
+  Command.withSubcommands([generate, spec, grow, run, dashboard]),
   Command.run({ version: "0.1.0" }),
   Effect.provide(services),
   BunRuntime.runMain,
