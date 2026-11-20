@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       spar:
-        description: Spar commit to test (default: the newest on main)
+        description: Spar commit to test (default the newest on main)
         required: false
 
 concurrency:
@@ -15,24 +15,27 @@ concurrency:
 jobs:
   run:
     runs-on: boat
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: https://github.com/oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
       - name: Fetch Spar at the commit to test
+        env:
+          SPAR_READ_TOKEN: ${{ secrets.SPAR_READ_TOKEN }}
+          WANTED: ${{ inputs.spar }}
         run: |
-          git clone "$SPAR_REMOTE" upstream/src
-          commit=$(git -C upstream/src rev-parse --short "${{ inputs.spar || 'origin/main' }}")
+          git clone -q "https://sth:${SPAR_READ_TOKEN}@gitea.sthloc.vip/sth/spar.git" upstream/src
+          commit=$(git -C upstream/src rev-parse --short "${WANTED:-origin/main}")
           git -C upstream/src checkout -q "$commit"
+          git -C upstream/src remote remove origin
           mv upstream/src "upstream/$commit"
           ln -sfn "$commit" upstream/current
-        env:
-          SPAR_REMOTE: ${{ vars.SPAR_REMOTE }}
+          echo "Testing Spar $commit"
       - name: Install
         run: bun install
-      - name: Browsers
+      - name: Chromium and Firefox (WebKit runs from the Playwright container)
         run: bun run browsers
       - name: Build every app against this Spar and run every check
         run: bun run corpus run --explore 30
@@ -44,4 +47,3 @@ jobs:
           path: |
             results/dashboard.html
             results/run.json
-            results/corpus.sqlite
