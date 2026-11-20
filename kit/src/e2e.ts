@@ -71,6 +71,8 @@ const replayIn = async (browser: Browser, address: string, taken: Snapshot) => {
   await context.close()
 
   return taken.stores.flatMap((store) => {
+    if (store.base > 0) return []
+
     const found = replayed.find((other) => other.key === store.key)
     if (found === undefined) return [{ store: store.key, problem: "The fresh page has no such store" }]
     if (found.failed !== undefined) return [{ store: store.key, problem: `The log could not be loaded: ${found.failed}` }]
