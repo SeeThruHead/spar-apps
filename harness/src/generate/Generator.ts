@@ -57,6 +57,8 @@ const promptOf = (variant: Variant, name: "write" | "fix"): string =>
 
 const nameOf = (asked: Asked): string => Paths.appName(asked.spec, asked.model, asked.variant)
 
+const keptOf = (sandbox: string): string => `${sandbox}.failed-attempts`
+
 const Rendered = Schema.fromJsonString(
   Schema.Struct({ features: Schema.Struct({ ssr: Schema.optionalKey(Schema.Boolean) }) }),
 )
@@ -129,6 +131,7 @@ export class Generator extends Context.Service<
         const built = yield* builder.build(nameOf(asked), Paths.rootFile(asked.variant))
 
         yield* fs.writeFileString(`${sandbox}/BUILD_ERRORS.txt`, `Failing step: ${built.stage}\n\n${built.output}`)
+        yield* built.ok ? Effect.void : fs.copy(`${sandbox}/src`, `${keptOf(sandbox)}/${number}`)
 
         return {
           number,
@@ -168,6 +171,7 @@ export class Generator extends Context.Service<
         const spec = yield* fs.readFileString(`${Paths.specs}/${asked.spec}/spec.md`)
 
         yield* fs.remove(sandbox, { recursive: true, force: true })
+        yield* fs.remove(keptOf(sandbox), { recursive: true, force: true })
         yield* fs.makeDirectory(sandbox, { recursive: true })
         const template = yield* templateFor(asked)
 
@@ -199,6 +203,9 @@ export class Generator extends Context.Service<
             timeout: "20 seconds",
           })
           const made = yield* attempts(asked, sandbox, system.trim(), [])
+          const failedKept = yield* fs.exists(keptOf(sandbox))
+
+          yield* failedKept ? fs.copy(keptOf(sandbox), `${Paths.apps}/${nameOf(asked)}/attempts`) : Effect.void
           const generation: Generation = {
             spec: asked.spec,
             model: asked.model,
