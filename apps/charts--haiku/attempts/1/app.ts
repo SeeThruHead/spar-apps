@@ -1,14 +1,17 @@
+import "./styles.css"
 import { Layer } from "effect"
 import { SecureRandom } from "effect/crypto"
 import { Router } from "spar"
-import "./styles.css"
 import { SalesQuery } from "./SalesQuery.ts"
-import { SalesServer } from "./server/sales.ts"
-import { Root as Page } from "./Sales.tsx"
+import { SalesServer } from "./server/SalesServer.ts"
+import { Shell } from "./Shell.tsx"
 
-export const Root = Page
+export const Root = Shell
 
-export const layer = Layer.mergeAll(SalesQuery.live, Router.Router.layerBrowser).pipe(
-  Layer.provide(SalesServer.layer),
-  Layer.provide(SecureRandom.layerWebCrypto),
+export const layer = Layer.merge(
+  SalesQuery.live.pipe(
+    Layer.provide(SalesServer.layer),
+    Layer.provide(SecureRandom.layerWebCrypto),
+  ),
+  Router.Router.layerBrowser,
 )

@@ -1,8 +1,8 @@
 import { Layer } from "effect"
 import { KeyValueStore } from "effect/persistence"
+import "./styles.css"
 import { DocStore, HistoryStore } from "./Document.ts"
 import { Editor } from "./Editor.tsx"
-import "./styles.css"
 
 export const Root = Editor
 

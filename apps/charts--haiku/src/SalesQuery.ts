@@ -1,15 +1,23 @@
 import { Effect, Schema } from "effect"
 import { Query } from "spar"
-import { SalesEntry, SalesRequest } from "./api.ts"
-import { SalesServer } from "./server/sales.ts"
+import { SalesServer } from "./server/SalesServer.ts"
+import { Entry } from "./sales.ts"
+
+export const SalesInput = Schema.Struct({
+  region: Schema.String,
+  from: Schema.String,
+  to: Schema.String,
+})
 
 export class SalesQuery extends Query.Tag<SalesQuery>()("sales/Sales", {
-  input: SalesRequest,
-  success: Schema.Array(SalesEntry),
+  input: SalesInput,
+  success: Schema.Array(Entry),
   failure: Schema.String,
-  load: (request: SalesRequest) =>
+  load: (input: typeof SalesInput.Type) =>
     Effect.flatMap(Effect.service(SalesServer), (server) =>
-      server.fetchSales(request.region, request.from, request.to),
+      server.fetchSales(input.region, input.from, input.to),
     ),
   staleAfter: "1 hour",
+  dropAfter: "1 hour",
+  keepAtMost: 200,
 }) {}
