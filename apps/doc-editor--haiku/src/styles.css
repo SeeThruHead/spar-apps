@@ -1,46 +1,45 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
-  padding: 1rem;
+  padding: 1.5rem;
+  line-height: 1.4;
 }
 
-.editor {
-  display: grid;
-  gap: 1rem;
-  max-width: 48rem;
-  margin: 0 auto;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-nav ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+nav ul {
   list-style: none;
   padding: 0;
+  display: flex;
+  gap: 0.5rem;
 }
 
-main {
-  display: grid;
-  gap: 1rem;
-}
-
-section[role="region"] {
+main section {
   border: 1px solid #ccc;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+main section:focus {
+  outline: 2px solid #3b6ea5;
 }
 
 form {
   display: grid;
   gap: 0.5rem;
+  max-width: 36rem;
+}
+
+input,
+textarea {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 textarea {
   min-height: 4rem;
+}
+
+[role="alert"] {
+  color: #a11;
 }

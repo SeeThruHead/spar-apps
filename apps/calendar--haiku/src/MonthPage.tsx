@@ -1,159 +1,124 @@
 import { Effect, Schema, pipe } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { Dialog } from "@spar/ui"
-import { For, Handle, Reactive, Router, Show, UiState, View, compose, withProps } from "spar"
-import { AddEventForm } from "./AddEvent.tsx"
 import {
-  TODAY,
-  countText,
-  dateOf,
-  dayTitle,
-  daysIn,
+  For,
+  Reactive,
+  Router,
+  Show,
+  UiState,
+  View,
+  compose,
+  withEffectProps,
+  withProps,
+  withQuery,
+} from "spar"
+import { DayCell } from "./DayCell.tsx"
+import { EventForm } from "./EventForm.tsx"
+import {
   eventsOn,
-  initialDay,
-  isToday,
-  leadingBlanks,
-  linesOn,
-  paramsOf,
-  shifted,
-  stepped,
-  titleOf,
+  isoDate,
+  labelOfDate,
+  monthLabel,
+  shiftMonth,
+  today,
+  twoDigits,
+  weeksOf,
 } from "./calendar.ts"
-import type { Line } from "./calendar.ts"
 import { MonthEvents } from "./MonthEvents.ts"
 import { monthRoute } from "./routes.ts"
-import type { CalendarEvent } from "./server/CalendarServer.ts"
 
-const MonthFields = { year: Schema.String, month: Schema.String }
-
-type MonthProps = Schema.Struct<typeof MonthFields>["Type"]
-
-const withMonth = Effect.fnUntraced(function* (props: MonthProps) {
-  const router = yield* Router.Router
-  const year = Number(props.year)
-  const month = Number(props.month)
-  const handle = yield* MonthEvents.ask({ year, month })
-
-  const loaded = Reactive.map(
-    handle.result,
-    (result): ReadonlyArray<CalendarEvent> | null =>
-      AsyncResult.match(result, {
-        onInitial: () => null,
-        onFailure: () => null,
-        onSuccess: ({ value }) => value,
-      }),
-  )
-  const loading = Reactive.map(loaded, (all) => all === null)
-
-  const selected = yield* UiState.make("selected", Schema.Int, initialDay(year, month))
-  const open = yield* UiState.make("adding", Schema.Boolean, false)
-  const shown = yield* Reactive.zip(loaded, selected)
-
-  const leading = leadingBlanks(year, month)
-  const days = daysIn(year, month)
-  const rowCount = Math.ceil((leading + days) / 7)
-
-  const plain = yield* Effect.forEach(
-    Array.from({ length: rowCount * 7 }, (_, position) => position),
-    (position) => {
-      const day = position - leading + 1
-      const inMonth = day >= 1 && day <= days ? day : null
-      return Effect.map(Handle.make, (cellHandle) => ({
-        key: String(position),
-        day: inMonth,
-        date: inMonth === null ? "" : dateOf(year, month, inMonth),
-        text: inMonth === null ? "" : String(inMonth),
-        label: inMonth === null ? "" : dayTitle(year, month, inMonth),
-        today: inMonth !== null && isToday(year, month, inMonth),
-        handle: cellHandle,
-      }))
-    },
-  )
-
-  const moveTo = (target: number) =>
-    Effect.gen(function* () {
-      yield* UiState.set(selected, target)
-      yield* Effect.forEach(plain.filter((cell) => cell.day === target), (cell) =>
-        Handle.focus(cell.handle),
-      )
-    })
-
-  const keyed = (day: number | null) => (key: string) => {
-    const target = day === null ? null : stepped(key, day, days)
-    return target === null ? [] : moveTo(target)
-  }
-
-  const rows = Array.from({ length: rowCount }, (_, row) => ({
-    key: String(row),
-    cells: plain.slice(row * 7, row * 7 + 7).map((cell) => ({
-      ...cell,
-      select: cell.day === null ? [] : moveTo(cell.day),
-      onKey: keyed(cell.day),
-    })),
-  }))
-
-  const dayLines = Reactive.map(
-    shown,
-    ([all, day]): ReadonlyArray<Line> =>
-      all === null ? [] : linesOn(all, dateOf(year, month, day)),
-  )
-  const hasLines = Reactive.map(dayLines, (lines) => lines.length > 0)
-  const hasNone = Reactive.map(
-    shown,
-    ([all, day]) => all !== null && eventsOn(all, dateOf(year, month, day)).length === 0,
-  )
-  const heading = Reactive.map(selected, (day) => `Events on ${dayTitle(year, month, day)}`)
-  const dayLabel = Reactive.map(selected, (day) => `On ${dayTitle(year, month, day)}`)
-
-  const closed = UiState.set(open, false)
-  const dialog = yield* pipe(
-    open,
-    Reactive.when(
-      Dialog(
-        { id: "add-event", title: "Add event" },
-        View.child(AddEventForm, {
-          year,
-          month,
-          day: selected,
-          label: dayLabel,
-          onClose: closed,
-        }),
-      ),
-      { onClose: closed },
-    ),
-  )
-
-  return {
-    title: titleOf(year, month),
-    previous: router.link(monthRoute, paramsOf(shifted({ year, month }, -1))),
-    next: router.link(monthRoute, paramsOf(shifted({ year, month }, 1))),
-    today: router.link(monthRoute, paramsOf(TODAY)),
-    loading,
-    loaded,
-    selected,
-    rows,
-    heading,
-    dayLines,
-    hasLines,
-    hasNone,
-    openDialog: UiState.set(open, true),
-    dialog,
-  }
-})
+const withMonth = (props: { readonly year: string; readonly month: string }) =>
+  Effect.gen(function* () {
+    const router = yield* Router.Router
+    const year = Number(props.year)
+    const month = Number(props.month)
+    const linkTo = (by: number) => {
+      const next = shiftMonth(year, month, by)
+      return router.link(monthRoute, { year: String(next.year), month: twoDigits(next.month) })
+    }
+    return {
+      key: `${props.year}-${props.month}`,
+      title: monthLabel(year, month),
+      prev: linkTo(-1),
+      next: linkTo(1),
+      today: router.link(monthRoute, { year: String(today.year), month: twoDigits(today.month) }),
+      weeks: weeksOf(year, month),
+      initialDay: year === today.year && month === today.month ? today.day : 1,
+      dateOf: (day: number) => isoDate(year, month, day),
+    }
+  })
 
 export const MonthPage = compose(
-  withProps(MonthFields),
+  withProps({ year: Schema.String, month: Schema.String }),
   withMonth,
+  withQuery("events", MonthEvents, (props) => props.key),
+  withEffectProps(
+    Effect.fnUntraced(function* (props) {
+      const selected = yield* UiState.make("selected", Schema.Int, props.initialDay)
+      const tick = yield* UiState.make("tick", Schema.Int, 0)
+      const adding = yield* UiState.make("adding", Schema.Boolean, false)
+      const onClose = UiState.set(adding, false)
+
+      const loaded = Reactive.map(props.events.result, (result) =>
+        AsyncResult.match(result, {
+          onInitial: () => null,
+          onFailure: () => [],
+          onSuccess: ({ value }) => value,
+        }),
+      )
+      const pair = yield* Reactive.zip(loaded, selected)
+      const dayRows = Reactive.map(pair, ([list, day]) =>
+        list === null
+          ? []
+          : eventsOn(list, props.dateOf(day)).map((entry, index) => ({
+              key: String(index),
+              text: `${entry.time} ${entry.title}`,
+            })),
+      )
+
+      const dialog = yield* pipe(
+        adding,
+        Reactive.when(
+          Dialog(
+            { id: "add-event", title: "Add event" },
+            View.child(EventForm, {
+              date: Reactive.map(selected, props.dateOf),
+              monthKey: props.key,
+              onClose,
+            }),
+          ),
+          { onClose },
+        ),
+      )
+
+      return {
+        selected,
+        tick,
+        loaded,
+        loading: Reactive.map(loaded, (list) => list === null),
+        dayRows,
+        hasEvents: Reactive.map(dayRows, (rows) => rows.length > 0),
+        noEvents: Reactive.map(
+          pair,
+          ([list, day]) => list !== null && eventsOn(list, props.dateOf(day)).length === 0,
+        ),
+        heading: Reactive.map(selected, (day) => `Events on ${labelOfDate(props.dateOf(day))}`),
+        onAdd: UiState.set(adding, true),
+        dialog,
+      }
+    }),
+  ),
 )((props) => (
   <section class="month">
     <h1>{props.title}</h1>
-    <nav>
-      <a href={props.previous.href} onClick={props.previous.onClick}>
+    <nav class="month-nav">
+      <a href={props.prev.href} onClick={props.prev.onClick}>
         Previous month
-      </a>{" "}
+      </a>
       <a href={props.next.href} onClick={props.next.onClick}>
         Next month
-      </a>{" "}
+      </a>
       <a href={props.today.href} onClick={props.today.onClick}>
         Today
       </a>
@@ -161,62 +126,77 @@ export const MonthPage = compose(
     <Show when={props.loading}>
       <p role="status">Loading events</p>
     </Show>
-    <table role="grid" aria-label={props.title}>
-      <tbody>
-        <tr role="row">
-          <th role="columnheader">Mon</th>
-          <th role="columnheader">Tue</th>
-          <th role="columnheader">Wed</th>
-          <th role="columnheader">Thu</th>
-          <th role="columnheader">Fri</th>
-          <th role="columnheader">Sat</th>
-          <th role="columnheader">Sun</th>
-        </tr>
-        <For each={props.rows} by={(row) => row.key}>
-          {(_row, rowKey) => {
-            const cells = props.rows[Number(rowKey)]!.cells
-            return (
-              <tr role="row">
-                <For each={cells} by={(cell) => cell.key}>
-                  {(_cell, cellKey) => {
-                    const cell = cells.find((item) => item.key === cellKey)!
-                    return (
-                      <td
-                        role="gridcell"
-                        aria-label={cell.label}
-                        aria-selected={Reactive.map(props.selected, (day) => day === cell.day)}
-                        tabIndex={Reactive.map(props.selected, (day) =>
-                          day === cell.day ? 0 : -1,
-                        )}
-                        {...(cell.today ? { "aria-current": "date" } : {})}
-                        ref={cell.handle}
-                        onClick={cell.select}
-                        onKeydown={(event) => cell.onKey(event.key)}
-                      >
-                        <span>{cell.text}</span>{" "}
-                        <span>{Reactive.map(props.loaded, (all) => countText(all, cell.date))}</span>
-                      </td>
-                    )
-                  }}
-                </For>
-              </tr>
-            )
-          }}
-        </For>
-      </tbody>
-    </table>
-    <button type="button" disabled={props.loading} onClick={props.openDialog}>
+    <div role="grid" aria-label={props.title}>
+      <div role="row">
+        <div role="columnheader">Mon</div>
+        <div role="columnheader">Tue</div>
+        <div role="columnheader">Wed</div>
+        <div role="columnheader">Thu</div>
+        <div role="columnheader">Fri</div>
+        <div role="columnheader">Sat</div>
+        <div role="columnheader">Sun</div>
+      </div>
+      <For each={props.weeks} by={(week) => week.key}>
+        {(week) => (
+          <div role="row">
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s0)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s1)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s2)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s3)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s4)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s5)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+            <DayCell
+              slot={Reactive.map(week, (now) => now.s6)}
+              selected={props.selected}
+              tick={props.tick}
+              events={props.loaded}
+            />
+          </div>
+        )}
+      </For>
+    </div>
+    <button type="button" disabled={props.loading} onClick={props.onAdd}>
       Add event
     </button>
     <h2>{props.heading}</h2>
-    <Show when={props.hasLines}>
+    <Show when={props.hasEvents}>
       <ul role="list" aria-label="Events">
-        <For each={props.dayLines} by={(line) => line.key}>
-          {(line) => <li>{Reactive.map(line, (now) => now.text)}</li>}
+        <For each={props.dayRows} by={(row) => row.key}>
+          {(row) => <li>{Reactive.map(row, (now) => now.text)}</li>}
         </For>
       </ul>
     </Show>
-    <Show when={props.hasNone}>
+    <Show when={props.noEvents}>
       <p>No events</p>
     </Show>
     {props.dialog}

@@ -1,0 +1,32 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 2rem;
+  color: #1a1a1a;
+}
+
+.profile {
+  max-width: 36rem;
+}
+
+.profile form p {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.profile input,
+.profile textarea {
+  font: inherit;
+  padding: 0.4rem;
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+
+.profile textarea {
+  min-height: 4rem;
+}
+
+[role="status"] {
+  font-style: italic;
+  color: #444;
+}

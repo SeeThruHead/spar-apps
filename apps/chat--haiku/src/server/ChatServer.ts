@@ -1,12 +1,8 @@
-import { Context, Effect, Layer, Ref, Schema, Stream } from "effect"
-import type { Incoming } from "../ChatStore.ts"
+import { Context, Effect, Layer, Ref, Stream } from "effect"
 
-export class SendFailed extends Schema.TaggedError<SendFailed, { readonly brand: unique symbol }>()(
-  "SendFailed",
-  {},
-) {}
+export type Incoming = { readonly author: string; readonly text: string }
 
-const pushed: ReadonlyArray<Incoming> = [
+const script: ReadonlyArray<Incoming> = [
   { author: "Tomas", text: "Has anyone seen the release notes?" },
   { author: "Mira", text: "They are in the shared folder." },
   { author: "Priya", text: "Thanks, found them." },
@@ -16,7 +12,7 @@ const pushed: ReadonlyArray<Incoming> = [
 export class ChatServer extends Context.Service<
   ChatServer,
   {
-    readonly send: (text: string) => Effect.Effect<void, SendFailed>
+    readonly send: (text: string) => Effect.Effect<boolean>
     readonly incoming: Stream.Stream<Incoming>
   }
 >()("chat-room/ChatServer") {
@@ -25,16 +21,17 @@ export class ChatServer extends Context.Service<
     Effect.gen(function* () {
       const calls = yield* Ref.make(0)
 
-      const send = Effect.fn("ChatServer.send")(function* (_text: string) {
-        const call = yield* Ref.updateAndGet(calls, (count) => count + 1)
+      const send = Effect.fn("ChatServer.send")(function* (text: string) {
+        const attempt = yield* Ref.updateAndGet(calls, (count) => count + 1)
 
+        yield* Effect.annotateCurrentSpan({ "chat.text": text })
         yield* Effect.sleep("500 millis")
 
-        if (call % 3 === 0) return yield* new SendFailed()
+        return attempt % 3 !== 0
       })
 
       const incoming = Stream.forever(
-        Stream.fromIterable(pushed).pipe(
+        Stream.fromIterable(script).pipe(
           Stream.mapEffect((message) => Effect.as(Effect.sleep("2 seconds"), message)),
         ),
       )

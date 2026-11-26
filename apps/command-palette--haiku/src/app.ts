@@ -1,6 +1,6 @@
 import "./styles.css"
-import { Workspace } from "./Workspace.tsx"
 import { WorkspaceStore } from "./WorkspaceStore.ts"
+import { Workspace } from "./Workspace.tsx"
 
 export const Root = Workspace
 

@@ -1,65 +1,87 @@
 import { Schema } from "effect"
 import { Store } from "spar"
 
-export const Status = Schema.Literals(["Sending", "Sent", "Failed"])
-
-export type Status = typeof Status.Type
-
-export const Message = Schema.Struct({
+const Message = Schema.Struct({
   id: Schema.Int,
   author: Schema.String,
   text: Schema.String,
-  status: Schema.NullOr(Status),
+  status: Schema.String,
 })
 
-export type Message = typeof Message.Type
+type Message = typeof Message.Type
 
-export const State = Schema.Struct({ messages: Schema.Array(Message) })
-
-export type State = typeof State.Type
-
-export type Incoming = { readonly author: string; readonly text: string }
-
-const Arrived = Schema.Struct({ author: Schema.String, text: Schema.String })
-
-const Sent = Schema.Struct({ id: Schema.Int, text: Schema.String })
-
-const Change = Schema.Struct({ id: Schema.Int, status: Status })
-
-const starting: ReadonlyArray<Message> = [
-  { id: 1, author: "Mira", text: "Morning, everyone.", status: null },
-  { id: 2, author: "Tomas", text: "Coffee is ready in the kitchen.", status: null },
-  { id: 3, author: "Mira", text: "Standup in ten minutes.", status: null },
-]
-
-const append = (state: State, message: Omit<Message, "id">): State => ({
-  messages: [...state.messages, { ...message, id: state.messages.length + 1 }],
+const State = Schema.Struct({
+  messages: Schema.Array(Message),
 })
 
-const changed = (change: typeof Change.Type) =>
-  (message: Message): Message => (message.id === change.id ? { ...message, status: change.status } : message)
+type State = typeof State.Type
 
-const failedIfSending = (message: Message): Message =>
-  message.status === "Sending" ? { ...message, status: "Failed" } : message
+const Incoming = Schema.Struct({
+  author: Schema.String,
+  text: Schema.String,
+})
+
+const Own = Schema.Struct({
+  id: Schema.Int,
+  text: Schema.String,
+})
+
+const Settled = Schema.Struct({
+  id: Schema.Int,
+  ok: Schema.Boolean,
+})
+
+const initialState: State = {
+  messages: [
+    { id: 1, author: "Mira", text: "Morning, everyone.", status: "" },
+    { id: 2, author: "Tomas", text: "Coffee is ready in the kitchen.", status: "" },
+    { id: 3, author: "Mira", text: "Standup in ten minutes.", status: "" },
+  ],
+}
 
 export class ChatStore extends Store.Tag<ChatStore>()("chat-room.v1", {
   state: State,
-  initialState: { messages: starting },
+  initialState,
   actions: {
-    received: Store.action(Arrived, (state: State, incoming): State =>
-      append(state, { author: incoming.author, text: incoming.text, status: null }),
-    ),
-    sent: Store.action(Sent, (state: State, sent): State => ({
-      messages: [...state.messages, { id: sent.id, author: "You", text: sent.text, status: "Sending" }],
+    received: Store.action(Incoming, (state: State, incoming: typeof Incoming.Type): State => ({
+      messages: [
+        ...state.messages,
+        {
+          id: state.messages.length + 1,
+          author: incoming.author,
+          text: incoming.text,
+          status: "",
+        },
+      ],
     })),
-    statusChanged: Store.action(Change, (state: State, change): State => ({
-      messages: state.messages.map(changed(change)),
+    sent: Store.action(Own, (state: State, own: typeof Own.Type): State => ({
+      messages: [
+        ...state.messages,
+        { id: own.id, author: "You", text: own.text, status: "Sending" },
+      ],
     })),
-    interrupted: Store.action(Schema.Void, (state: State): State => ({
-      messages: state.messages.map(failedIfSending),
+    settled: Store.action(Settled, (state: State, change: typeof Settled.Type): State => ({
+      messages: state.messages.map(
+        (message): Message =>
+          message.id === change.id
+            ? { ...message, status: change.ok ? "Sent" : "Failed" }
+            : message,
+      ),
+    })),
+    retried: Store.action(Schema.Int, (state: State, id: number): State => ({
+      messages: state.messages.map(
+        (message): Message => (message.id === id ? { ...message, status: "Sending" } : message),
+      ),
+    })),
+    recovered: Store.action(Schema.Void, (state: State): State => ({
+      messages: state.messages.map(
+        (message): Message =>
+          message.status === "Sending" ? { ...message, status: "Failed" } : message,
+      ),
     })),
   },
   selectors: {
     messages: Store.selector(Schema.Array(Message), (state: State) => state.messages),
+    nextId: Store.selector(Schema.Int, (state: State) => state.messages.length + 1),
   },
 }) {}

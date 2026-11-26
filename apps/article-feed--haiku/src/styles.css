@@ -3,28 +3,32 @@ body {
   margin: 2rem auto;
   max-width: 40rem;
   padding: 0 1rem;
+  line-height: 1.5;
 }
 
-.feed ul {
+ul {
   list-style: none;
   padding: 0;
 }
 
-.feed li {
-  margin-bottom: 0.75rem;
-}
-
-.feed article {
+article {
   border: 1px solid #ccc;
   border-radius: 6px;
+  margin: 0.5rem 0;
   padding: 0.75rem 1rem;
 }
 
-.feed h2 {
+article h2 {
   font-size: 1.1rem;
   margin: 0 0 0.25rem;
 }
 
-.feed p {
-  margin: 0.25rem 0;
+article p {
+  margin: 0;
+  color: #555;
+}
+
+button {
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
 }

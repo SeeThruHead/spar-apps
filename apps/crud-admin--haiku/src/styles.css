@@ -5,19 +5,46 @@ body {
 
 table {
   border-collapse: collapse;
-  margin-block: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 th,
 td {
   border: 1px solid #ccc;
-  padding: 0.4rem 0.6rem;
+  padding: 0.4rem 0.7rem;
   text-align: left;
 }
 
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+input,
+select {
+  display: block;
+  margin-top: 0.2rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+  margin: 0.2rem 0;
+}
+
 form {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 28rem;
-  margin-block: 1rem;
+  margin-top: 1rem;
+  max-width: 24rem;
+}
+
+.dialog {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #888;
+  border-radius: 6px;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  min-width: 18rem;
 }

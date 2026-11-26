@@ -1,31 +1,51 @@
 body {
   font-family: system-ui, sans-serif;
-  margin: 1rem;
+  margin: 0;
+  padding: 1rem;
 }
 
-nav a + a {
-  margin-left: 0.5rem;
+.calendar {
+  max-width: 48rem;
+  margin: 0 auto;
 }
 
-table[role="grid"] {
-  border-collapse: collapse;
-  margin: 1rem 0;
+.month-nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
 }
 
-table[role="grid"] th,
-table[role="grid"] td {
-  border: 1px solid #ccc;
-  padding: 0.4rem;
-  width: 5.5rem;
-  height: 3rem;
-  vertical-align: top;
-  text-align: left;
+[role="grid"] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
 }
 
-table[role="grid"] td[aria-selected="true"] {
-  outline: 2px solid #246;
+[role="grid"] > [role="row"] {
+  display: contents;
 }
 
-table[role="grid"] td[aria-current="date"] {
-  font-weight: bold;
+[role="columnheader"] {
+  font-weight: 600;
+  text-align: center;
+  padding: 0.25rem;
+}
+
+[role="gridcell"] {
+  min-height: 3rem;
+  padding: 0.25rem;
+  border: 1px solid #ddd;
+}
+
+[role="gridcell"][aria-selected="true"] {
+  outline: 2px solid #2b6cb0;
+}
+
+[role="gridcell"][aria-current="date"] {
+  font-weight: 700;
+  background: #ebf8ff;
+}
+
+.day span {
+  display: block;
 }

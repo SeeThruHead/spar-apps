@@ -1,25 +1,21 @@
 import { Context, Effect, Layer, Schema } from "effect"
 
-export const Sale = Schema.Struct({
+export const Entry = Schema.Struct({
   month: Schema.String,
   region: Schema.String,
   sales: Schema.Int,
 })
 
-export type Sale = typeof Sale.Type
+export type Entry = typeof Entry.Type
 
-type Region = "north" | "south" | "west"
-
-type Month = {
+type Row = {
   readonly month: string
   readonly north: number
   readonly south: number
   readonly west: number
 }
 
-const names: ReadonlyArray<Region> = ["north", "south", "west"]
-
-const table: ReadonlyArray<Month> = [
+const rows: ReadonlyArray<Row> = [
   { month: "2026-01", north: 120, south: 90, west: 60 },
   { month: "2026-02", north: 135, south: 95, west: 70 },
   { month: "2026-03", north: 150, south: 110, west: 65 },
@@ -28,31 +24,33 @@ const table: ReadonlyArray<Month> = [
   { month: "2026-06", north: 175, south: 130, west: 100 },
 ]
 
-const rowsFor = (region: string, from: string, to: string): ReadonlyArray<Sale> =>
-  table
-    .filter((row) => row.month >= from && row.month <= to)
-    .flatMap((row) =>
-      names
-        .filter((name) => region === "all" || region === name)
-        .map((name) => ({ month: row.month, region: name, sales: row[name] })),
-    )
+const everything: ReadonlyArray<Entry> = rows.flatMap((row) => [
+  { month: row.month, region: "north", sales: row.north },
+  { month: row.month, region: "south", sales: row.south },
+  { month: row.month, region: "west", sales: row.west },
+])
+
+export const answer = (region: string, from: string, to: string): ReadonlyArray<Entry> =>
+  everything.filter(
+    (entry) =>
+      entry.month >= from && entry.month <= to && (region === "all" || entry.region === region),
+  )
 
 export class SalesServer extends Context.Service<
   SalesServer,
   {
-    readonly fetchSales: (
+    readonly sales: (
       region: string,
       from: string,
       to: string,
-    ) => Effect.Effect<ReadonlyArray<Sale>>
+    ) => Effect.Effect<ReadonlyArray<Entry>>
   }
->()("sales/SalesServer") {
+>()("sales/Server") {
   static readonly layer = Layer.effect(
     SalesServer,
     Effect.succeed(
       SalesServer.of({
-        fetchSales: (region, from, to) =>
-          Effect.as(Effect.sleep("300 millis"), rowsFor(region, from, to)),
+        sales: (region, from, to) => Effect.as(Effect.sleep("300 millis"), answer(region, from, to)),
       }),
     ),
   )

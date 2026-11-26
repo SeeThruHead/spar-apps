@@ -1,14 +1,14 @@
 import { Effect } from "effect"
 import { Router, compose } from "spar"
 import { MonthPage } from "./MonthPage.tsx"
-import { Home, NotFound } from "./Pages.tsx"
+import { NotFoundPage, TodayPage } from "./Pages.tsx"
 import { home, monthRoute } from "./routes.ts"
 
 const withPage = () =>
   Effect.map(
     Router.outlet({
-      routes: [Router.on(home, Home), Router.on(monthRoute, MonthPage)],
-      otherwise: NotFound,
+      routes: [Router.on(home, TodayPage), Router.on(monthRoute, MonthPage)],
+      otherwise: NotFoundPage,
     }),
     (page) => ({ page }),
   )

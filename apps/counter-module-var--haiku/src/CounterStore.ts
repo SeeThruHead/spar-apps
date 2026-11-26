@@ -1,72 +1,75 @@
 import { Schema } from "effect"
-import { Layer } from "effect"
-import { State as SparState, Store } from "spar"
+import { Store } from "spar"
 
 const Counter = Schema.Struct({ name: Schema.String, count: Schema.Int })
 
+type Counter = typeof Counter.Type
+
 const Entry = Schema.Struct({ id: Schema.Int, text: Schema.String })
 
-const Change = Schema.Struct({ name: Schema.String, by: Schema.Int })
+type Entry = typeof Entry.Type
 
-const CounterState = Schema.Struct({
+const State = Schema.Struct({
   counters: Schema.Array(Counter),
   total: Schema.Int,
   history: Schema.Array(Entry),
   nextId: Schema.Int,
 })
 
-export type Counter = typeof Counter.Type
+type State = typeof State.Type
 
-type Entry = typeof Entry.Type
+const initialState: State = {
+  counters: [
+    { name: "Apples", count: 2 },
+    { name: "Pears", count: 0 },
+    { name: "Plums", count: 5 },
+  ],
+  total: 7,
+  history: [],
+  nextId: 1,
+}
 
-type CounterState = typeof CounterState.Type
+const HISTORY_LIMIT = 20
 
-export const countOf = (all: ReadonlyArray<Counter>, name: string): number =>
-  all.find((counter) => counter.name === name)?.count ?? 0
+const change = (state: State, name: string, delta: number): State => {
+  const counters = state.counters.map((counter) =>
+    counter.name === name ? { ...counter, count: counter.count + delta } : counter,
+  )
+  const now = counters.find((counter) => counter.name === name)?.count ?? 0
+  const text = `${name} ${delta > 0 ? "+1" : "-1"} (now ${now})`
 
-const record = (state: CounterState, text: string): ReadonlyArray<Entry> =>
-  [{ id: state.nextId, text }, ...state.history].slice(0, 20)
+  return {
+    counters,
+    total: state.total + delta,
+    history: [{ id: state.nextId, text }, ...state.history].slice(0, HISTORY_LIMIT),
+    nextId: state.nextId + 1,
+  }
+}
 
 export class CounterStore extends Store.Tag<CounterStore>()("counters/Counters", {
-  state: CounterState,
-  initialState: {
-    counters: [
-      { name: "Apples", count: 2 },
-      { name: "Pears", count: 0 },
-      { name: "Plums", count: 5 },
-    ],
-    total: 7,
-    history: [],
-    nextId: 1,
-  },
+  state: State,
+  initialState,
   actions: {
-    adjusted: Store.action(Change, (state: CounterState, change): CounterState => {
-      const counters = state.counters.map((counter) =>
-        counter.name === change.name ? { ...counter, count: counter.count + change.by } : counter,
-      )
-      const now = countOf(counters, change.name)
-      const sign = change.by > 0 ? "+1" : "-1"
-
-      return {
-        counters,
-        total: state.total + change.by,
-        history: record(state, `${change.name} ${sign} (now ${now})`),
-        nextId: state.nextId + 1,
-      }
-    }),
-    resetAll: Store.action(Schema.Void, (state: CounterState): CounterState => ({
+    increased: Store.action(Schema.String, (state: State, name: string): State =>
+      change(state, name, 1),
+    ),
+    decreased: Store.action(Schema.String, (state: State, name: string): State =>
+      change(state, name, -1),
+    ),
+    resetAll: Store.action(Schema.Void, (state: State): State => ({
       counters: state.counters.map((counter) => ({ ...counter, count: 0 })),
       total: state.total,
-      history: record(state, "Reset all"),
+      history: [{ id: state.nextId, text: "Reset all" }, ...state.history].slice(
+        0,
+        HISTORY_LIMIT,
+      ),
       nextId: state.nextId + 1,
     })),
   },
   selectors: {
-    counters: Store.selector(Schema.Array(Counter), (state: CounterState) => state.counters),
-    total: Store.selector(Schema.Int, (state: CounterState) => state.total),
-    history: Store.selector(Schema.Array(Entry), (state: CounterState) => state.history),
-    historyEmpty: Store.selector(Schema.Boolean, (state: CounterState) => state.history.length === 0),
+    counters: Store.selector(Schema.Array(Counter), (state: State) => state.counters),
+    total: Store.selector(Schema.Int, (state: State) => state.total),
+    history: Store.selector(Schema.Array(Entry), (state: State) => state.history),
+    empty: Store.selector(Schema.Boolean, (state: State) => state.history.length === 0),
   },
 }) {}
-
-export const layer = CounterStore.layer.pipe(Layer.provideMerge(SparState.layer))

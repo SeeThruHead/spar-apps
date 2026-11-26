@@ -1,14 +1,7 @@
-import { Context, Effect, Layer, Ref, Schema } from "effect"
+import { Context, Effect, Layer, Ref } from "effect"
+import type { Entry } from "../calendar.ts"
 
-export const CalendarEvent = Schema.Struct({
-  date: Schema.String,
-  time: Schema.String,
-  title: Schema.String,
-})
-
-export type CalendarEvent = typeof CalendarEvent.Type
-
-const starting: ReadonlyArray<CalendarEvent> = [
+const seed: ReadonlyArray<Entry> = [
   { date: "2026-11-03", time: "09:00", title: "Dentist" },
   { date: "2026-11-19", time: "08:30", title: "Standup" },
   { date: "2026-11-19", time: "12:00", title: "Lunch with Sam" },
@@ -21,36 +14,37 @@ const starting: ReadonlyArray<CalendarEvent> = [
 export class CalendarServer extends Context.Service<
   CalendarServer,
   {
-    readonly listEvents: (
-      year: number,
-      month: number,
-    ) => Effect.Effect<ReadonlyArray<CalendarEvent>>
-    readonly addEvent: (date: string, time: string, title: string) => Effect.Effect<CalendarEvent>
+    readonly listEvents: (year: number, month: number) => Effect.Effect<ReadonlyArray<Entry>>
+    readonly addEvent: (date: string, time: string, title: string) => Effect.Effect<Entry>
   }
->()("calendar/CalendarServer") {
+>()("calendar/Server") {
   static readonly layer = Layer.effect(
     CalendarServer,
     Effect.gen(function* () {
-      const events = yield* Ref.make(starting)
+      const stored = yield* Ref.make(seed)
 
-      return CalendarServer.of({
-        listEvents: Effect.fn("CalendarServer.listEvents")(function* (year: number, month: number) {
-          yield* Effect.sleep("300 millis")
-          const prefix = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-`
-          const all = yield* Ref.get(events)
-          return all.filter((event) => event.date.startsWith(prefix))
-        }),
-        addEvent: Effect.fn("CalendarServer.addEvent")(function* (
-          date: string,
-          time: string,
-          title: string,
-        ) {
-          yield* Effect.sleep("300 millis")
-          const event: CalendarEvent = { date, time, title }
-          yield* Ref.update(events, (all) => [...all, event])
-          return event
-        }),
+      const listEvents = Effect.fn("CalendarServer.listEvents")(function* (
+        year: number,
+        month: number,
+      ) {
+        yield* Effect.sleep("300 millis")
+        const prefix = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-`
+        const all = yield* Ref.get(stored)
+        return all.filter((entry) => entry.date.startsWith(prefix))
       })
+
+      const addEvent = Effect.fn("CalendarServer.addEvent")(function* (
+        date: string,
+        time: string,
+        title: string,
+      ) {
+        yield* Effect.sleep("300 millis")
+        const entry: Entry = { date, time, title }
+        yield* Ref.update(stored, (all) => [...all, entry])
+        return entry
+      })
+
+      return CalendarServer.of({ listEvents, addEvent })
     }),
   )
 }

@@ -1,20 +1,16 @@
-body {
-  font-family: system-ui, sans-serif;
-  margin: 2rem;
-}
-
 .chat {
   max-width: 40rem;
-}
-
-.log {
-  height: 240px;
-  overflow-y: auto;
-  border: 1px solid #bbb;
-  padding: 0.5rem;
+  margin: 2rem auto;
+  font-family: system-ui, sans-serif;
 }
 
 .messages {
+  height: 240px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+}
+
+.messages ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -23,12 +19,9 @@ body {
 .message {
   min-height: 32px;
   display: flex;
-  align-items: center;
   gap: 0.5rem;
-}
-
-.author {
-  font-weight: 600;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
 }
 
 .status {
@@ -36,12 +29,13 @@ body {
   font-size: 0.875rem;
 }
 
-.composer {
+form {
   display: flex;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
 }
 
-.composer input {
+form input {
   flex: 1;
 }

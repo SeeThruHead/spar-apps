@@ -1,64 +1,50 @@
 body {
-  margin: 0;
   font-family: system-ui, sans-serif;
-  color: #1d1d1f;
-}
-
-.app {
-  max-width: 60rem;
-  margin: 0 auto;
+  margin: 0;
   padding: 1rem;
 }
 
-.filters label {
-  margin-right: 0.5rem;
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
 table {
   border-collapse: collapse;
-  margin: 1rem 0;
+  margin-bottom: 1rem;
 }
 
 th,
 td {
-  border: 1px solid #cfcfcf;
-  padding: 0.3rem 0.6rem;
+  border: 1px solid #ccc;
+  padding: 0.25rem 0.5rem;
   text-align: right;
 }
 
-th {
+th:first-child,
+td:first-child {
   text-align: left;
 }
 
-.chart {
-  position: relative;
-  display: inline-block;
+.bars rect {
+  fill: #4a7bd0;
 }
 
-.chart rect {
-  fill: #3b6fb6;
+.bars rect:focus {
+  outline: 2px solid #222;
 }
 
-.chart rect:focus {
-  outline: 2px solid #1d1d1f;
-}
-
-[role="tooltip"] {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  background: #1d1d1f;
-  color: #fff;
-  pointer-events: none;
-}
-
-polyline {
-  stroke: #3b6fb6;
+.lines polyline {
   stroke-width: 2;
 }
 
-[role="alert"] {
-  color: #a40000;
+[role="tooltip"] {
+  background: #222;
+  color: #fff;
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
 }

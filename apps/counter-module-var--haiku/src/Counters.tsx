@@ -1,63 +1,49 @@
-import { Schema } from "effect"
-import { For, Reactive, Show, compose, withHandlers, withProps, withStore } from "spar"
-import { CounterStore, countOf } from "./CounterStore.ts"
+import { For, Reactive, Show, compose, withStore } from "spar"
+import { CounterStore } from "./CounterStore.ts"
 
-export const CounterRow = compose(
-  withProps({ name: Schema.String }),
+export const CountersPage = compose(
   withStore(CounterStore, (store) => ({
     counters: store.select.counters,
-    adjust: store.commands.adjusted,
-  })),
-  withHandlers((props) => ({
-    count: Reactive.map(props.counters, (all) => String(countOf(all, props.name))),
-    decrease: props.adjust({ name: props.name, by: -1 }),
-    increase: props.adjust({ name: props.name, by: 1 }),
-  })),
-)((props) => (
-  <section role="group" aria-label={props.name} class="counter">
-    <span class="name">{props.name}</span>
-    <span role="status" aria-label={`${props.name} count`}>
-      {props.count}
-    </span>
-    <button type="button" aria-label={`Decrease ${props.name}`} onClick={props.decrease}>
-      −
-    </button>
-    <button type="button" aria-label={`Increase ${props.name}`} onClick={props.increase}>
-      +
-    </button>
-  </section>
-))
-
-export const Root = compose(
-  withStore(CounterStore, (store) => ({
     total: store.select.total,
     history: store.select.history,
-    empty: store.select.historyEmpty,
-    reset: store.commands.resetAll,
-  })),
-  withHandlers((props) => ({
-    resetAll: props.reset(),
+    empty: store.select.empty,
+    onIncrease: (name: string) => store.commands.increased(name),
+    onDecrease: (name: string) => store.commands.decreased(name),
+    onReset: store.commands.resetAll(),
   })),
 )((props) => (
   <main>
     <h1>Counters</h1>
-    <CounterRow name="Apples" />
-    <CounterRow name="Pears" />
-    <CounterRow name="Plums" />
+    <For each={props.counters} by={(counter) => counter.name}>
+      {(counter, name) => (
+        <div role="group" aria-label={name} class="counter">
+          <span>{name}</span>
+          <output role="status" aria-label={`${name} count`}>
+            {Reactive.map(counter, (now) => now.count)}
+          </output>
+          <button type="button" aria-label={`Decrease ${name}`} onClick={props.onDecrease(name)}>
+            −
+          </button>
+          <button type="button" aria-label={`Increase ${name}`} onClick={props.onIncrease(name)}>
+            +
+          </button>
+        </div>
+      )}
+    </For>
     <p>
-      Total <span role="status" aria-label="Total">{props.total}</span>
+      Total <output role="status" aria-label="Total">{props.total}</output>
     </p>
-    <button type="button" onClick={props.resetAll}>
+    <button type="button" onClick={props.onReset}>
       Reset all
     </button>
     <h2>History</h2>
+    <Show when={props.empty}>
+      <p>No changes yet</p>
+    </Show>
     <ul aria-label="History">
       <For each={props.history} by={(entry) => String(entry.id)}>
         {(entry) => <li>{Reactive.map(entry, (now) => now.text)}</li>}
       </For>
     </ul>
-    <Show when={props.empty}>
-      <p>No changes yet</p>
-    </Show>
   </main>
 ))

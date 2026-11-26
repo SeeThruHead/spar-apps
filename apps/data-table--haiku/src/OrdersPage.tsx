@@ -1,6 +1,7 @@
 import { Effect, Option, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import {
+  Events,
   For,
   Props,
   Reactive,
@@ -8,112 +9,143 @@ import {
   Show,
   UiState,
   compose,
+  withEffect,
   withEffectProps,
   withHandlers,
   withProps,
   withQuery,
 } from "spar"
-import { type Order, pagesFor } from "./orders.ts"
-import { OrdersQuery } from "./OrdersQuery.ts"
-import { type Orders, Search, inputOf, ordersOf, ordersRoute, searchOf } from "./routes.ts"
+import { PAGE_SIZE } from "./server/orders.ts"
+import { OrdersQuery, OrdersSearch, addressOf, filtersOf, ordersRoute, rawOf } from "./Orders.ts"
+import type { Loaded, Order } from "./Orders.ts"
 
-const noRows: ReadonlyArray<Order> = []
-
-function pagesIn<A extends { readonly total: number }, E>(
-  result: AsyncResult.AsyncResult<A, E>,
-): number {
-  return Option.getOrElse(
-    Option.map(AsyncResult.value(result), (loaded) => pagesFor(loaded.total)),
-    () => 1,
-  )
+type Row = {
+  readonly id: number
+  readonly customer: string
+  readonly status: string
+  readonly total: string
 }
 
-const withControls = Effect.fnUntraced(function* (props: {
-  readonly params: Reactive.Reactive<Search>
-}) {
-  const router = yield* Effect.service(Router.Router)
-  const start = ordersOf(yield* props.params.get)
-  const text = yield* UiState.make("text", Schema.String, start.text)
-  const status = yield* UiState.make("status", Schema.String, start.status)
-  const sort = yield* UiState.make("sort", Schema.String, start.sort)
+const nothing: Loaded = { rows: [], total: 0, page: 1 }
 
-  const navigate = (change: (now: Orders) => Orders) =>
-    Effect.gen(function* () {
-      const now = ordersOf(yield* props.params.get)
-      return router.go(ordersRoute, searchOf(change(now)))
-    })
+function loadedOf<E>(result: AsyncResult.AsyncResult<Loaded, E>): Loaded {
+  return Option.getOrElse(AsyncResult.value(result), () => nothing)
+}
 
-  return {
-    text,
-    status,
-    sort,
-    onText: (typed: string) =>
-      Effect.gen(function* () {
-        yield* UiState.set(text, typed)
-        return yield* navigate((now) => ({ ...now, text: typed, page: 1 }))
-      }),
-    onStatus: (picked: string) =>
-      Effect.gen(function* () {
-        yield* UiState.set(status, picked)
-        return yield* navigate((now) => ({ ...now, status: picked, page: 1 }))
-      }),
-    onSort: (picked: string) =>
-      Effect.gen(function* () {
-        yield* UiState.set(sort, picked)
-        return yield* navigate((now) => ({ ...now, sort: picked, page: 1 }))
-      }),
-    onPrevious: navigate((now) => ({ ...now, page: Math.max(1, now.page - 1) })),
-    onNext: navigate((now) => ({ ...now, page: now.page + 1 })),
-  }
+const rowOf = (order: Order): Row => ({
+  id: order.id,
+  customer: order.customer,
+  status: order.status,
+  total: `$${order.total}`,
 })
 
+const pagesOf = (total: number): number => Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+const withControls = (props: { readonly params: Reactive.Reactive<typeof OrdersSearch.Type> }) =>
+  Effect.gen(function* () {
+    const now = filtersOf(yield* props.params.get)
+    const text = yield* UiState.make("text", Schema.String, now.text)
+    const status = yield* UiState.make("status", Schema.String, now.status)
+    const sort = yield* UiState.make("sort", Schema.String, now.sort)
+
+    return { text, status, sort }
+  })
+
 export const OrdersPage = compose(
-  withProps({ params: Props.Reactive(Search) }),
-  withQuery("orders", OrdersQuery, (props) =>
-    Reactive.map(props.params, (now) => inputOf(ordersOf(now))),
+  withProps({ params: Props.Reactive(OrdersSearch) }),
+  withEffectProps(withControls),
+  withEffect((props) =>
+    Events.onWindow("popstate", () =>
+      Effect.sync(() => {
+        const now = filtersOf(rawOf(new URLSearchParams(window.location.search)))
+
+        return [
+          UiState.set(props.text, now.text),
+          UiState.set(props.status, now.status),
+          UiState.set(props.sort, now.sort),
+        ]
+      }),
+    ),
   ),
-  withControls,
-  withHandlers((props) => ({
-    rows: Reactive.map(props.orders.result, (result) =>
-      Option.getOrElse(Option.map(AsyncResult.value(result), (page) => page.rows), () => noRows),
-    ),
-    count: Reactive.map(props.orders.result, (result) =>
-      Option.getOrElse(
-        Option.map(AsyncResult.value(result), (page) => `${page.total} orders`),
-        () => "",
-      ),
-    ),
-    none: Reactive.map(props.orders.result, (result) =>
-      Option.getOrElse(
-        Option.map(AsyncResult.value(result), (page) => page.total === 0),
-        () => false,
-      ),
-    ),
-    busy: Reactive.map(props.orders.result, (result) => (result.waiting ? "true" : "false")),
-  })),
-  withEffectProps(
-    Effect.fnUntraced(function* (props) {
-      const page = Reactive.map(props.params, (now) => ordersOf(now))
-      const both = yield* Reactive.zip(props.orders.result, page)
+  withEffectProps((props) =>
+    Effect.gen(function* () {
+      const router = yield* Router.Router
 
       return {
-        pageLabel: Reactive.map(both, ([result, now]) => `Page ${now.page} of ${pagesIn(result)}`),
-        firstPage: Reactive.map(page, (now) => now.page <= 1),
-        lastPage: Reactive.map(both, ([result, now]) => now.page >= pagesIn(result)),
+        onText: (typed: string) =>
+          Effect.gen(function* () {
+            const now = filtersOf(yield* props.params.get)
+
+            return [
+              UiState.set(props.text, typed),
+              router.go(ordersRoute, addressOf({ ...now, text: typed, page: 1 })),
+            ]
+          }),
+        onStatus: (value: string) =>
+          Effect.gen(function* () {
+            const now = filtersOf(yield* props.params.get)
+
+            return [
+              UiState.set(props.status, value),
+              router.go(ordersRoute, addressOf({ ...now, status: value, page: 1 })),
+            ]
+          }),
+        onSort: (value: string) =>
+          Effect.gen(function* () {
+            const now = filtersOf(yield* props.params.get)
+
+            return [
+              UiState.set(props.sort, value),
+              router.go(ordersRoute, addressOf({ ...now, sort: value, page: 1 })),
+            ]
+          }),
+        onPrevious: Effect.gen(function* () {
+          const now = filtersOf(yield* props.params.get)
+
+          return router.go(ordersRoute, addressOf({ ...now, page: now.page - 1 }))
+        }),
+        onNext: Effect.gen(function* () {
+          const now = filtersOf(yield* props.params.get)
+
+          return router.go(ordersRoute, addressOf({ ...now, page: now.page + 1 }))
+        }),
       }
     }),
   ),
+  withHandlers((props) => ({
+    input: Reactive.map(props.params, (now) => filtersOf(now)),
+  })),
+  withQuery("orders", OrdersQuery, (props) => props.input),
+  withHandlers((props) => ({
+    rows: Reactive.map(props.orders.result, (result) => loadedOf(result).rows.map(rowOf)),
+    busy: Reactive.map(props.orders.result, (result) => result.waiting),
+    count: Reactive.map(props.orders.result, (result) => `${loadedOf(result).total} orders`),
+    page: Reactive.map(props.orders.result, (result) => {
+      const loaded = loadedOf(result)
+
+      return `Page ${loaded.page} of ${pagesOf(loaded.total)}`
+    }),
+    atFirst: Reactive.map(props.orders.result, (result) => loadedOf(result).page <= 1),
+    atLast: Reactive.map(props.orders.result, (result) => {
+      const loaded = loadedOf(result)
+
+      return loaded.page >= pagesOf(loaded.total)
+    }),
+    empty: Reactive.map(
+      props.orders.result,
+      (result) => AsyncResult.isSuccess(result) && loadedOf(result).rows.length === 0,
+    ),
+  })),
 )((props) => (
   <section class="orders">
     <h1>Orders</h1>
-    <div class="controls">
+    <p>
       <input
         type="search"
-        role="searchbox"
         aria-label="Filter by customer"
         value={props.text}
         onInput={(event) => props.onText(event.currentTarget.value)}
-      />
+      />{" "}
       <select
         aria-label="Status"
         value={props.status}
@@ -123,7 +155,7 @@ export const OrdersPage = compose(
         <option value="paid">Paid</option>
         <option value="pending">Pending</option>
         <option value="refunded">Refunded</option>
-      </select>
+      </select>{" "}
       <select
         aria-label="Sort by"
         value={props.sort}
@@ -132,9 +164,9 @@ export const OrdersPage = compose(
         <option value="id">Order number</option>
         <option value="total">Total</option>
       </select>
-    </div>
-    <p>
-      <output aria-label="Result count">{props.count}</output>
+    </p>
+    <p role="status" aria-label="Result count">
+      {props.count}
     </p>
     <table aria-label="Orders" aria-busy={props.busy}>
       <thead>
@@ -146,29 +178,31 @@ export const OrdersPage = compose(
         </tr>
       </thead>
       <tbody>
-        <For each={props.rows} by={(row) => String(row.id)}>
+        <For each={props.rows} by={(row) => row.id}>
           {(row) => (
             <tr>
               <td>{Reactive.map(row, (now) => String(now.id))}</td>
               <td>{Reactive.map(row, (now) => now.customer)}</td>
               <td>{Reactive.map(row, (now) => now.status)}</td>
-              <td>{Reactive.map(row, (now) => `$${now.total}`)}</td>
+              <td>{Reactive.map(row, (now) => now.total)}</td>
             </tr>
           )}
         </For>
       </tbody>
     </table>
-    <Show when={props.none}>
+    <Show when={props.empty}>
       <p>No orders match</p>
     </Show>
     <nav aria-label="Pages">
-      <button type="button" disabled={props.firstPage} onClick={props.onPrevious}>
+      <button type="button" disabled={props.atFirst} onClick={props.onPrevious}>
         Previous page
       </button>{" "}
-      <button type="button" disabled={props.lastPage} onClick={props.onNext}>
+      <button type="button" disabled={props.atLast} onClick={props.onNext}>
         Next page
       </button>{" "}
-      <output aria-label="Current page">{props.pageLabel}</output>
+      <span role="status" aria-label="Current page">
+        {props.page}
+      </span>
     </nav>
   </section>
 ))

@@ -1,17 +1,21 @@
 import { Effect, Schema } from "effect"
 import { Query } from "spar"
-import { CalendarEvent, CalendarServer } from "./server/CalendarServer.ts"
+import { Entry } from "./calendar.ts"
+import { CalendarServer } from "./server/CalendarServer.ts"
 
-const MonthKey = Schema.Struct({ year: Schema.Int, month: Schema.Int })
+export class CalendarUnavailable extends Schema.TaggedError<
+  CalendarUnavailable,
+  { readonly brand: unique symbol }
+>()("CalendarUnavailable", {}) {}
 
 export class MonthEvents extends Query.Tag<MonthEvents>()("calendar/MonthEvents", {
-  input: MonthKey,
-  success: Schema.Array(CalendarEvent),
-  failure: Schema.String,
-  load: (key: typeof MonthKey.Type) =>
+  input: Schema.String,
+  success: Schema.Array(Entry),
+  failure: CalendarUnavailable,
+  load: (key: string) =>
     Effect.flatMap(Effect.service(CalendarServer), (server) =>
-      server.listEvents(key.year, key.month),
+      server.listEvents(Number(key.slice(0, 4)), Number(key.slice(5, 7))),
     ),
-  staleAfter: "24 hours",
-  dropAfter: "24 hours",
+  staleAfter: "1000 days",
+  dropAfter: "1000 days",
 }) {}

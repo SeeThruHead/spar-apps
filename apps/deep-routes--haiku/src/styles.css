@@ -3,16 +3,12 @@ body {
   margin: 2rem;
 }
 
-.app nav ol {
-  display: flex;
-  gap: 0.5rem;
-  list-style: none;
-  padding: 0;
+section[role="region"] {
+  border-left: 2px solid #bbb;
+  margin: 0.75rem 0 0.75rem 1rem;
+  padding-left: 1rem;
 }
 
-section[role="region"] {
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  margin: 0.75rem 0;
-  padding: 1rem;
+nav[aria-label="Breadcrumbs"] a + a::before {
+  content: " / ";
 }

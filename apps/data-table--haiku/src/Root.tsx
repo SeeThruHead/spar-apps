@@ -1,9 +1,9 @@
 import { Effect } from "effect"
 import { Router, View, compose } from "spar"
+import { ordersRoute } from "./Orders.ts"
 import { OrdersPage } from "./OrdersPage.tsx"
-import { ordersRoute } from "./routes.ts"
 
-const MissingView = View.make("MissingView", {}, () => <p>Nothing is shown at this address.</p>)
+const MissingView = View.make("MissingView", {}, () => <p>This page does not exist.</p>)
 
 const withPage = () =>
   Effect.map(

@@ -3,9 +3,9 @@ import { Store } from "spar"
 
 const State = Schema.Struct({
   files: Schema.Array(Schema.String),
-  created: Schema.Int,
-  theme: Schema.String,
+  dark: Schema.Boolean,
   signedIn: Schema.Boolean,
+  untitled: Schema.Int,
   toast: Schema.String,
 })
 
@@ -13,55 +13,58 @@ type State = typeof State.Type
 
 const initialState: State = {
   files: ["README.md", "notes.txt"],
-  created: 0,
-  theme: "Light",
+  dark: false,
   signedIn: true,
+  untitled: 0,
   toast: "",
 }
 
-const ran = (state: State, id: string): State => {
-  switch (id) {
-    case "new-file": {
-      const created = state.created + 1
-      return {
-        ...state,
-        created,
-        files: [...state.files, `Untitled ${created}`],
-        toast: `Created Untitled ${created}`,
-      }
-    }
-    case "open-settings":
-      return { ...state, toast: "Settings opened" }
-    case "toggle-theme": {
-      const theme = state.theme === "Light" ? "Dark" : "Light"
-      return { ...state, theme, toast: `Switched to ${theme.toLowerCase()} theme` }
-    }
-    case "sign-out":
-      return { ...state, signedIn: false, toast: "You have been signed out" }
-    default:
-      return state
-  }
-}
-
-export class WorkspaceStore extends Store.Tag<WorkspaceStore>()("command-palette/Workspace", {
+export class WorkspaceStore extends Store.Tag<WorkspaceStore>()("workspace/Workspace", {
   state: State,
   initialState,
   actions: {
-    ran: Store.action(Schema.String, (state: State, id: string): State => ran(state, id)),
+    newFile: Store.action(Schema.Void, (state: State): State => {
+      const number = state.untitled + 1
+      return {
+        ...state,
+        files: [...state.files, `Untitled ${number}`],
+        untitled: number,
+        toast: `Created Untitled ${number}`,
+      }
+    }),
+    openSettings: Store.action(Schema.Void, (state: State): State => ({
+      ...state,
+      toast: "Settings opened",
+    })),
+    toggleTheme: Store.action(Schema.Void, (state: State): State => {
+      const dark = !state.dark
+      return {
+        ...state,
+        dark,
+        toast: dark ? "Switched to dark theme" : "Switched to light theme",
+      }
+    }),
+    signOut: Store.action(Schema.Void, (state: State): State => ({
+      ...state,
+      signedIn: false,
+      toast: "You have been signed out",
+    })),
   },
   selectors: {
     files: Store.selector(Schema.Array(Schema.String), (state: State) => state.files),
-    theme: Store.selector(Schema.String, (state: State) => `Theme: ${state.theme}`),
+    theme: Store.selector(Schema.String, (state: State) =>
+      state.dark ? "Theme: Dark" : "Theme: Light",
+    ),
     account: Store.selector(Schema.String, (state: State) =>
       state.signedIn ? "Signed in as Ada Lovelace" : "Signed out",
     ),
-    hasToast: Store.selector(Schema.Boolean, (state: State) => state.toast !== ""),
-    toastText: Store.selector(Schema.String, (state: State) => state.toast),
+    toast: Store.selector(Schema.String, (state: State) => state.toast),
+    toastShown: Store.selector(Schema.Boolean, (state: State) => state.toast !== ""),
   },
   tasks: {
-    hide: Store.task(Schema.Void, {
+    hideToast: Store.task(Schema.Void, {
       result: Schema.Void,
-      run: () => Effect.sleep("3 seconds"),
+      run: (_: void) => Effect.sleep("3000 millis"),
       finish: (state: State): State => ({ ...state, toast: "" }),
       mode: "switch",
       refuses: [],

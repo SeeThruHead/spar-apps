@@ -1,65 +1,31 @@
-import { Context, Effect, Layer, Ref } from "effect"
+import { Context, Effect, Layer, Schema } from "effect"
+import { Problem, type Draft, serverProblems } from "../contact.ts"
 
-export type Message = {
-  readonly name: string
-  readonly email: string
-  readonly topic: string
-  readonly message: string
-}
+export class SendRejected extends Schema.TaggedError<
+  SendRejected,
+  { readonly brand: unique symbol }
+>()("SendRejected", { problems: Schema.Array(Problem) }) {}
 
-export type Problem = {
-  readonly field: "email" | "message"
-  readonly text: string
-}
+// Kept at module level so every provided copy of the server numbers on from the same count.
+let sent = 0
 
-export type SendResult =
-  | { readonly _tag: "Accepted"; readonly reference: string }
-  | { readonly _tag: "Rejected"; readonly problems: ReadonlyArray<Problem> }
+const sendMessage = Effect.fn("ContactServer.sendMessage")(function* (draft: Draft) {
+  yield* Effect.sleep("400 millis")
 
-const blockedDomains: ReadonlyArray<string> = ["blocked.test", "spam.test"]
+  const problems = serverProblems(draft)
 
-const spamPhrases: ReadonlyArray<string> = ["free money", "click here"]
+  if (problems.length > 0) return yield* new SendRejected({ problems })
 
-const emailDomainProblem: Problem = { field: "email", text: "This email domain is not accepted" }
+  sent += 1
 
-const spamProblem: Problem = { field: "message", text: "This message looks like spam" }
-
-const domainOf = (email: string): string => email.slice(email.indexOf("@") + 1).toLowerCase()
-
-const isSpam = (text: string): boolean =>
-  spamPhrases.some((phrase) => text.toLowerCase().includes(phrase))
-
-const problemsOf = (message: Message): ReadonlyArray<Problem> => [
-  ...(blockedDomains.includes(domainOf(message.email)) ? [emailDomainProblem] : []),
-  ...(isSpam(message.message) ? [spamProblem] : []),
-]
-
-const accepted = (reference: string): SendResult => ({ _tag: "Accepted", reference })
-
-const rejected = (problems: ReadonlyArray<Problem>): SendResult => ({
-  _tag: "Rejected",
-  problems,
+  return `REF-${1000 + sent}`
 })
 
 export class ContactServer extends Context.Service<
   ContactServer,
-  { readonly sendMessage: (message: Message) => Effect.Effect<SendResult> }
+  {
+    readonly sendMessage: (draft: Draft) => Effect.Effect<string, SendRejected>
+  }
 >()("contact/ContactServer") {
-  static readonly layer = Layer.effect(
-    ContactServer,
-    Effect.gen(function* () {
-      const lastReference = yield* Ref.make(1000)
-
-      const sendMessage = (message: Message): Effect.Effect<SendResult> =>
-        Effect.gen(function* () {
-          yield* Effect.sleep("400 millis")
-          const problems = problemsOf(message)
-          if (problems.length > 0) return rejected(problems)
-          const last = yield* Ref.updateAndGet(lastReference, (count) => count + 1)
-          return accepted(`REF-${last}`)
-        })
-
-      return ContactServer.of({ sendMessage })
-    }),
-  )
+  static readonly layer = Layer.succeed(ContactServer, ContactServer.of({ sendMessage }))
 }
