@@ -4,29 +4,32 @@ body {
   max-width: 36rem;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
-}
-
 input,
 select,
 textarea {
-  font: inherit;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.4rem;
+  font: inherit;
 }
 
 textarea {
   min-height: 6rem;
 }
 
-[role="alert"] {
-  color: #b00020;
-  margin: 0;
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border: 2px solid #b00020;
 }
 
-[aria-invalid="true"] {
-  border: 2px solid #b00020;
+[role="alert"] {
+  color: #b00020;
+  margin: 0.2rem 0 0.6rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
 }

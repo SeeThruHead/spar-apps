@@ -1,109 +1,142 @@
-import { Effect, Schema } from "effect"
+import { Effect, Schema, pipe } from "effect"
+import { Dialog } from "@spar/ui"
 import {
   For,
-  Handle,
   Props,
   Reactive,
   Show,
   UiState,
+  View,
   compose,
-  withEffect,
+  withEffectProps,
   withHandlers,
   withKey,
   withProps,
+  withStore,
   withUiState,
 } from "spar"
-import { CommandName, commandNames } from "./WorkspaceStore.ts"
+import { WorkspaceStore } from "./WorkspaceStore.ts"
 
-const PaletteState = Schema.Struct({
-  filter: Schema.String,
-  active: Schema.Finite,
-})
+type Command = { readonly id: string; readonly name: string }
 
-type PaletteValue = typeof PaletteState.Type
+type Row = { readonly id: string; readonly name: string; readonly active: boolean }
 
-const matching = (filter: string): ReadonlyArray<CommandName> => {
-  const wanted = filter.trim().toLowerCase()
-  return commandNames.filter((name) => name.toLowerCase().includes(wanted))
+const commands: ReadonlyArray<Command> = [
+  { id: "new-file", name: "New file" },
+  { id: "open-settings", name: "Open settings" },
+  { id: "toggle-theme", name: "Toggle theme" },
+  { id: "sign-out", name: "Sign out" },
+]
+
+const shownFor = (text: string): ReadonlyArray<Command> => {
+  const wanted = text.trim().toLowerCase()
+  return commands.filter((command) => command.name.toLowerCase().includes(wanted))
 }
 
-const stepped = (active: number, step: number, count: number): number =>
-  count === 0 ? 0 : ((((active + step) % count) + count) % count)
+const firstIdFor = (text: string): string => shownFor(text)[0]?.id ?? ""
 
-const activeName = (now: PaletteValue): CommandName | undefined =>
-  matching(now.filter).find((_name, index) => index === now.active)
+const stepFrom = (text: string, current: string, step: 1 | -1): string => {
+  const shown = shownFor(text)
+  const last = shown.length - 1
+  const index = shown.findIndex((command) => command.id === current)
+  const next = step === 1 ? (index >= last ? 0 : index + 1) : index <= 0 ? last : index - 1
+  return shown[next]?.id ?? ""
+}
 
-const rowsFor = (now: PaletteValue) =>
-  matching(now.filter).map((name, index) => ({
-    name,
-    selected: index === now.active ? "true" : "false",
+const rowsOf = (text: string, active: string): ReadonlyArray<Row> =>
+  shownFor(text).map((command) => ({
+    id: command.id,
+    name: command.name,
+    active: command.id === active,
   }))
 
-const withInput = () => Effect.map(Handle.make, (input) => ({ input }))
+const withRows = Effect.fnUntraced(function* (props: {
+  readonly filter: UiState.UiState<string>
+  readonly active: UiState.UiState<string>
+}) {
+  const both = yield* Reactive.zip(props.filter, props.active)
 
-export const CommandPalette = compose(
-  withProps({
-    onRun: Props.Callback(CommandName),
-    onClose: Props.Action,
-  }),
-  withUiState("palette", PaletteState, { filter: "", active: 0 }),
-  withInput,
-  withHandlers((props) => ({
-    rows: Reactive.map(props.palette, rowsFor),
-    onFilter: (text: string) => UiState.set(props.palette, { filter: text, active: 0 }),
-    onNext: Effect.gen(function* () {
-      const now = yield* props.palette.get
-      yield* UiState.set(props.palette, {
-        ...now,
-        active: stepped(now.active, 1, matching(now.filter).length),
-      })
-    }),
-    onPrevious: Effect.gen(function* () {
-      const now = yield* props.palette.get
-      yield* UiState.set(props.palette, {
-        ...now,
-        active: stepped(now.active, -1, matching(now.filter).length),
-      })
-    }),
-    onEnter: Effect.gen(function* () {
-      const now = yield* props.palette.get
-      const name = activeName(now)
-      if (name === undefined) {
-        return
-      }
-      yield* (props.onRun(name) as Effect.Effect<void>)
-    }),
+  return {
+    rows: Reactive.map(both, ([text, active]) => rowsOf(text, active)),
+    empty: Reactive.map(both, ([text]) => shownFor(text).length === 0),
+  }
+})
+
+const PaletteBody = compose(
+  withProps({ onClose: Props.Action }),
+  withStore(WorkspaceStore, (store) => ({
+    ran: store.commands.ran,
+    hide: store.tasks.hide(),
   })),
+  withUiState("filter", Schema.String, ""),
+  withUiState("active", Schema.String, firstIdFor("")),
+  withEffectProps(withRows),
+  withHandlers((props) => {
+    const onPick = (id: string) => [props.onClose, props.ran(id), props.hide]
+    return {
+      onPick,
+      onFilter: (text: string) => [
+        UiState.set(props.filter, text),
+        UiState.set(props.active, firstIdFor(text)),
+      ],
+      onDown: Effect.gen(function* () {
+        const text = yield* props.filter.get
+        const current = yield* props.active.get
+        return UiState.set(props.active, stepFrom(text, current, 1))
+      }),
+      onUp: Effect.gen(function* () {
+        const text = yield* props.filter.get
+        const current = yield* props.active.get
+        return UiState.set(props.active, stepFrom(text, current, -1))
+      }),
+      onEnter: Effect.gen(function* () {
+        const current = yield* props.active.get
+        return current === "" ? [] : onPick(current)
+      }),
+    }
+  }),
   withKey("Escape", (props) => props.onClose),
-  withKey("ArrowDown", (props) => props.onNext),
-  withKey("ArrowUp", (props) => props.onPrevious),
+  withKey("ArrowDown", (props) => props.onDown),
+  withKey("ArrowUp", (props) => props.onUp),
   withKey("Enter", (props) => props.onEnter),
-  withEffect((props: { readonly input: Handle.Handle }) => Handle.focus(props.input)),
 )((props) => (
-  <section role="dialog" aria-modal="true" aria-label="Command palette" class="palette">
+  <div class="palette">
     <input
       type="text"
-      role="textbox"
       aria-label="Filter commands"
-      autocomplete="off"
-      ref={props.input}
+      value={props.filter}
       onInput={(event) => props.onFilter(event.currentTarget.value)}
     />
     <ul role="listbox" aria-label="Commands">
-      <For each={props.rows} by={(row) => row.name}>
-        {(row, name) => (
+      <For each={props.rows} by={(row) => row.id}>
+        {(row, key) => (
           <li
             role="option"
-            aria-selected={Reactive.map(row, (now) => now.selected)}
-            onClick={() => props.onRun(name as CommandName)}
+            aria-selected={Reactive.map(row, (now) => (now.active ? "true" : "false"))}
+            onClick={props.onPick(key)}
           >
             {Reactive.map(row, (now) => now.name)}
           </li>
         )}
       </For>
     </ul>
-    <Show when={Reactive.map(props.rows, (rows) => rows.length === 0)}>
+    <Show when={props.empty}>
       <p>No matching commands</p>
     </Show>
-  </section>
+  </div>
 ))
+
+export const withPalette = Effect.fnUntraced(function* (props: {
+  readonly open: UiState.UiState<boolean>
+}) {
+  const onClose = UiState.set(props.open, false)
+  const palette = yield* pipe(
+    props.open,
+    Reactive.when(
+      Dialog({ id: "command-palette", title: "Command palette" }, View.child(PaletteBody, { onClose })),
+      { onClose },
+    ),
+  )
+
+  return { palette }
+})

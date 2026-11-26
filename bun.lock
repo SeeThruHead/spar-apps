@@ -72,6 +72,166 @@
         "vite": "8.3.8",
       },
     },
+    "apps/autosave-form-lost--haiku": {
+      "name": "@corpus/autosave-form-lost--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/autosave-form-lost--sonnet": {
+      "name": "@corpus/autosave-form-lost--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/big-table-update--haiku": {
+      "name": "@corpus/big-table-update--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/big-table-update--sonnet": {
+      "name": "@corpus/big-table-update--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/calendar--haiku": {
+      "name": "@corpus/calendar--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/calendar--sonnet": {
+      "name": "@corpus/calendar--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/charts--haiku": {
+      "name": "@corpus/charts--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/charts--sonnet": {
+      "name": "@corpus/charts--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/chat--haiku": {
+      "name": "@corpus/chat--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/chat--sonnet": {
+      "name": "@corpus/chat--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
     "apps/checkout--haiku": {
       "name": "@corpus/checkout--haiku",
       "dependencies": {
@@ -132,6 +292,102 @@
         "@types/react": "19.3.0",
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.3.0",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/command-palette--haiku": {
+      "name": "@corpus/command-palette--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/command-palette--sonnet": {
+      "name": "@corpus/command-palette--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/contact-form--haiku": {
+      "name": "@corpus/contact-form--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/contact-form--sonnet": {
+      "name": "@corpus/contact-form--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/counter-module-var--haiku": {
+      "name": "@corpus/counter-module-var--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/counter-module-var--sonnet": {
+      "name": "@corpus/counter-module-var--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
         "typescript": "7.0.2",
         "vite": "8.3.8",
       },
@@ -232,6 +488,294 @@
         "vite": "8.3.8",
       },
     },
+    "apps/doc-editor--haiku": {
+      "name": "@corpus/doc-editor--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/doc-editor--sonnet": {
+      "name": "@corpus/doc-editor--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/faq--haiku": {
+      "name": "@corpus/faq--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/faq--sonnet": {
+      "name": "@corpus/faq--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/file-manager--haiku": {
+      "name": "@corpus/file-manager--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/file-manager--sonnet": {
+      "name": "@corpus/file-manager--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/filter-switch-stale--haiku": {
+      "name": "@corpus/filter-switch-stale--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/filter-switch-stale--sonnet": {
+      "name": "@corpus/filter-switch-stale--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/flaky-server-states--haiku": {
+      "name": "@corpus/flaky-server-states--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/flaky-server-states--sonnet": {
+      "name": "@corpus/flaky-server-states--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/hover-prefetch-flood--haiku": {
+      "name": "@corpus/hover-prefetch-flood--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/hover-prefetch-flood--sonnet": {
+      "name": "@corpus/hover-prefetch-flood--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/inbox--haiku": {
+      "name": "@corpus/inbox--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/inbox--sonnet": {
+      "name": "@corpus/inbox--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/infinite-feed--haiku": {
+      "name": "@corpus/infinite-feed--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/infinite-feed--sonnet": {
+      "name": "@corpus/infinite-feed--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/issue-tracker--haiku": {
+      "name": "@corpus/issue-tracker--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/issue-tracker--sonnet": {
+      "name": "@corpus/issue-tracker--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
     "apps/kanban--haiku": {
       "name": "@corpus/kanban--haiku",
       "dependencies": {
@@ -250,6 +794,230 @@
     },
     "apps/kanban--sonnet": {
       "name": "@corpus/kanban--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/kanban-sync--haiku": {
+      "name": "@corpus/kanban-sync--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/kanban-sync--sonnet": {
+      "name": "@corpus/kanban-sync--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/like-rollback--haiku": {
+      "name": "@corpus/like-rollback--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/like-rollback--sonnet": {
+      "name": "@corpus/like-rollback--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/live-poll--haiku": {
+      "name": "@corpus/live-poll--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/live-poll--sonnet": {
+      "name": "@corpus/live-poll--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/maps-key--haiku": {
+      "name": "@corpus/maps-key--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/maps-key--sonnet": {
+      "name": "@corpus/maps-key--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/menu-open-store--haiku": {
+      "name": "@corpus/menu-open-store--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/menu-open-store--sonnet": {
+      "name": "@corpus/menu-open-store--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/multi-tab-notes--haiku": {
+      "name": "@corpus/multi-tab-notes--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/multi-tab-notes--sonnet": {
+      "name": "@corpus/multi-tab-notes--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/nested-route-waterfall--haiku": {
+      "name": "@corpus/nested-route-waterfall--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/nested-route-waterfall--sonnet": {
+      "name": "@corpus/nested-route-waterfall--sonnet",
       "dependencies": {
         "@corpus/kit": "workspace:*",
         "@effect/platform-browser": "4.1.4",
@@ -360,8 +1128,24 @@
         "vite": "8.3.8",
       },
     },
-    "apps/offline-notes--sonnet-probe": {
-      "name": "@corpus/offline-notes--sonnet-probe",
+    "apps/order-cancel-state--haiku": {
+      "name": "@corpus/order-cancel-state--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/order-cancel-state--sonnet": {
+      "name": "@corpus/order-cancel-state--sonnet",
       "dependencies": {
         "@corpus/kit": "workspace:*",
         "@effect/platform-browser": "4.1.4",
@@ -440,6 +1224,326 @@
         "vite": "8.3.8",
       },
     },
+    "apps/permissions--haiku": {
+      "name": "@corpus/permissions--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/permissions--sonnet": {
+      "name": "@corpus/permissions--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/polling-after-leave--haiku": {
+      "name": "@corpus/polling-after-leave--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/polling-after-leave--sonnet": {
+      "name": "@corpus/polling-after-leave--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/product-page-fetch--haiku": {
+      "name": "@corpus/product-page-fetch--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/product-page-fetch--sonnet": {
+      "name": "@corpus/product-page-fetch--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/recipe-scaler--haiku": {
+      "name": "@corpus/recipe-scaler--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/recipe-scaler--sonnet": {
+      "name": "@corpus/recipe-scaler--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/reset-flow-flag--haiku": {
+      "name": "@corpus/reset-flow-flag--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/reset-flow-flag--sonnet": {
+      "name": "@corpus/reset-flow-flag--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/seat-booking--haiku": {
+      "name": "@corpus/seat-booking--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/seat-booking--sonnet": {
+      "name": "@corpus/seat-booking--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/selected-drift--haiku": {
+      "name": "@corpus/selected-drift--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/selected-drift--sonnet": {
+      "name": "@corpus/selected-drift--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/selection-loop--haiku": {
+      "name": "@corpus/selection-loop--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/selection-loop--sonnet": {
+      "name": "@corpus/selection-loop--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/settings--haiku": {
+      "name": "@corpus/settings--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/settings--sonnet": {
+      "name": "@corpus/settings--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/share-dialog--haiku": {
+      "name": "@corpus/share-dialog--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/share-dialog--sonnet": {
+      "name": "@corpus/share-dialog--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
     "apps/signup-wizard--haiku": {
       "name": "@corpus/signup-wizard--haiku",
       "dependencies": {
@@ -458,6 +1562,94 @@
     },
     "apps/signup-wizard--sonnet": {
       "name": "@corpus/signup-wizard--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/ssr-greeting-mismatch--haiku": {
+      "name": "@corpus/ssr-greeting-mismatch--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
+    "apps/ssr-greeting-mismatch--sonnet": {
+      "name": "@corpus/ssr-greeting-mismatch--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
+    "apps/ssr-shop--haiku": {
+      "name": "@corpus/ssr-shop--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
+    "apps/ssr-shop--sonnet": {
+      "name": "@corpus/ssr-shop--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
+    "apps/stopwatch--haiku": {
+      "name": "@corpus/stopwatch--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/stopwatch--sonnet": {
+      "name": "@corpus/stopwatch--sonnet",
       "dependencies": {
         "@corpus/kit": "workspace:*",
         "@effect/platform-browser": "4.1.4",
@@ -532,6 +1724,70 @@
         "@types/react": "19.3.0",
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.3.0",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/theme-switcher--haiku": {
+      "name": "@corpus/theme-switcher--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/theme-switcher--sonnet": {
+      "name": "@corpus/theme-switcher--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/undo-history-grows--haiku": {
+      "name": "@corpus/undo-history-grows--haiku",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
+        "typescript": "7.0.2",
+        "vite": "8.3.8",
+      },
+    },
+    "apps/undo-history-grows--sonnet": {
+      "name": "@corpus/undo-history-grows--sonnet",
+      "dependencies": {
+        "@corpus/kit": "workspace:*",
+        "@effect/platform-browser": "4.1.4",
+        "@spar/ui": "workspace:*",
+        "effect": "4.1.4",
+        "spar": "workspace:*",
+      },
+      "devDependencies": {
+        "@effect/tsgo": "0.67.7",
+        "@types/bun": "1.4.3",
         "typescript": "7.0.2",
         "vite": "8.3.8",
       },
@@ -625,6 +1881,7 @@
       "version": "0.0.0",
       "dependencies": {
         "effect": "4.1.4",
+        "happy-dom": "20.0.11",
         "oxc-parser": "0.99.0",
       },
       "devDependencies": {
@@ -637,7 +1894,6 @@
         "@testing-library/dom": "10.4.1",
         "@types/bun": "1.4.3",
         "@vitest/coverage-istanbul": "5.0.5",
-        "happy-dom": "20.0.11",
         "oxfmt": "0.73.0",
         "oxlint": "1.91.0",
         "typescript": "7.0.2",
@@ -764,6 +2020,26 @@
 
     "@corpus/article-feed--sonnet-react": ["@corpus/article-feed--sonnet-react@workspace:apps/article-feed--sonnet-react"],
 
+    "@corpus/autosave-form-lost--haiku": ["@corpus/autosave-form-lost--haiku@workspace:apps/autosave-form-lost--haiku"],
+
+    "@corpus/autosave-form-lost--sonnet": ["@corpus/autosave-form-lost--sonnet@workspace:apps/autosave-form-lost--sonnet"],
+
+    "@corpus/big-table-update--haiku": ["@corpus/big-table-update--haiku@workspace:apps/big-table-update--haiku"],
+
+    "@corpus/big-table-update--sonnet": ["@corpus/big-table-update--sonnet@workspace:apps/big-table-update--sonnet"],
+
+    "@corpus/calendar--haiku": ["@corpus/calendar--haiku@workspace:apps/calendar--haiku"],
+
+    "@corpus/calendar--sonnet": ["@corpus/calendar--sonnet@workspace:apps/calendar--sonnet"],
+
+    "@corpus/charts--haiku": ["@corpus/charts--haiku@workspace:apps/charts--haiku"],
+
+    "@corpus/charts--sonnet": ["@corpus/charts--sonnet@workspace:apps/charts--sonnet"],
+
+    "@corpus/chat--haiku": ["@corpus/chat--haiku@workspace:apps/chat--haiku"],
+
+    "@corpus/chat--sonnet": ["@corpus/chat--sonnet@workspace:apps/chat--sonnet"],
+
     "@corpus/checkout--haiku": ["@corpus/checkout--haiku@workspace:apps/checkout--haiku"],
 
     "@corpus/checkout--sonnet": ["@corpus/checkout--sonnet@workspace:apps/checkout--sonnet"],
@@ -771,6 +2047,18 @@
     "@corpus/checkout--sonnet-forced": ["@corpus/checkout--sonnet-forced@workspace:apps/checkout--sonnet-forced"],
 
     "@corpus/checkout--sonnet-react": ["@corpus/checkout--sonnet-react@workspace:apps/checkout--sonnet-react"],
+
+    "@corpus/command-palette--haiku": ["@corpus/command-palette--haiku@workspace:apps/command-palette--haiku"],
+
+    "@corpus/command-palette--sonnet": ["@corpus/command-palette--sonnet@workspace:apps/command-palette--sonnet"],
+
+    "@corpus/contact-form--haiku": ["@corpus/contact-form--haiku@workspace:apps/contact-form--haiku"],
+
+    "@corpus/contact-form--sonnet": ["@corpus/contact-form--sonnet@workspace:apps/contact-form--sonnet"],
+
+    "@corpus/counter-module-var--haiku": ["@corpus/counter-module-var--haiku@workspace:apps/counter-module-var--haiku"],
+
+    "@corpus/counter-module-var--sonnet": ["@corpus/counter-module-var--sonnet@workspace:apps/counter-module-var--sonnet"],
 
     "@corpus/crud-admin--haiku": ["@corpus/crud-admin--haiku@workspace:apps/crud-admin--haiku"],
 
@@ -784,13 +2072,77 @@
 
     "@corpus/deep-routes--sonnet": ["@corpus/deep-routes--sonnet@workspace:apps/deep-routes--sonnet"],
 
+    "@corpus/doc-editor--haiku": ["@corpus/doc-editor--haiku@workspace:apps/doc-editor--haiku"],
+
+    "@corpus/doc-editor--sonnet": ["@corpus/doc-editor--sonnet@workspace:apps/doc-editor--sonnet"],
+
+    "@corpus/faq--haiku": ["@corpus/faq--haiku@workspace:apps/faq--haiku"],
+
+    "@corpus/faq--sonnet": ["@corpus/faq--sonnet@workspace:apps/faq--sonnet"],
+
+    "@corpus/file-manager--haiku": ["@corpus/file-manager--haiku@workspace:apps/file-manager--haiku"],
+
+    "@corpus/file-manager--sonnet": ["@corpus/file-manager--sonnet@workspace:apps/file-manager--sonnet"],
+
+    "@corpus/filter-switch-stale--haiku": ["@corpus/filter-switch-stale--haiku@workspace:apps/filter-switch-stale--haiku"],
+
+    "@corpus/filter-switch-stale--sonnet": ["@corpus/filter-switch-stale--sonnet@workspace:apps/filter-switch-stale--sonnet"],
+
+    "@corpus/flaky-server-states--haiku": ["@corpus/flaky-server-states--haiku@workspace:apps/flaky-server-states--haiku"],
+
+    "@corpus/flaky-server-states--sonnet": ["@corpus/flaky-server-states--sonnet@workspace:apps/flaky-server-states--sonnet"],
+
     "@corpus/harness": ["@corpus/harness@workspace:harness"],
+
+    "@corpus/hover-prefetch-flood--haiku": ["@corpus/hover-prefetch-flood--haiku@workspace:apps/hover-prefetch-flood--haiku"],
+
+    "@corpus/hover-prefetch-flood--sonnet": ["@corpus/hover-prefetch-flood--sonnet@workspace:apps/hover-prefetch-flood--sonnet"],
+
+    "@corpus/inbox--haiku": ["@corpus/inbox--haiku@workspace:apps/inbox--haiku"],
+
+    "@corpus/inbox--sonnet": ["@corpus/inbox--sonnet@workspace:apps/inbox--sonnet"],
+
+    "@corpus/infinite-feed--haiku": ["@corpus/infinite-feed--haiku@workspace:apps/infinite-feed--haiku"],
+
+    "@corpus/infinite-feed--sonnet": ["@corpus/infinite-feed--sonnet@workspace:apps/infinite-feed--sonnet"],
+
+    "@corpus/issue-tracker--haiku": ["@corpus/issue-tracker--haiku@workspace:apps/issue-tracker--haiku"],
+
+    "@corpus/issue-tracker--sonnet": ["@corpus/issue-tracker--sonnet@workspace:apps/issue-tracker--sonnet"],
 
     "@corpus/kanban--haiku": ["@corpus/kanban--haiku@workspace:apps/kanban--haiku"],
 
     "@corpus/kanban--sonnet": ["@corpus/kanban--sonnet@workspace:apps/kanban--sonnet"],
 
+    "@corpus/kanban-sync--haiku": ["@corpus/kanban-sync--haiku@workspace:apps/kanban-sync--haiku"],
+
+    "@corpus/kanban-sync--sonnet": ["@corpus/kanban-sync--sonnet@workspace:apps/kanban-sync--sonnet"],
+
     "@corpus/kit": ["@corpus/kit@workspace:kit"],
+
+    "@corpus/like-rollback--haiku": ["@corpus/like-rollback--haiku@workspace:apps/like-rollback--haiku"],
+
+    "@corpus/like-rollback--sonnet": ["@corpus/like-rollback--sonnet@workspace:apps/like-rollback--sonnet"],
+
+    "@corpus/live-poll--haiku": ["@corpus/live-poll--haiku@workspace:apps/live-poll--haiku"],
+
+    "@corpus/live-poll--sonnet": ["@corpus/live-poll--sonnet@workspace:apps/live-poll--sonnet"],
+
+    "@corpus/maps-key--haiku": ["@corpus/maps-key--haiku@workspace:apps/maps-key--haiku"],
+
+    "@corpus/maps-key--sonnet": ["@corpus/maps-key--sonnet@workspace:apps/maps-key--sonnet"],
+
+    "@corpus/menu-open-store--haiku": ["@corpus/menu-open-store--haiku@workspace:apps/menu-open-store--haiku"],
+
+    "@corpus/menu-open-store--sonnet": ["@corpus/menu-open-store--sonnet@workspace:apps/menu-open-store--sonnet"],
+
+    "@corpus/multi-tab-notes--haiku": ["@corpus/multi-tab-notes--haiku@workspace:apps/multi-tab-notes--haiku"],
+
+    "@corpus/multi-tab-notes--sonnet": ["@corpus/multi-tab-notes--sonnet@workspace:apps/multi-tab-notes--sonnet"],
+
+    "@corpus/nested-route-waterfall--haiku": ["@corpus/nested-route-waterfall--haiku@workspace:apps/nested-route-waterfall--haiku"],
+
+    "@corpus/nested-route-waterfall--sonnet": ["@corpus/nested-route-waterfall--sonnet@workspace:apps/nested-route-waterfall--sonnet"],
 
     "@corpus/note-autosave--haiku": ["@corpus/note-autosave--haiku@workspace:apps/note-autosave--haiku"],
 
@@ -804,7 +2156,9 @@
 
     "@corpus/offline-notes--sonnet": ["@corpus/offline-notes--sonnet@workspace:apps/offline-notes--sonnet"],
 
-    "@corpus/offline-notes--sonnet-probe": ["@corpus/offline-notes--sonnet-probe@workspace:apps/offline-notes--sonnet-probe"],
+    "@corpus/order-cancel-state--haiku": ["@corpus/order-cancel-state--haiku@workspace:apps/order-cancel-state--haiku"],
+
+    "@corpus/order-cancel-state--sonnet": ["@corpus/order-cancel-state--sonnet@workspace:apps/order-cancel-state--sonnet"],
 
     "@corpus/people-search--haiku": ["@corpus/people-search--haiku@workspace:apps/people-search--haiku"],
 
@@ -814,9 +2168,61 @@
 
     "@corpus/people-search--sonnet-react": ["@corpus/people-search--sonnet-react@workspace:apps/people-search--sonnet-react"],
 
+    "@corpus/permissions--haiku": ["@corpus/permissions--haiku@workspace:apps/permissions--haiku"],
+
+    "@corpus/permissions--sonnet": ["@corpus/permissions--sonnet@workspace:apps/permissions--sonnet"],
+
+    "@corpus/polling-after-leave--haiku": ["@corpus/polling-after-leave--haiku@workspace:apps/polling-after-leave--haiku"],
+
+    "@corpus/polling-after-leave--sonnet": ["@corpus/polling-after-leave--sonnet@workspace:apps/polling-after-leave--sonnet"],
+
+    "@corpus/product-page-fetch--haiku": ["@corpus/product-page-fetch--haiku@workspace:apps/product-page-fetch--haiku"],
+
+    "@corpus/product-page-fetch--sonnet": ["@corpus/product-page-fetch--sonnet@workspace:apps/product-page-fetch--sonnet"],
+
+    "@corpus/recipe-scaler--haiku": ["@corpus/recipe-scaler--haiku@workspace:apps/recipe-scaler--haiku"],
+
+    "@corpus/recipe-scaler--sonnet": ["@corpus/recipe-scaler--sonnet@workspace:apps/recipe-scaler--sonnet"],
+
+    "@corpus/reset-flow-flag--haiku": ["@corpus/reset-flow-flag--haiku@workspace:apps/reset-flow-flag--haiku"],
+
+    "@corpus/reset-flow-flag--sonnet": ["@corpus/reset-flow-flag--sonnet@workspace:apps/reset-flow-flag--sonnet"],
+
+    "@corpus/seat-booking--haiku": ["@corpus/seat-booking--haiku@workspace:apps/seat-booking--haiku"],
+
+    "@corpus/seat-booking--sonnet": ["@corpus/seat-booking--sonnet@workspace:apps/seat-booking--sonnet"],
+
+    "@corpus/selected-drift--haiku": ["@corpus/selected-drift--haiku@workspace:apps/selected-drift--haiku"],
+
+    "@corpus/selected-drift--sonnet": ["@corpus/selected-drift--sonnet@workspace:apps/selected-drift--sonnet"],
+
+    "@corpus/selection-loop--haiku": ["@corpus/selection-loop--haiku@workspace:apps/selection-loop--haiku"],
+
+    "@corpus/selection-loop--sonnet": ["@corpus/selection-loop--sonnet@workspace:apps/selection-loop--sonnet"],
+
+    "@corpus/settings--haiku": ["@corpus/settings--haiku@workspace:apps/settings--haiku"],
+
+    "@corpus/settings--sonnet": ["@corpus/settings--sonnet@workspace:apps/settings--sonnet"],
+
+    "@corpus/share-dialog--haiku": ["@corpus/share-dialog--haiku@workspace:apps/share-dialog--haiku"],
+
+    "@corpus/share-dialog--sonnet": ["@corpus/share-dialog--sonnet@workspace:apps/share-dialog--sonnet"],
+
     "@corpus/signup-wizard--haiku": ["@corpus/signup-wizard--haiku@workspace:apps/signup-wizard--haiku"],
 
     "@corpus/signup-wizard--sonnet": ["@corpus/signup-wizard--sonnet@workspace:apps/signup-wizard--sonnet"],
+
+    "@corpus/ssr-greeting-mismatch--haiku": ["@corpus/ssr-greeting-mismatch--haiku@workspace:apps/ssr-greeting-mismatch--haiku"],
+
+    "@corpus/ssr-greeting-mismatch--sonnet": ["@corpus/ssr-greeting-mismatch--sonnet@workspace:apps/ssr-greeting-mismatch--sonnet"],
+
+    "@corpus/ssr-shop--haiku": ["@corpus/ssr-shop--haiku@workspace:apps/ssr-shop--haiku"],
+
+    "@corpus/ssr-shop--sonnet": ["@corpus/ssr-shop--sonnet@workspace:apps/ssr-shop--sonnet"],
+
+    "@corpus/stopwatch--haiku": ["@corpus/stopwatch--haiku@workspace:apps/stopwatch--haiku"],
+
+    "@corpus/stopwatch--sonnet": ["@corpus/stopwatch--sonnet@workspace:apps/stopwatch--sonnet"],
 
     "@corpus/team-dashboard--haiku": ["@corpus/team-dashboard--haiku@workspace:apps/team-dashboard--haiku"],
 
@@ -825,6 +2231,14 @@
     "@corpus/team-dashboard--sonnet-forced": ["@corpus/team-dashboard--sonnet-forced@workspace:apps/team-dashboard--sonnet-forced"],
 
     "@corpus/team-dashboard--sonnet-react": ["@corpus/team-dashboard--sonnet-react@workspace:apps/team-dashboard--sonnet-react"],
+
+    "@corpus/theme-switcher--haiku": ["@corpus/theme-switcher--haiku@workspace:apps/theme-switcher--haiku"],
+
+    "@corpus/theme-switcher--sonnet": ["@corpus/theme-switcher--sonnet@workspace:apps/theme-switcher--sonnet"],
+
+    "@corpus/undo-history-grows--haiku": ["@corpus/undo-history-grows--haiku@workspace:apps/undo-history-grows--haiku"],
+
+    "@corpus/undo-history-grows--sonnet": ["@corpus/undo-history-grows--sonnet@workspace:apps/undo-history-grows--sonnet"],
 
     "@effect/platform-browser": ["@effect/platform-browser@4.1.4", "", { "peerDependencies": { "effect": "^4.1.4" } }, "sha512-oh6SxR62VaU8xzpVloHRJwK4ADBXCzlnjgcvV6zHc9h4PwmdhQvlfrXFu38tvqJTgK31Z1VnzbkLtymWHbEUSA=="],
 

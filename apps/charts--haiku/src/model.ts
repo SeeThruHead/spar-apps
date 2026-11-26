@@ -1,36 +1,26 @@
 import { Option, Schema } from "effect"
+import { AsyncResult } from "effect/reactivity"
+import type { Sale } from "./server/SalesServer.ts"
 
-export const Region = Schema.Literals(["north", "south", "west"])
-export type Region = typeof Region.Type
+export type Region = "north" | "south" | "west"
+export type Choice = "all" | Region
 
-export const RegionChoice = Schema.Literals(["all", "north", "south", "west"])
-export type RegionChoice = typeof RegionChoice.Type
+const choices: ReadonlyArray<Choice> = ["all", "north", "south", "west"]
 
-export const Month = Schema.Literals([
+export const regions: ReadonlyArray<Region> = ["north", "south", "west"]
+
+export const months: ReadonlyArray<string> = [
   "2026-01",
   "2026-02",
   "2026-03",
   "2026-04",
   "2026-05",
   "2026-06",
-])
-export type Month = typeof Month.Type
+]
 
-export const Entry = Schema.Struct({ month: Month, region: Region, sales: Schema.Int })
-export type Entry = typeof Entry.Type
+const regionNames: Record<Region, string> = { north: "North", south: "South", west: "West" }
 
-export const Filter = Schema.Struct({ region: RegionChoice, from: Month, to: Month })
-export type Filter = typeof Filter.Type
-
-export const regionOrder: ReadonlyArray<Region> = ["north", "south", "west"]
-
-export const regionLabels: Record<Region, string> = {
-  north: "North",
-  south: "South",
-  west: "West",
-}
-
-export const monthLabels: Record<Month, string> = {
+const monthNames: Record<string, string> = {
   "2026-01": "Jan 2026",
   "2026-02": "Feb 2026",
   "2026-03": "Mar 2026",
@@ -39,113 +29,152 @@ export const monthLabels: Record<Month, string> = {
   "2026-06": "Jun 2026",
 }
 
-export const regionOf = (value: unknown): RegionChoice =>
-  Schema.is(RegionChoice)(value) ? value : "all"
+export const labelOf = (month: string): string => monthNames[month] ?? month
 
-export const monthOf = (value: unknown, fallback: Month): Month =>
-  Schema.is(Month)(value) ? value : fallback
+export const regionChoices: ReadonlyArray<{ readonly value: Choice; readonly label: string }> = [
+  { value: "all", label: "All regions" },
+  { value: "north", label: "North" },
+  { value: "south", label: "South" },
+  { value: "west", label: "West" },
+]
 
-export const filterOf = (params: {
-  readonly region?: string | undefined
-  readonly from?: string | undefined
-  readonly to?: string | undefined
-}): Filter => ({
-  region: regionOf(params.region),
+export const monthChoices: ReadonlyArray<{ readonly value: string; readonly label: string }> =
+  months.map((month) => ({ value: month, label: labelOf(month) }))
+
+export const FilterParams = Schema.Struct({
+  region: Schema.optional(Schema.String),
+  from: Schema.optional(Schema.String),
+  to: Schema.optional(Schema.String),
+})
+
+export type FilterParams = typeof FilterParams.Type
+
+export type Selection = { readonly region: Choice; readonly from: string; readonly to: string }
+
+export const choiceOf = (value: string | undefined): Choice =>
+  choices.find((each) => each === value) ?? "all"
+
+export const monthOf = (value: string | undefined, fallback: string): string =>
+  months.find((each) => each === value) ?? fallback
+
+export const selectionOf = (params: FilterParams): Selection => ({
+  region: choiceOf(params.region),
   from: monthOf(params.from, "2026-01"),
   to: monthOf(params.to, "2026-06"),
 })
 
-export const isBackwards = (filter: Filter): boolean => filter.from > filter.to
+export type Input = { readonly region: string; readonly from: string; readonly to: string }
 
-export const rangeOf = (filter: Filter): Option.Option<Filter> =>
-  isBackwards(filter) ? Option.none() : Option.some(filter)
+export const inputOf = (selection: Selection): Option.Option<Input> =>
+  selection.from > selection.to
+    ? Option.none()
+    : Option.some({ region: selection.region, from: selection.from, to: selection.to })
+
+export const entriesOf = <E>(
+  result: AsyncResult.AsyncResult<ReadonlyArray<Sale>, E>,
+): ReadonlyArray<Sale> | null =>
+  result.waiting ? null : Option.getOrElse(AsyncResult.value(result), () => null)
+
+export type Status = "backwards" | "loading" | "ready"
 
 export type Row = {
-  readonly month: Month
+  readonly month: string
   readonly label: string
-  readonly north: number
-  readonly south: number
-  readonly west: number
-  readonly total: number
+  readonly north: string
+  readonly south: string
+  readonly west: string
+  readonly total: string
 }
 
 export type Bar = {
-  readonly month: Month
+  readonly month: string
   readonly name: string
-  readonly x: number
-  readonly y: number
-  readonly width: number
-  readonly height: number
+  readonly x: string
+  readonly y: string
+  readonly height: string
 }
 
-export type Line = {
-  readonly region: Region
-  readonly points: string
-}
+export type Line = { readonly region: Region; readonly points: string }
 
-export type Model = {
+export type Shown = {
+  readonly status: Status
+  readonly shown: ReadonlyArray<Region>
   readonly rows: ReadonlyArray<Row>
   readonly bars: ReadonlyArray<Bar>
   readonly lines: ReadonlyArray<Line>
+  readonly total: string
   readonly lineName: string
-  readonly total: number
-  readonly regions: ReadonlyArray<Region>
 }
 
-const chartWidth = 600
-const chartHeight = 200
+const soldIn = (sales: ReadonlyArray<Sale>, month: string, region: Region): number =>
+  sales
+    .filter((sale) => sale.month === month && sale.region === region)
+    .reduce((sum, sale) => sum + sale.sales, 0)
 
-const uniqueMonths = (months: ReadonlyArray<Month>): ReadonlyArray<Month> =>
-  months.filter((month, index) => months.indexOf(month) === index)
+const statusOf = (selection: Selection, entries: ReadonlyArray<Sale> | null): Status =>
+  selection.from > selection.to ? "backwards" : entries === null ? "loading" : "ready"
 
-export const modelOf = (entries: ReadonlyArray<Entry>): Model => {
-  const months = uniqueMonths(entries.map((entry) => entry.month))
-  const regions = regionOrder.filter((name) => entries.some((entry) => entry.region === name))
-  const salesOf = (month: Month, region: Region): number =>
-    entries.find((entry) => entry.month === month && entry.region === region)?.sales ?? 0
-  const totalOf = (month: Month): number =>
-    entries.reduce((sum, entry) => (entry.month === month ? sum + entry.sales : sum), 0)
-  const slot = chartWidth / Math.max(1, months.length)
-  const barPeak = Math.max(1, ...months.map((month) => totalOf(month)))
-  const linePeak = Math.max(1, ...entries.map((entry) => entry.sales))
-  const yOf = (value: number, peak: number): number => chartHeight - (value / peak) * chartHeight
-
-  return {
-    rows: months.map((month) => ({
-      month,
-      label: monthLabels[month],
-      north: salesOf(month, "north"),
-      south: salesOf(month, "south"),
-      west: salesOf(month, "west"),
-      total: totalOf(month),
-    })),
-    bars: months.map((month, index) => {
-      const total = totalOf(month)
-      const barHeight = (total / barPeak) * chartHeight
+export const viewOf = (selection: Selection, entries: ReadonlyArray<Sale> | null): Shown => {
+  const shown: ReadonlyArray<Region> =
+    selection.region === "all" ? regions : regions.filter((region) => region === selection.region)
+  const sales: ReadonlyArray<Sale> = entries ?? []
+  const monthly = months
+    .filter((month) => month >= selection.from && month <= selection.to)
+    .map((month, index) => {
+      const amounts: Record<Region, number> = {
+        north: soldIn(sales, month, "north"),
+        south: soldIn(sales, month, "south"),
+        west: soldIn(sales, month, "west"),
+      }
       return {
         month,
-        name: `${monthLabels[month]}: ${total}`,
-        x: slot * index + slot / 4,
-        y: chartHeight - barHeight,
-        width: slot / 2,
-        height: barHeight,
+        index,
+        amounts,
+        total: shown.reduce((sum, region) => sum + amounts[region], 0),
       }
-    }),
-    lines: regions.map((region) => ({
-      region,
-      points: months
-        .map((month, index) => `${slot * index + slot / 2},${yOf(salesOf(month, region), linePeak)}`)
-        .join(" "),
-    })),
-    lineName: `Sales by region.${regions
-      .map(
-        (region) =>
-          ` ${regionLabels[region]}: ${months
-            .map((month) => `${monthLabels[month]} ${salesOf(month, region)}`)
-            .join(", ")}.`,
-      )
-      .join("")}`,
-    total: entries.reduce((sum, entry) => sum + entry.sales, 0),
-    regions,
+    })
+  const top = Math.max(1, ...monthly.map((row) => row.total))
+  const lineTop = Math.max(1, ...shown.flatMap((region) => monthly.map((row) => row.amounts[region])))
+  const rows: ReadonlyArray<Row> = monthly.map((row) => ({
+    month: row.month,
+    label: labelOf(row.month),
+    north: String(row.amounts.north),
+    south: String(row.amounts.south),
+    west: String(row.amounts.west),
+    total: String(row.total),
+  }))
+  const bars: ReadonlyArray<Bar> = monthly.map((row) => {
+    const height = (row.total / top) * 180
+    return {
+      month: row.month,
+      name: `${labelOf(row.month)}: ${row.total}`,
+      x: String(10 + row.index * 60),
+      y: String(200 - height),
+      height: String(height),
+    }
+  })
+  const lines: ReadonlyArray<Line> = shown.map((region) => ({
+    region,
+    points: monthly
+      .map((row) => `${30 + row.index * 60},${200 - (row.amounts[region] / lineTop) * 180}`)
+      .join(" "),
+  }))
+  const lineName = [
+    "Sales by region.",
+    ...shown.map(
+      (region) =>
+        ` ${regionNames[region]}: ${monthly
+          .map((row) => `${labelOf(row.month)} ${row.amounts[region]}`)
+          .join(", ")}.`,
+    ),
+  ].join("")
+  return {
+    status: statusOf(selection, entries),
+    shown,
+    rows,
+    bars,
+    lines,
+    total: String(monthly.reduce((sum, row) => sum + row.total, 0)),
+    lineName,
   }
 }

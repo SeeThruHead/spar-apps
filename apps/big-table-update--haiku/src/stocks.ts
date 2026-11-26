@@ -1,23 +1,17 @@
-import type { Stock } from "./TickerStore.ts"
+import { Schema } from "effect"
 
-export const money = (cents: number): string => {
-  const size = Math.abs(cents)
-  const sign = cents < 0 ? "-" : ""
+export const Stock = Schema.Struct({
+  symbol: Schema.String,
+  name: Schema.String,
+  start: Schema.Int,
+  price: Schema.Int,
+})
 
-  return `${sign}${Math.floor(size / 100)}.${String(size % 100).padStart(2, "0")}`
-}
+export type Stock = typeof Stock.Type
 
-export const changeText = (cents: number): string => (cents > 0 ? `+${money(cents)}` : money(cents))
+export const Update = Schema.Struct({
+  index: Schema.Int,
+  change: Schema.Int,
+})
 
-export const matchesOf = (
-  stocks: ReadonlyArray<Stock>,
-  text: string,
-): { readonly rows: ReadonlyArray<Stock>; readonly noneMatch: boolean } => {
-  const wanted = text.trim().toLowerCase()
-  const rows = stocks.filter(
-    (stock) =>
-      stock.symbol.toLowerCase().includes(wanted) || stock.name.toLowerCase().includes(wanted),
-  )
-
-  return { rows, noneMatch: stocks.length > 0 && rows.length === 0 }
-}
+export type Update = typeof Update.Type

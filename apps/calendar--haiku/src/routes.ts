@@ -1,19 +1,17 @@
 import { Schema } from "effect"
 import { Router } from "spar"
 
-const yearSchema = Schema.String.check(
-  Schema.makeFilter((year) => /^\d{4}$/.test(year) || "Year must be four digits"),
+const Year = Schema.String.check(
+  Schema.makeFilter((text) => /^\d{4}$/.test(text) || "Year must be four digits"),
 )
 
-const monthSchema = Schema.String.check(
-  Schema.makeFilter((month) => /^(0[1-9]|1[0-2])$/.test(month) || "Month must be 01 to 12"),
+const Month = Schema.String.check(
+  Schema.makeFilter((text) => /^(0[1-9]|1[0-2])$/.test(text) || "Month must be 01 to 12"),
 )
 
 export const home = Router.route("/")
 
 export const monthRoute = Router.route(
   "/:year/:month",
-  Schema.Struct({ year: yearSchema, month: monthSchema }),
+  Schema.Struct({ year: Year, month: Month }),
 )
-
-export const todayParams = { year: "2026", month: "11" }

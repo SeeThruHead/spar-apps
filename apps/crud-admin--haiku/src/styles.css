@@ -1,12 +1,11 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 2rem;
-  color: #1d1d1f;
 }
 
 table {
   border-collapse: collapse;
-  margin: 1rem 0;
+  margin-block: 1rem;
 }
 
 th,
@@ -17,35 +16,8 @@ td {
 }
 
 form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 1rem;
-}
-
-[role="alert"] {
-  color: #b00020;
-  width: 100%;
-}
-
-.dialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: fit-content;
-  height: fit-content;
   display: grid;
   gap: 0.5rem;
-  padding: 1.5rem;
-  background: #fff;
-  border: 1px solid #888;
-  border-radius: 8px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-  z-index: 10;
-}
-
-.dialog form {
-  display: grid;
-  gap: 0.5rem;
+  max-width: 28rem;
+  margin-block: 1rem;
 }

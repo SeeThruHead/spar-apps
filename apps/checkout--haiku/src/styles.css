@@ -1,12 +1,26 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 2rem;
+  max-width: 40rem;
 }
 
 ul {
   padding-left: 1.25rem;
 }
 
-[role="alert"]:empty {
-  display: none;
+li {
+  margin: 0.4rem 0;
+}
+
+button {
+  margin-left: 0.25rem;
+}
+
+[role="alert"] {
+  color: #b00020;
+}
+
+section,
+form {
+  margin-top: 1.5rem;
 }

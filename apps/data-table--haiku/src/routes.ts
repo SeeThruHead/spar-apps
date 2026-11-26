@@ -1,32 +1,57 @@
 import { Schema } from "effect"
 import { Router } from "spar"
-import { SortKey, StatusFilter, type OrdersInput } from "./api.ts"
+import { OrdersInput } from "./orders.ts"
 
-export const OrdersParams = Schema.Struct({
-  text: Schema.optional(Schema.String),
-  status: Schema.optional(Schema.String),
-  sort: Schema.optional(Schema.String),
-  page: Schema.optional(Schema.String),
+export const statuses = ["all", "paid", "pending", "refunded"] as const
+
+export const sorts = ["id", "total"] as const
+
+export const Search = Schema.Struct({
+  text: Schema.optionalKey(Schema.String),
+  status: Schema.optionalKey(Schema.String),
+  sort: Schema.optionalKey(Schema.String),
+  page: Schema.optionalKey(Schema.String),
 })
 
-export type Params = typeof OrdersParams.Type
+export type Search = typeof Search.Type
 
-export const ordersRoute = Router.route("/", OrdersParams)
+export const ordersRoute = Router.route("/", Search)
 
-const statusOf = (raw: string | undefined): StatusFilter =>
-  raw !== undefined && Schema.is(StatusFilter)(raw) ? raw : "all"
+export type Orders = {
+  readonly text: string
+  readonly status: string
+  readonly sort: string
+  readonly page: number
+}
 
-const sortOf = (raw: string | undefined): SortKey =>
-  raw !== undefined && Schema.is(SortKey)(raw) ? raw : "id"
+const oneOf = <A extends string>(
+  options: ReadonlyArray<A>,
+  value: string | undefined,
+  fallback: A,
+): A => options.find((option) => option === value) ?? fallback
 
-const pageOf = (raw: string | undefined): number => {
-  const page = Number(raw)
+const pageOf = (value: string | undefined): number => {
+  const page = Number(value)
   return Number.isInteger(page) && page >= 1 ? page : 1
 }
 
-export const inputOf = (now: Params): OrdersInput => ({
-  text: now.text ?? "",
-  status: statusOf(now.status),
-  sort: sortOf(now.sort),
-  page: pageOf(now.page),
+export const ordersOf = (search: Search): Orders => ({
+  text: search.text ?? "",
+  status: oneOf(statuses, search.status, "all"),
+  sort: oneOf(sorts, search.sort, "id"),
+  page: pageOf(search.page),
+})
+
+export const searchOf = (now: Orders): Search => ({
+  ...(now.text === "" ? {} : { text: now.text }),
+  ...(now.status === "all" ? {} : { status: now.status }),
+  ...(now.sort === "id" ? {} : { sort: now.sort }),
+  ...(now.page === 1 ? {} : { page: String(now.page) }),
+})
+
+export const inputOf = (now: Orders): OrdersInput => ({
+  text: now.text,
+  status: now.status,
+  sort: now.sort,
+  page: now.page,
 })

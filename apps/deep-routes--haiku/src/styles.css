@@ -1,18 +1,18 @@
 body {
   font-family: system-ui, sans-serif;
-  margin: 0;
-  padding: 1rem;
+  margin: 2rem;
 }
 
-nav[aria-label="Breadcrumbs"] ol {
+.app nav ol {
   display: flex;
   gap: 0.5rem;
   list-style: none;
   padding: 0;
 }
 
-[role="region"] {
-  border-left: 2px solid #888;
+section[role="region"] {
+  border: 1px solid #ccc;
+  border-radius: 6px;
   margin: 0.75rem 0;
-  padding-left: 0.75rem;
+  padding: 1rem;
 }

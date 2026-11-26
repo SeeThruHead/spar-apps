@@ -1,10 +1,4 @@
-import { Schema } from "effect"
 import { Router } from "spar"
-
-export const FilterParams = Schema.Struct({
-  region: Schema.optional(Schema.String),
-  from: Schema.optional(Schema.String),
-  to: Schema.optional(Schema.String),
-})
+import { FilterParams } from "./model.ts"
 
 export const salesRoute = Router.route("/", FilterParams)

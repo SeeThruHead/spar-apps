@@ -1,52 +1,53 @@
 import { Effect, Schema } from "effect"
 import { Query } from "spar"
-import { DocInfo, Named, Server, ServerUnreachable } from "./server/Server.ts"
+import { DocumentInfo, Named } from "./domain.ts"
+import { Server } from "./server/Server.ts"
 
 export class CompanyQuery extends Query.Tag<CompanyQuery>()("handbook/Company", {
   input: Schema.String,
   success: Named,
-  failure: ServerUnreachable,
+  failure: Schema.String,
   load: (id: string) => Effect.flatMap(Effect.service(Server), (server) => server.company(id)),
-  staleAfter: "5 minutes",
+  staleAfter: "10 minutes",
 }) {}
 
 export class DepartmentQuery extends Query.Tag<DepartmentQuery>()("handbook/Department", {
   input: Schema.String,
   success: Named,
-  failure: ServerUnreachable,
+  failure: Schema.String,
   load: (id: string) => Effect.flatMap(Effect.service(Server), (server) => server.department(id)),
-  staleAfter: "5 minutes",
+  staleAfter: "10 minutes",
 }) {}
 
 export class TeamQuery extends Query.Tag<TeamQuery>()("handbook/Team", {
   input: Schema.String,
   success: Named,
-  failure: ServerUnreachable,
+  failure: Schema.String,
   load: (id: string) => Effect.flatMap(Effect.service(Server), (server) => server.team(id)),
-  staleAfter: "5 minutes",
+  staleAfter: "10 minutes",
 }) {}
 
 export class MemberQuery extends Query.Tag<MemberQuery>()("handbook/Member", {
   input: Schema.String,
   success: Named,
-  failure: ServerUnreachable,
+  failure: Schema.String,
   load: (id: string) => Effect.flatMap(Effect.service(Server), (server) => server.member(id)),
-  staleAfter: "5 minutes",
+  staleAfter: "10 minutes",
 }) {}
 
 export class DocumentQuery extends Query.Tag<DocumentQuery>()("handbook/Document", {
   input: Schema.String,
-  success: DocInfo,
-  failure: ServerUnreachable,
+  success: DocumentInfo,
+  failure: Schema.String,
   load: (id: string) => Effect.flatMap(Effect.service(Server), (server) => server.document(id)),
-  staleAfter: "5 minutes",
+  staleAfter: "10 minutes",
 }) {}
 
 export class AuthorQuery extends Query.Tag<AuthorQuery>()("handbook/Author", {
   input: Schema.String,
   success: Named,
-  failure: ServerUnreachable,
+  failure: Schema.String,
   load: (authorId: string) =>
     Effect.flatMap(Effect.service(Server), (server) => server.author(authorId)),
-  staleAfter: "5 minutes",
+  staleAfter: "10 minutes",
 }) {}

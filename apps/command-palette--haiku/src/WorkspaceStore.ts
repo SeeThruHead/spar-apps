@@ -1,99 +1,70 @@
-import { Duration, Effect, Schema } from "effect"
+import { Effect, Schema } from "effect"
 import { Store } from "spar"
-
-export const CommandName = Schema.Literals(["New file", "Open settings", "Toggle theme", "Sign out"])
-
-export type CommandName = typeof CommandName.Type
-
-export const commandNames: ReadonlyArray<CommandName> = [
-  "New file",
-  "Open settings",
-  "Toggle theme",
-  "Sign out",
-]
-
-const Theme = Schema.Literals(["Light", "Dark"])
 
 const State = Schema.Struct({
   files: Schema.Array(Schema.String),
-  untitled: Schema.Finite,
-  theme: Theme,
+  created: Schema.Int,
+  theme: Schema.String,
   signedIn: Schema.Boolean,
-  toast: Schema.NullOr(Schema.String),
+  toast: Schema.String,
 })
 
 type State = typeof State.Type
 
 const initialState: State = {
   files: ["README.md", "notes.txt"],
-  untitled: 0,
+  created: 0,
   theme: "Light",
   signedIn: true,
-  toast: null,
+  toast: "",
 }
 
-type Command = {
-  readonly apply: (state: State) => State
-  readonly toast: (state: State) => string
-}
-
-const newFile = (state: State): State => {
-  const untitled = state.untitled + 1
-  return { ...state, untitled, files: [...state.files, `Untitled ${untitled}`] }
-}
-
-const toggleTheme = (state: State): State => ({
-  ...state,
-  theme: state.theme === "Light" ? "Dark" : "Light",
-})
-
-const signOut = (state: State): State => ({ ...state, signedIn: false })
-
-const commands: Record<CommandName, Command> = {
-  "New file": {
-    apply: newFile,
-    toast: (state) => `Created Untitled ${state.untitled}`,
-  },
-  "Open settings": {
-    apply: (state) => state,
-    toast: () => "Settings opened",
-  },
-  "Toggle theme": {
-    apply: toggleTheme,
-    toast: (state) => `Switched to ${state.theme === "Dark" ? "dark" : "light"} theme`,
-  },
-  "Sign out": {
-    apply: signOut,
-    toast: () => "You have been signed out",
-  },
-}
-
-const ranCommand = (state: State, name: CommandName): State => {
-  const command = commands[name]
-  const next = command.apply(state)
-  return { ...next, toast: command.toast(next) }
+const ran = (state: State, id: string): State => {
+  switch (id) {
+    case "new-file": {
+      const created = state.created + 1
+      return {
+        ...state,
+        created,
+        files: [...state.files, `Untitled ${created}`],
+        toast: `Created Untitled ${created}`,
+      }
+    }
+    case "open-settings":
+      return { ...state, toast: "Settings opened" }
+    case "toggle-theme": {
+      const theme = state.theme === "Light" ? "Dark" : "Light"
+      return { ...state, theme, toast: `Switched to ${theme.toLowerCase()} theme` }
+    }
+    case "sign-out":
+      return { ...state, signedIn: false, toast: "You have been signed out" }
+    default:
+      return state
+  }
 }
 
 export class WorkspaceStore extends Store.Tag<WorkspaceStore>()("command-palette/Workspace", {
   state: State,
   initialState,
   actions: {
-    commandRan: Store.action(CommandName, ranCommand),
-    toastHidden: Store.action(Schema.Void, (state: State): State => ({ ...state, toast: null })),
+    ran: Store.action(Schema.String, (state: State, id: string): State => ran(state, id)),
   },
   selectors: {
     files: Store.selector(Schema.Array(Schema.String), (state: State) => state.files),
-    theme: Store.selector(Theme, (state: State) => state.theme),
-    signedIn: Store.selector(Schema.Boolean, (state: State) => state.signedIn),
-    toast: Store.selector(Schema.NullOr(Schema.String), (state: State) => state.toast),
+    theme: Store.selector(Schema.String, (state: State) => `Theme: ${state.theme}`),
+    account: Store.selector(Schema.String, (state: State) =>
+      state.signedIn ? "Signed in as Ada Lovelace" : "Signed out",
+    ),
+    hasToast: Store.selector(Schema.Boolean, (state: State) => state.toast !== ""),
+    toastText: Store.selector(Schema.String, (state: State) => state.toast),
+  },
+  tasks: {
+    hide: Store.task(Schema.Void, {
+      result: Schema.Void,
+      run: () => Effect.sleep("3 seconds"),
+      finish: (state: State): State => ({ ...state, toast: "" }),
+      mode: "switch",
+      refuses: [],
+    }),
   },
 }) {}
-
-export const toastTimer = Store.afterLatest(
-  WorkspaceStore.actions.commandRan,
-  (_name, _state: State, send) =>
-    Effect.andThen(
-      Effect.sleep(Duration.seconds(3)),
-      send(WorkspaceStore.actions.toastHidden, undefined),
-    ),
-)

@@ -3,18 +3,18 @@ body {
   margin: 2rem;
 }
 
-.room {
+.chat {
   max-width: 40rem;
 }
 
 .log {
   height: 240px;
-  box-sizing: border-box;
   overflow-y: auto;
-  border: 1px solid #ccc;
+  border: 1px solid #bbb;
+  padding: 0.5rem;
 }
 
-.log ul {
+.messages {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -22,16 +22,26 @@ body {
 
 .message {
   min-height: 32px;
-  padding: 4px 8px;
-  box-sizing: border-box;
-}
-
-form {
-  margin-top: 1rem;
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
-form input {
+.author {
+  font-weight: 600;
+}
+
+.status {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.composer input {
   flex: 1;
 }

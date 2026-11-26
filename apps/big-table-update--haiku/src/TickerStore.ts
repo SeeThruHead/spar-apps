@@ -1,51 +1,41 @@
 import { Schema } from "effect"
 import { Store } from "spar"
-import { Listing, PriceUpdate } from "./server/Server.ts"
-
-const Stock = Schema.Struct({
-  symbol: Schema.String,
-  name: Schema.String,
-  startPrice: Schema.Int,
-  price: Schema.Int,
-})
-
-export type Stock = typeof Stock.Type
+import { Stock, Update } from "./stocks.ts"
 
 const State = Schema.Struct({
-  loaded: Schema.Boolean,
   stocks: Schema.Array(Stock),
-  updates: Schema.Int,
+  received: Schema.Int,
 })
 
 type State = typeof State.Type
 
-const initialState: State = { loaded: false, stocks: [], updates: 0 }
+const initialState: State = { stocks: [], received: 0 }
 
-const priced = (listing: Listing): Stock => ({ ...listing, price: listing.startPrice })
+const moved = (state: State, update: typeof Update.Type): State => {
+  const current = state.stocks[update.index]
+  const stocks =
+    current === undefined
+      ? state.stocks
+      : Store.withRow(state.stocks, update.index, {
+          ...current,
+          price: current.price + update.change,
+        })
+  return { stocks, received: state.received + 1 }
+}
 
-export class TickerStore extends Store.Tag<TickerStore>()("ticker/Stocks", {
+export class TickerStore extends Store.Tag<TickerStore>()("ticker/TickerStore", {
   state: State,
   initialState,
   actions: {
     loaded: Store.action(
-      Schema.Array(Listing),
-      (state: State, listing: ReadonlyArray<Listing>): State => ({
-        ...state,
-        loaded: true,
-        stocks: listing.map(priced),
-      }),
+      Schema.Array(Stock),
+      (state: State, stocks): State => ({ ...state, stocks }),
     ),
-    priceUpdated: Store.action(PriceUpdate, (state: State, update: PriceUpdate): State => ({
-      ...state,
-      stocks: state.stocks.map((stock, index) =>
-        index === update.number - 1 ? { ...stock, price: stock.price + update.change } : stock,
-      ),
-      updates: state.updates + 1,
-    })),
+    priced: Store.action(Update, moved),
   },
   selectors: {
-    loaded: Store.selector(Schema.Boolean, (state: State) => state.loaded),
     stocks: Store.selector(Schema.Array(Stock), (state: State) => state.stocks),
-    updates: Store.selector(Schema.Int, (state: State) => state.updates),
+    received: Store.selector(Schema.Int, (state: State) => state.received),
+    loaded: Store.selector(Schema.Boolean, (state: State) => state.stocks.length > 0),
   },
 }) {}

@@ -1,80 +1,117 @@
-import { Effect, Schema } from "effect"
-import { For, Props, Reactive, Router, Show, UiState, View, compose, withProps } from "spar"
-import { pageSize } from "./api.ts"
-import type { OrdersResult } from "./api.ts"
+import { Effect, Option, Schema } from "effect"
+import { AsyncResult } from "effect/reactivity"
+import {
+  For,
+  Props,
+  Reactive,
+  Router,
+  Show,
+  UiState,
+  compose,
+  withEffectProps,
+  withHandlers,
+  withProps,
+  withQuery,
+} from "spar"
+import { type Order, pagesFor } from "./orders.ts"
 import { OrdersQuery } from "./OrdersQuery.ts"
-import { OrdersParams, inputOf, ordersRoute } from "./routes.ts"
-import type { Params } from "./routes.ts"
+import { type Orders, Search, inputOf, ordersOf, ordersRoute, searchOf } from "./routes.ts"
 
-type Change = {
-  readonly text?: string
-  readonly status?: string
-  readonly sort?: string
-  readonly page?: string
+const noRows: ReadonlyArray<Order> = []
+
+function pagesIn<A extends { readonly total: number }, E>(
+  result: AsyncResult.AsyncResult<A, E>,
+): number {
+  return Option.getOrElse(
+    Option.map(AsyncResult.value(result), (loaded) => pagesFor(loaded.total)),
+    () => 1,
+  )
 }
 
-const pageCount = (loaded: OrdersResult | null): number =>
-  loaded === null ? 1 : Math.max(1, Math.ceil(loaded.total / pageSize))
-
-const withOrders = Effect.fnUntraced(function* (props: {
-  readonly params: Reactive.Reactive<Params>
+const withControls = Effect.fnUntraced(function* (props: {
+  readonly params: Reactive.Reactive<Search>
 }) {
-  const router = yield* Router.Router
-  const initial = yield* props.params.get
-  const orders = yield* OrdersQuery.ask(Reactive.map(props.params, inputOf))
-  const draft = yield* UiState.make("text", Schema.String, inputOf(initial).text)
-  const pager = yield* Reactive.zip(
-    Reactive.map(props.params, (now) => inputOf(now).page),
-    orders.latest,
-  )
+  const router = yield* Effect.service(Router.Router)
+  const start = ordersOf(yield* props.params.get)
+  const text = yield* UiState.make("text", Schema.String, start.text)
+  const status = yield* UiState.make("status", Schema.String, start.status)
+  const sort = yield* UiState.make("sort", Schema.String, start.sort)
 
-  const navigate = (change: Change, replace: boolean) =>
+  const navigate = (change: (now: Orders) => Orders) =>
     Effect.gen(function* () {
-      const now = yield* props.params.get
-      const next = { ...now, ...change }
-      return yield* (replace ? router.replace(ordersRoute, next) : router.go(ordersRoute, next))
+      const now = ordersOf(yield* props.params.get)
+      return router.go(ordersRoute, searchOf(change(now)))
     })
 
-  const shift = (delta: number) =>
-    Effect.flatMap(props.params.get, (now) =>
-      navigate({ page: String(Math.max(1, inputOf(now).page + delta)) }, false),
-    )
-
   return {
-    draft,
-    status: Reactive.map(props.params, (now) => inputOf(now).status),
-    sort: Reactive.map(props.params, (now) => inputOf(now).sort),
-    rows: Reactive.map(orders.latest, (loaded) => loaded?.rows ?? []),
-    count: Reactive.map(orders.latest, (loaded) =>
-      loaded === null ? "" : `${loaded.total} orders`,
-    ),
-    empty: Reactive.map(orders.latest, (loaded) => loaded !== null && loaded.total === 0),
-    busy: Reactive.map(orders.loading, (now) => (now ? "true" : "false")),
-    pageText: Reactive.map(pager, ([page, loaded]) => `Page ${page} of ${pageCount(loaded)}`),
-    prevDisabled: Reactive.map(pager, ([page]) => page <= 1),
-    nextDisabled: Reactive.map(pager, ([page, loaded]) => page >= pageCount(loaded)),
-    onText: (typed: string) => [
-      UiState.set(draft, typed),
-      navigate({ text: typed, page: "1" }, true),
-    ],
-    onStatus: (value: string) => navigate({ status: value, page: "1" }, false),
-    onSort: (value: string) => navigate({ sort: value, page: "1" }, false),
-    onPrev: shift(-1),
-    onNext: shift(1),
+    text,
+    status,
+    sort,
+    onText: (typed: string) =>
+      Effect.gen(function* () {
+        yield* UiState.set(text, typed)
+        return yield* navigate((now) => ({ ...now, text: typed, page: 1 }))
+      }),
+    onStatus: (picked: string) =>
+      Effect.gen(function* () {
+        yield* UiState.set(status, picked)
+        return yield* navigate((now) => ({ ...now, status: picked, page: 1 }))
+      }),
+    onSort: (picked: string) =>
+      Effect.gen(function* () {
+        yield* UiState.set(sort, picked)
+        return yield* navigate((now) => ({ ...now, sort: picked, page: 1 }))
+      }),
+    onPrevious: navigate((now) => ({ ...now, page: Math.max(1, now.page - 1) })),
+    onNext: navigate((now) => ({ ...now, page: now.page + 1 })),
   }
 })
 
 export const OrdersPage = compose(
-  withProps({ params: Props.Reactive(OrdersParams) }),
-  withOrders,
+  withProps({ params: Props.Reactive(Search) }),
+  withQuery("orders", OrdersQuery, (props) =>
+    Reactive.map(props.params, (now) => inputOf(ordersOf(now))),
+  ),
+  withControls,
+  withHandlers((props) => ({
+    rows: Reactive.map(props.orders.result, (result) =>
+      Option.getOrElse(Option.map(AsyncResult.value(result), (page) => page.rows), () => noRows),
+    ),
+    count: Reactive.map(props.orders.result, (result) =>
+      Option.getOrElse(
+        Option.map(AsyncResult.value(result), (page) => `${page.total} orders`),
+        () => "",
+      ),
+    ),
+    none: Reactive.map(props.orders.result, (result) =>
+      Option.getOrElse(
+        Option.map(AsyncResult.value(result), (page) => page.total === 0),
+        () => false,
+      ),
+    ),
+    busy: Reactive.map(props.orders.result, (result) => (result.waiting ? "true" : "false")),
+  })),
+  withEffectProps(
+    Effect.fnUntraced(function* (props) {
+      const page = Reactive.map(props.params, (now) => ordersOf(now))
+      const both = yield* Reactive.zip(props.orders.result, page)
+
+      return {
+        pageLabel: Reactive.map(both, ([result, now]) => `Page ${now.page} of ${pagesIn(result)}`),
+        firstPage: Reactive.map(page, (now) => now.page <= 1),
+        lastPage: Reactive.map(both, ([result, now]) => now.page >= pagesIn(result)),
+      }
+    }),
+  ),
 )((props) => (
-  <div class="orders">
+  <section class="orders">
     <h1>Orders</h1>
     <div class="controls">
       <input
         type="search"
+        role="searchbox"
         aria-label="Filter by customer"
-        value={props.draft}
+        value={props.text}
         onInput={(event) => props.onText(event.currentTarget.value)}
       />
       <select
@@ -96,6 +133,9 @@ export const OrdersPage = compose(
         <option value="total">Total</option>
       </select>
     </div>
+    <p>
+      <output aria-label="Result count">{props.count}</output>
+    </p>
     <table aria-label="Orders" aria-busy={props.busy}>
       <thead>
         <tr>
@@ -118,35 +158,17 @@ export const OrdersPage = compose(
         </For>
       </tbody>
     </table>
-    <Show when={props.empty}>
+    <Show when={props.none}>
       <p>No orders match</p>
     </Show>
-    <p role="status" aria-label="Result count">
-      {props.count}
-    </p>
     <nav aria-label="Pages">
-      <button type="button" disabled={props.prevDisabled} onClick={props.onPrev}>
+      <button type="button" disabled={props.firstPage} onClick={props.onPrevious}>
         Previous page
       </button>{" "}
-      <button type="button" disabled={props.nextDisabled} onClick={props.onNext}>
+      <button type="button" disabled={props.lastPage} onClick={props.onNext}>
         Next page
       </button>{" "}
-      <span role="status" aria-label="Current page">
-        {props.pageText}
-      </span>
+      <output aria-label="Current page">{props.pageLabel}</output>
     </nav>
-  </div>
+  </section>
 ))
-
-const Missing = View.make("Missing", {}, () => <p>Nothing is shown at this address.</p>)
-
-const withPage = () =>
-  Effect.map(
-    Router.outlet({
-      routes: [Router.live(ordersRoute, OrdersPage)],
-      otherwise: Missing,
-    }),
-    (page) => ({ page }),
-  )
-
-export const Root = compose(withPage)((props) => <div class="app">{props.page}</div>)

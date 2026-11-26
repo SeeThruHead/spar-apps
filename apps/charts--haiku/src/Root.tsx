@@ -1,9 +1,9 @@
 import { Effect } from "effect"
 import { Router, View, compose } from "spar"
-import { SalesPage } from "./SalesPage.tsx"
 import { salesRoute } from "./routes.ts"
+import { SalesPage } from "./SalesPage.tsx"
 
-const MissingView = View.make("MissingSales", {}, () => <p>Nothing is shown at this address.</p>)
+const MissingView = View.make("MissingView", {}, () => <p>Page not found</p>)
 
 const withPage = () =>
   Effect.map(
@@ -14,9 +14,4 @@ const withPage = () =>
     (page) => ({ page }),
   )
 
-export const Root = compose(withPage)((props) => (
-  <main class="dashboard">
-    <h1>Sales</h1>
-    <div class="page">{props.page}</div>
-  </main>
-))
+export const Root = compose(withPage)((props) => <main class="app">{props.page}</main>)

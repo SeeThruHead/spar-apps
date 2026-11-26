@@ -1,85 +1,93 @@
-import { Effect, Option, Schema } from "effect"
-import { Form, For, Reactive, compose, withHandlers, withQuery, withStore } from "spar"
-import type { Store } from "spar"
+import { Effect, Schema } from "effect"
+import {
+  Events,
+  Form,
+  Reactive,
+  Show,
+  UiState,
+  compose,
+  withEffectProps,
+  withStore,
+  withUiState,
+} from "spar"
+import { TextField } from "@spar/ui"
 import { CartStore } from "./CartStore.ts"
 import { OrdersQuery } from "./OrdersQuery.ts"
+import { OrderServer } from "./server/OrderServer.ts"
 
-const told = (refused: Option.Option<Store.Refusal>): string =>
-  Option.match(refused, { onNone: () => "", onSome: (refusal) => refusal.reason })
-
-const Email = Schema.Struct({ email: Schema.String })
-
-const withCheckout = Effect.fnUntraced(function* () {
-  const store = yield* CartStore
-  const form = yield* Form.make(Email, { email: "" })
-
-  return {
-    email: form.field("email"),
-    onPlace: form.submit(({ email }) => store.commands.placeClicked({ email })),
-  }
+export const CheckoutDraft = Schema.Struct({
+  email: Schema.String.check(
+    Schema.makeFilter((email) => email.includes("@") || "Email must contain @"),
+  ),
 })
 
-export const Root = compose(
+const orderText = (busy: boolean, last: number | null): string => {
+  if (busy) {
+    return "Placing order"
+  }
+  if (last === null) {
+    return ""
+  }
+  return `Order ${last} placed`
+}
+
+export const Checkout = compose(
   withStore(CartStore, (store) => ({
     lines: store.select.lines,
     total: store.select.total,
-    orderState: store.select.orderState,
-    placing: store.select.placing,
-    refused: Reactive.map(store.refused, told),
-    onAdd: (name: string) => store.commands.added(name),
-    onRemove: (name: string) => store.commands.removed(name),
+    lastOrder: store.select.lastOrder,
   })),
-  withCheckout,
-  withQuery("orders", OrdersQuery, () => undefined),
-  withHandlers((props) => ({
-    rows: Reactive.map(props.orders.value, (loaded) => loaded ?? []),
-    count: Reactive.map(props.orders.value, (loaded) => String(loaded?.length ?? 0)),
-  })),
+  withUiState("notice", Schema.String, ""),
+  withEffectProps(
+    Effect.fnUntraced(function* (props) {
+      const store = yield* CartStore
+      const server = yield* OrderServer
+      const form = yield* Form.make(CheckoutDraft, { email: "" })
+      const queries = yield* Effect.context<OrdersQuery>()
+
+      const placeOrder = Effect.gen(function* () {
+        const lines = yield* props.lines.get
+
+        if (lines.length === 0) {
+          yield* UiState.set(props.notice, "Your cart is empty")
+          return
+        }
+
+        yield* UiState.set(props.notice, "")
+        const total = yield* props.total.get
+        const placed = yield* server.placeOrder({ lines, total })
+
+        yield* store.commands.placed({ number: placed.number })
+        yield* Effect.provideContext(OrdersQuery.invalidate, queries)
+      })
+
+      const orderState = yield* Reactive.zip(form.submitting, props.lastOrder)
+
+      return {
+        field: form.field("email"),
+        busy: form.submitting,
+        onSubmit: form.submitThen(() => placeOrder, Effect.void),
+        orderState: Reactive.map(orderState, ([busy, last]) => orderText(busy, last)),
+      }
+    }),
+  ),
 )((props) => (
-  <main>
-    <h1>Your cart</h1>
-    <ul aria-label="Cart">
-      <For each={props.lines} by={(line) => line.name}>
-        {(line, name) => (
-          <li>
-            <span>{name}</span>{" "}
-            <output aria-label={`${name} quantity`}>
-              {Reactive.map(line, (now) => String(now.quantity))}
-            </output>{" "}
-            <button type="button" onClick={props.onAdd(name)}>
-              {`Add one ${name}`}
-            </button>{" "}
-            <button type="button" onClick={props.onRemove(name)}>
-              {`Remove one ${name}`}
-            </button>
-          </li>
-        )}
-      </For>
-    </ul>
-    <p>
-      Total <output aria-label="Total">{props.total}</output>
-    </p>
-    <form aria-label="Checkout" onSubmit={props.onPlace}>
-      <input type="text" aria-label="Email" {...Form.text(props.email)} />{" "}
-      <button type="submit" disabled={props.placing}>
+  <div>
+    <form aria-label="Checkout" onSubmit={Events.prevent(props.onSubmit)}>
+      <TextField
+        id="checkout-email"
+        label="Email"
+        hint="Your receipt goes here"
+        type="text"
+        field={props.field}
+      />
+      <Show when={Reactive.map(props.notice, (now) => now !== "")}>
+        <p role="alert">{props.notice}</p>
+      </Show>
+      <button type="submit" disabled={props.busy}>
         Place order
       </button>
     </form>
-    <p>
-      <output aria-label="Order state">{props.orderState}</output>
-    </p>
-    <p role="alert">{props.refused}</p>
-    <section aria-label="Server orders">
-      <p>
-        Orders received <output aria-label="Orders received">{props.count}</output>
-      </p>
-      <ul>
-        <For each={props.rows} by={(order) => String(order.number)}>
-          {(order) => (
-            <li>{Reactive.map(order, (now) => `Order ${now.number}, $${now.total}`)}</li>
-          )}
-        </For>
-      </ul>
-    </section>
-  </main>
+    <output aria-label="Order state">{props.orderState}</output>
+  </div>
 ))

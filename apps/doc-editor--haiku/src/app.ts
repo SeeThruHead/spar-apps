@@ -1,6 +1,13 @@
 import "./styles.css"
-import { DocumentPage } from "./DocumentPage.tsx"
-import { documentLayer } from "./DocumentStore.ts"
+import { Layer } from "effect"
+import { SecureRandom } from "effect/crypto"
+import { KeyValueStore } from "effect/persistence"
+import { DocStore, HistoryStore } from "./Document.ts"
+import { Editor } from "./Editor.tsx"
 
-export const Root = DocumentPage
-export const layer = documentLayer
+export const Root = Editor
+
+export const layer = Layer.mergeAll(DocStore.layerSaved, HistoryStore.layer).pipe(
+  Layer.provide(KeyValueStore.layerStorage(() => localStorage)),
+  Layer.provide(SecureRandom.layerWebCrypto),
+)

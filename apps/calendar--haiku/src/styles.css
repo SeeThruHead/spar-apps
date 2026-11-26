@@ -1,49 +1,31 @@
 body {
   font-family: system-ui, sans-serif;
-  margin: 1.5rem;
+  margin: 1rem;
 }
 
-.month-nav {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
+nav a + a {
+  margin-left: 0.5rem;
 }
 
-[role="grid"] {
-  display: grid;
-  gap: 0.25rem;
-  max-width: 42rem;
+table[role="grid"] {
+  border-collapse: collapse;
+  margin: 1rem 0;
 }
 
-[role="row"] {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.25rem;
-}
-
-[role="gridcell"] {
-  min-height: 3.5rem;
+table[role="grid"] th,
+table[role="grid"] td {
   border: 1px solid #ccc;
-  padding: 0.25rem;
-  font-size: 0.9rem;
+  padding: 0.4rem;
+  width: 5.5rem;
+  height: 3rem;
+  vertical-align: top;
+  text-align: left;
 }
 
-[role="gridcell"][aria-selected="true"] {
-  outline: 2px solid #245;
+table[role="grid"] td[aria-selected="true"] {
+  outline: 2px solid #246;
 }
 
-[role="gridcell"][aria-current="date"] {
+table[role="grid"] td[aria-current="date"] {
   font-weight: bold;
-}
-
-[role="dialog"] {
-  border: 1px solid #888;
-  padding: 1rem;
-  max-width: 24rem;
-  margin-top: 1rem;
-}
-
-[role="dialog"] form {
-  display: grid;
-  gap: 0.5rem;
 }

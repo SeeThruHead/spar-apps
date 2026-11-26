@@ -1,9 +1,15 @@
 import { Schema } from "effect"
 import { Store } from "spar"
 
-export const Role = Schema.Literals(["Engineer", "Manager", "Designer"])
+export const Role = Schema.Union([
+  Schema.Literal("Engineer"),
+  Schema.Literal("Manager"),
+  Schema.Literal("Designer"),
+])
 
 export type Role = typeof Role.Type
+
+export const roles: ReadonlyArray<Role> = ["Engineer", "Manager", "Designer"]
 
 export const Person = Schema.Struct({
   id: Schema.Int,
@@ -14,13 +20,38 @@ export const Person = Schema.Struct({
 
 export type Person = typeof Person.Type
 
-export const Draft = Schema.Struct({
+export const NewPerson = Schema.Struct({
   name: Schema.String,
   email: Schema.String,
   role: Role,
 })
 
+export type NewPerson = typeof NewPerson.Type
+
+export const NAME_REQUIRED = "Name is required"
+export const EMAIL_NEEDS_AT = "Email must contain @"
+export const DUPLICATE = "That email is already on the list"
+
+export const Draft = Schema.Struct({
+  name: Schema.String.check(Schema.makeFilter((text) => text.trim().length > 0 || NAME_REQUIRED)),
+  email: Schema.String.check(Schema.makeFilter((text) => text.includes("@") || EMAIL_NEEDS_AT)),
+  role: Schema.String,
+})
+
 export type Draft = typeof Draft.Type
+
+// The form keeps the role as the text the select shows; this turns it back into a Role.
+export const asRole = (text: string): Role => roles.find((role) => role === text) ?? "Engineer"
+
+export const takenBy = (
+  people: ReadonlyArray<Person>,
+  email: string,
+  exceptId: number,
+): boolean =>
+  people.some(
+    (person) =>
+      person.id !== exceptId && person.email.trim().toLowerCase() === email.trim().toLowerCase(),
+  )
 
 const State = Schema.Struct({
   people: Schema.Array(Person),
@@ -38,50 +69,19 @@ const initialState: State = {
   nextId: 4,
 }
 
-const roles: ReadonlyArray<Role> = ["Engineer", "Manager", "Designer"]
-
-export const roleOf = (text: string): Role => roles.find((role) => role === text) ?? "Engineer"
-
-export const noPerson = 0
-
-export const draftOf = (typed: {
-  readonly name: string
-  readonly email: string
-  readonly role: string
-}): Draft => ({
-  name: typed.name.trim(),
-  email: typed.email.trim(),
-  role: roleOf(typed.role),
-})
-
-const sameEmail = (left: string, right: string): boolean =>
-  left.toLowerCase() === right.toLowerCase()
-
-export const problemsOf = (
-  people: ReadonlyArray<Person>,
-  draft: Draft,
-  ownId: number,
-): Array<string> => [
-  ...(draft.name === "" ? ["Name is required"] : []),
-  ...(draft.email.includes("@") ? [] : ["Email must contain @"]),
-  ...(people.some((person) => person.id !== ownId && sameEmail(person.email, draft.email))
-    ? ["That email is already on the list"]
-    : []),
-]
-
-export class StaffStore extends Store.Tag<StaffStore>()("staff/Staff", {
+export class StaffStore extends Store.Tag<StaffStore>()("staff/People", {
   state: State,
   initialState,
   actions: {
-    added: Store.action(Draft, (state: State, draft): State => ({
-      people: [...state.people, { id: state.nextId, ...draft }],
+    added: Store.action(NewPerson, (state: State, payload: NewPerson): State => ({
+      people: [...state.people, { id: state.nextId, ...payload }],
       nextId: state.nextId + 1,
     })),
-    updated: Store.action(Person, (state: State, person): State => ({
+    edited: Store.action(Person, (state: State, edited: Person): State => ({
       ...state,
-      people: state.people.map((existing) => (existing.id === person.id ? person : existing)),
+      people: state.people.map((person) => (person.id === edited.id ? edited : person)),
     })),
-    removed: Store.action(Schema.Int, (state: State, id): State => ({
+    removed: Store.action(Schema.Int, (state: State, id: number): State => ({
       ...state,
       people: state.people.filter((person) => person.id !== id),
     })),

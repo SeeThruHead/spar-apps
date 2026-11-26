@@ -1,12 +1,12 @@
 import { Layer } from "effect"
+import { SecureRandom } from "effect/crypto"
 import "./styles.css"
-import { ListingQuery } from "./ListingQuery.ts"
-import { Server } from "./server/Server.ts"
+import { StocksQuery } from "./StocksQuery.ts"
 import { TickerStore } from "./TickerStore.ts"
-import { TickerPage } from "./Ticker.tsx"
+import { Ticker } from "./Ticker.tsx"
 
-export const Root = TickerPage
+export const Root = Ticker
 
-export const layer = Layer.mergeAll(TickerStore.layer(), ListingQuery.live).pipe(
-  Layer.provideMerge(Server.layer),
+export const layer = Layer.merge(TickerStore.layer, StocksQuery.live).pipe(
+  Layer.provide(SecureRandom.layerWebCrypto),
 )
