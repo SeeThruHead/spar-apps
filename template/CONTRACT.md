@@ -33,6 +33,9 @@ export const layer = ...  // a Layer that provides everything Root needs and nee
 `src/entry/main.ts` does `App.mount(Root, { target, layer })`. Do not call `App.mount` yourself and
 do not write a `main.ts`.
 
+`src/app.ts` is a `.ts` file, so it cannot hold JSX. Write components in `.tsx` files and import
+them into `src/app.ts`.
+
 ## Rules
 
 - The app is served from `/`. Any path that is not a file is answered with the page, so routes work
