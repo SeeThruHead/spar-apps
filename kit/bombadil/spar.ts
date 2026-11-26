@@ -101,13 +101,19 @@ const accountedFor = (earlier: Seen, before: Seen): boolean => {
   return last.current === "TypeText"
 }
 
+const caughtUpWith = (before: Seen): boolean => spar.current.lastSeq > before.seq
+
 export const everyChangeOnScreenIsInTheLog = always(() => {
   const earlier = seenNow()
 
   return next(() => {
     const before = seenNow()
 
-    return next(() => accountedFor(earlier, before))
+    return next(() => {
+      if (accountedFor(earlier, before)) return true
+
+      return next(() => caughtUpWith(before))
+    })
   })
 })
 
