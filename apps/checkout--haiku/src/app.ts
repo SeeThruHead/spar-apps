@@ -1,12 +1,14 @@
-import { Layer } from "effect"
+import "@spar/ui/styles.css"
 import "./styles.css"
+import { Layer } from "effect"
 import { CartStore } from "./CartStore.ts"
-import { OrdersQuery } from "./Orders.ts"
-import { Page } from "./Page.tsx"
-import { Server } from "./server/Server.ts"
+import { Checkout } from "./Checkout.tsx"
+import { OrderServer } from "./server/OrderServer.ts"
+import { ServerOrdersQuery } from "./ServerOrders.ts"
 
-export const Root = Page
+export const Root = Checkout
 
-export const layer = Layer.mergeAll(CartStore.layer, OrdersQuery.live).pipe(
-  Layer.provideMerge(Server.layer),
+export const layer = CartStore.layer.pipe(
+  Layer.provideMerge(ServerOrdersQuery.live),
+  Layer.provideMerge(OrderServer.layer),
 )

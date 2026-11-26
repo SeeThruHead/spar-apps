@@ -1,0 +1,15 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+section[role="group"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+section[role="group"] p {
+  margin: 0.25rem 0;
+  min-width: 4rem;
+}

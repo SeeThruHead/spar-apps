@@ -1,5 +1,16 @@
-import { Context, Effect, Layer, SubscriptionRef } from "effect"
-import type { Article, Author } from "../model.ts"
+import { Context, Effect, Layer, Schema } from "effect"
+
+export const Article = Schema.Struct({
+  id: Schema.Int,
+  title: Schema.String,
+  authorId: Schema.String,
+})
+
+export type Article = typeof Article.Type
+
+export const Author = Schema.Struct({ name: Schema.String })
+
+export type Author = typeof Author.Type
 
 const feed: ReadonlyArray<Article> = [
   { id: 1, title: "Typed routes", authorId: "ada" },
@@ -12,39 +23,25 @@ const feed: ReadonlyArray<Article> = [
   { id: 8, title: "Keyed lists", authorId: "grace" },
 ]
 
-const names: Record<string, string | undefined> = {
-  ada: "Ada Lovelace",
-  grace: "Grace Hopper",
-  alan: "Alan Turing",
-}
+const names: ReadonlyMap<string, string> = new Map([
+  ["ada", "Ada Lovelace"],
+  ["grace", "Grace Hopper"],
+  ["alan", "Alan Turing"],
+])
 
 export class ArticleServer extends Context.Service<
   ArticleServer,
   {
-    readonly answered: SubscriptionRef.SubscriptionRef<number>
-    readonly articles: Effect.Effect<ReadonlyArray<Article>>
+    readonly articles: () => Effect.Effect<ReadonlyArray<Article>>
     readonly author: (authorId: string) => Effect.Effect<Author>
   }
 >()("article-feed/ArticleServer") {
-  static readonly layer = Layer.effect(
+  static readonly layer = Layer.succeed(
     ArticleServer,
-    Effect.gen(function* () {
-      const answered = yield* SubscriptionRef.make(0)
-
-      const answering = <A>(value: A): Effect.Effect<A> =>
-        Effect.as(
-          SubscriptionRef.update(answered, (count) => count + 1),
-          value,
-        )
-
-      return ArticleServer.of({
-        answered,
-        articles: Effect.flatMap(Effect.sleep("200 millis"), () => answering(feed)),
-        author: (authorId) =>
-          Effect.flatMap(Effect.sleep("200 millis"), () =>
-            answering({ name: names[authorId] ?? "Unknown author" }),
-          ),
-      })
+    ArticleServer.of({
+      articles: () => Effect.as(Effect.sleep("200 millis"), feed),
+      author: (authorId) =>
+        Effect.as(Effect.sleep("200 millis"), { name: names.get(authorId) ?? "" }),
     }),
   )
 }

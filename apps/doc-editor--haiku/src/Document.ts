@@ -2,159 +2,147 @@ import { Schema } from "effect"
 import { Store } from "spar"
 
 export const Section = Schema.Struct({
-  id: Schema.String,
+  id: Schema.Int,
   heading: Schema.String,
   body: Schema.String,
 })
 
 export type Section = typeof Section.Type
 
-export const Row = Schema.Struct({
-  id: Schema.String,
+export const Listed = Schema.Struct({
+  id: Schema.Int,
   heading: Schema.String,
   body: Schema.String,
   first: Schema.Boolean,
   last: Schema.Boolean,
 })
 
-export type Row = typeof Row.Type
+export type Listed = typeof Listed.Type
 
-const Doc = Schema.Struct({
+const DocState = Schema.Struct({
   sections: Schema.Array(Section),
-  nextNumber: Schema.Int,
-  past: Schema.Array(Schema.Array(Section)),
-  future: Schema.Array(Schema.Array(Section)),
+  nextId: Schema.Int,
 })
 
-type Doc = typeof Doc.Type
+type DocState = typeof DocState.Type
 
-const initialState: Doc = {
+const starting: DocState = {
   sections: [
-    { id: "section-1", heading: "Introduction", body: "This document describes the garden project." },
-    { id: "section-2", heading: "Planting", body: "Tomatoes go in the south bed in May." },
-    { id: "section-3", heading: "Watering", body: "Water the beds every second morning." },
+    { id: 1, heading: "Introduction", body: "This document describes the garden project." },
+    { id: 2, heading: "Planting", body: "Tomatoes go in the south bed in May." },
+    { id: 3, heading: "Watering", body: "Water the beds every second morning." },
   ],
-  nextNumber: 4,
-  past: [],
-  future: [],
+  nextId: 4,
 }
 
-const same = (left: ReadonlyArray<Section>, right: ReadonlyArray<Section>): boolean =>
-  left.length === right.length &&
-  left.every((section, index) => {
-    const other = right[index]
-    return (
-      other !== undefined &&
-      other.id === section.id &&
-      other.heading === section.heading &&
-      other.body === section.body
-    )
-  })
-
-const recorded = (state: Doc, sections: ReadonlyArray<Section>): Doc =>
-  same(state.sections, sections)
-    ? state
-    : { ...state, sections, past: [...state.past, state.sections], future: [] }
-
-const movedBy = (list: ReadonlyArray<Section>, id: string, by: number): ReadonlyArray<Section> => {
-  const index = list.findIndex((section) => section.id === id)
-  const target = index + by
-  return index < 0 || target < 0 || target >= list.length
-    ? list
-    : list.map((section, at) => list.at(at === index ? target : at === target ? index : at) ?? section)
-}
-
-const undone = (state: Doc): Doc => {
-  const last = state.past.at(-1)
-  return last === undefined
-    ? state
-    : {
-        ...state,
-        sections: last,
-        past: state.past.slice(0, -1),
-        future: [state.sections, ...state.future],
-      }
-}
-
-const redone = (state: Doc): Doc => {
-  const next = state.future.at(0)
-  return next === undefined
-    ? state
-    : {
-        ...state,
-        sections: next,
-        past: [...state.past, state.sections],
-        future: state.future.slice(1),
-      }
-}
-
-export const problemOf = (
+const swapped = (
   sections: ReadonlyArray<Section>,
-  heading: string,
-  ownId: string,
-): string => {
-  const trimmed = heading.trim().toLowerCase()
-  return trimmed === ""
-    ? "Heading is required"
-    : sections.some((section) => section.id !== ownId && section.heading.toLowerCase() === trimmed)
-      ? "Another section already has that heading"
-      : ""
+  id: number,
+  delta: number,
+): ReadonlyArray<Section> => {
+  const index = sections.findIndex((section) => section.id === id)
+  const target = index + delta
+  if (index < 0 || target < 0 || target >= sections.length) return sections
+  const low = Math.min(index, target)
+  const high = Math.max(index, target)
+  return [
+    ...sections.slice(0, low),
+    ...[...sections.slice(low, high + 1)].reverse(),
+    ...sections.slice(high + 1),
+  ]
 }
-
-export const rowsOf = (sections: ReadonlyArray<Section>): ReadonlyArray<Row> =>
-  sections.map((section, index) => ({
-    id: section.id,
-    heading: section.heading,
-    body: section.body,
-    first: index === 0,
-    last: index === sections.length - 1,
-  }))
 
 export class DocStore extends Store.Tag<DocStore>()("doc-editor/Document", {
-  state: Doc,
-  initialState,
+  state: DocState,
+  initialState: starting,
+  savedAs: "doc-editor.v1",
   actions: {
     added: Store.action(
       Schema.Struct({ heading: Schema.String, body: Schema.String }),
-      (state: Doc, { heading, body }): Doc =>
-        recorded({ ...state, nextNumber: state.nextNumber + 1 }, [
-          ...state.sections,
-          { id: `section-${state.nextNumber}`, heading, body },
-        ]),
+      (state: DocState, input): DocState => ({
+        sections: [...state.sections, { id: state.nextId, heading: input.heading, body: input.body }],
+        nextId: state.nextId + 1,
+      }),
     ),
-    saved: Store.action(
-      Schema.Struct({ id: Schema.String, heading: Schema.String, body: Schema.String }),
-      (state: Doc, { id, heading, body }): Doc =>
-        recorded(
-          state,
-          state.sections.map((section) =>
-            section.id === id ? { id, heading, body } : section,
-          ),
+    edited: Store.action(
+      Schema.Struct({ id: Schema.Int, heading: Schema.String, body: Schema.String }),
+      (state: DocState, input): DocState => ({
+        ...state,
+        sections: state.sections.map((section) =>
+          section.id === input.id
+            ? { ...section, heading: input.heading, body: input.body }
+            : section,
         ),
+      }),
     ),
     moved: Store.action(
-      Schema.Struct({ id: Schema.String, by: Schema.Int }),
-      (state: Doc, { id, by }): Doc => recorded(state, movedBy(state.sections, id, by)),
+      Schema.Struct({ id: Schema.Int, delta: Schema.Int }),
+      (state: DocState, input): DocState => ({
+        ...state,
+        sections: swapped(state.sections, input.id, input.delta),
+      }),
     ),
-    deleted: Store.action(
-      Schema.Struct({ id: Schema.String }),
-      (state: Doc, { id }): Doc =>
-        recorded(
-          state,
-          state.sections.filter((section) => section.id !== id),
-        ),
-    ),
-    undone: Store.action(Schema.Void, (state: Doc): Doc => undone(state)),
-    redone: Store.action(Schema.Void, (state: Doc): Doc => redone(state)),
-    historyCleared: Store.action(
-      Schema.Void,
-      (state: Doc): Doc => ({ ...state, past: [], future: [] }),
+    deleted: Store.action(Schema.Int, (state: DocState, id: number): DocState => ({
+      ...state,
+      sections: state.sections.filter((section) => section.id !== id),
+    })),
+    restored: Store.action(
+      Schema.Array(Section),
+      (state: DocState, sections): DocState => ({ ...state, sections }),
     ),
   },
   selectors: {
-    sections: Store.selector(Schema.Array(Section), (state: Doc) => state.sections),
-    count: Store.selector(Schema.Int, (state: Doc) => state.sections.length),
-    canUndo: Store.selector(Schema.Boolean, (state: Doc) => state.past.length > 0),
-    canRedo: Store.selector(Schema.Boolean, (state: Doc) => state.future.length > 0),
+    sections: Store.selector(Schema.Array(Section), (state: DocState) => state.sections),
+    count: Store.selector(Schema.Int, (state: DocState) => state.sections.length),
+    rows: Store.selector(Schema.Array(Listed), (state: DocState) =>
+      state.sections.map((section, index) => ({
+        ...section,
+        first: index === 0,
+        last: index === state.sections.length - 1,
+      })),
+    ),
+  },
+}) {}
+
+const Snapshots = Schema.Array(Schema.Array(Section))
+
+const HistoryState = Schema.Struct({
+  past: Snapshots,
+  future: Snapshots,
+})
+
+type HistoryState = typeof HistoryState.Type
+
+const noHistory: HistoryState = { past: [], future: [] }
+
+export class HistoryStore extends Store.Tag<HistoryStore>()("doc-editor/History", {
+  state: HistoryState,
+  initialState: noHistory,
+  actions: {
+    recorded: Store.action(
+      Schema.Array(Section),
+      (state: HistoryState, before): HistoryState => ({
+        past: [...state.past, before],
+        future: [],
+      }),
+    ),
+    undone: Store.action(
+      Schema.Array(Section),
+      (state: HistoryState, current): HistoryState => ({
+        past: state.past.slice(0, -1),
+        future: [current, ...state.future],
+      }),
+    ),
+    redone: Store.action(
+      Schema.Array(Section),
+      (state: HistoryState, current): HistoryState => ({
+        past: [...state.past, current],
+        future: state.future.slice(1),
+      }),
+    ),
+  },
+  selectors: {
+    canUndo: Store.selector(Schema.Boolean, (state: HistoryState) => state.past.length > 0),
+    canRedo: Store.selector(Schema.Boolean, (state: HistoryState) => state.future.length > 0),
   },
 }) {}

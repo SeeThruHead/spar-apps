@@ -1,8 +1,8 @@
 import { Layer } from "effect"
-import { ProfilePage } from "./Profile.tsx"
+import "./styles.css"
+import { ProfilePage } from "./ProfilePage.tsx"
 import { ProfileStore } from "./ProfileStore.ts"
 import { ProfileServer } from "./server/ProfileServer.ts"
-import "./styles.css"
 
 export const Root = ProfilePage
 

@@ -10,14 +10,17 @@ export const Person = Schema.Struct({
 
 export type Person = typeof Person.Type
 
-const Details = Schema.Struct({
+export const Details = Schema.Struct({
   name: Schema.String,
   email: Schema.String,
   role: Schema.String,
 })
 
+export type Details = typeof Details.Type
+
 const State = Schema.Struct({
   people: Schema.Array(Person),
+  nextId: Schema.Int,
 })
 
 type State = typeof State.Type
@@ -28,39 +31,40 @@ const initialState: State = {
     { id: 2, name: "Grace Hopper", email: "grace@example.test", role: "Manager" },
     { id: 3, name: "Alan Turing", email: "alan@example.test", role: "Engineer" },
   ],
+  nextId: 4,
 }
 
-const nextId = (people: ReadonlyArray<Person>): number =>
-  people.reduce((top, person) => Math.max(top, person.id), 0) + 1
+export const problemOf = (details: Details, others: ReadonlyArray<Person>): string => {
+  const name = details.name.trim()
+  const email = details.email.trim()
+  const taken =
+    email.includes("@") &&
+    others.some((person) => person.email.trim().toLowerCase() === email.toLowerCase())
 
-export type Draft = { readonly name: string; readonly email: string }
-
-export type Problems = { readonly name: string; readonly email: string }
-
-const emailProblem = (email: string, others: ReadonlyArray<Person>): string => {
-  const trimmed = email.trim()
-  if (!trimmed.includes("@")) return "Email must contain @"
-  if (others.some((person) => person.email === trimmed)) return "That email is already on the list"
-  return ""
+  return [
+    name === "" ? "Name is required" : "",
+    email.includes("@") ? "" : "Email must contain @",
+    taken ? "That email is already on the list" : "",
+  ]
+    .filter((message) => message !== "")
+    .join(". ")
 }
 
-export const problemsOf = (draft: Draft, others: ReadonlyArray<Person>): Problems => ({
-  name: draft.name.trim() === "" ? "Name is required" : "",
-  email: emailProblem(draft.email, others),
-})
-
-export class StaffStore extends Store.Tag<StaffStore>()("staff/Staff", {
+export class StaffStore extends Store.Tag<StaffStore>()("staff/StaffStore", {
   state: State,
   initialState,
   actions: {
-    added: Store.action(Details, (state: State, details): State => ({
-      people: [...state.people, { id: nextId(state.people), ...details }],
+    added: Store.action(Details, (state: State, details: Details): State => ({
+      people: [...state.people, { id: state.nextId, ...details }],
+      nextId: state.nextId + 1,
     })),
-    edited: Store.action(Person, (state: State, person): State => ({
+    edited: Store.action(Person, (state: State, person: Person): State => ({
       people: state.people.map((existing) => (existing.id === person.id ? person : existing)),
+      nextId: state.nextId,
     })),
-    removed: Store.action(Schema.Int, (state: State, id): State => ({
+    removed: Store.action(Schema.Int, (state: State, id: number): State => ({
       people: state.people.filter((person) => person.id !== id),
+      nextId: state.nextId,
     })),
   },
   selectors: {

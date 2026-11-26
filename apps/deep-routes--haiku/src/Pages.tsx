@@ -1,208 +1,265 @@
-import { Effect, Option, Schema } from "effect"
-import { AsyncResult } from "effect/reactivity"
+import { Effect, Schema } from "effect"
+import { Router, compose, withEffectProps, withProps } from "spar"
 import {
-  Reactive,
-  Router,
-  Show,
-  View,
-  compose,
-  withEffectProps,
-  withHandlers,
-  withProps,
-  withQuery,
-  withStore,
-} from "spar"
-import type { Query } from "spar"
-import type { Doc, Named } from "./model.ts"
+  CompanyLevel,
+  DepartmentLevel,
+  DocumentLevel,
+  MemberLevel,
+  TeamLevel,
+} from "./Levels.tsx"
 import {
-  AuthorQuery,
-  CompanyQuery,
-  DepartmentQuery,
-  DocumentQuery,
-  MemberQuery,
-  TeamQuery,
-} from "./queries.ts"
-import {
-  companyLayout,
   companyRoute,
-  departmentLayout,
   departmentRoute,
-  documentRoute,
-  homeRoute,
-  memberLayout,
+  docRoute,
   memberRoute,
-  teamLayout,
   teamRoute,
 } from "./routes.ts"
 
-type Answer<A> = AsyncResult.AsyncResult<A, never>
+const withHomeLink = () =>
+  Effect.map(Effect.service(Router.Router), (router) => ({
+    acme: router.link(companyRoute, { company: "acme" }),
+  }))
 
-type CompanyPath = { readonly company: string }
-type DepartmentPath = CompanyPath & { readonly department: string }
-type TeamPath = DepartmentPath & { readonly team: string }
-type MemberPath = TeamPath & { readonly member: string }
-type DocumentPath = MemberPath & { readonly doc: string }
+export const HomePage = compose(withHomeLink)((props) => (
+  <div>
+    <h1>Handbook</h1>
+    <p>
+      <a href={props.acme.href} onClick={props.acme.onClick}>
+        Acme
+      </a>
+    </p>
+  </div>
+))
 
-function valueOf<A>(result: Answer<A>): A | null {
-  return Option.getOrNull(AsyncResult.value(result))
-}
+const withCompanyCrumbs = (props: { readonly company: string }) =>
+  Effect.map(Effect.service(Router.Router), (router) => ({
+    crumbCompany: router.link(companyRoute, { company: props.company }),
+  }))
 
-function readyOf<A>(result: Answer<A>): boolean {
-  return AsyncResult.isSuccess(result)
-}
+export const CompanyPage = compose(
+  withProps({ company: Schema.String }),
+  withEffectProps(withCompanyCrumbs),
+)((props) => (
+  <div>
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <li>
+          <a href={props.crumbCompany.href} onClick={props.crumbCompany.onClick}>
+            {props.company}
+          </a>
+        </li>
+      </ol>
+    </nav>
+    <section role="region" aria-label="Company">
+      <CompanyLevel company={props.company} />
+    </section>
+  </div>
+))
 
-function pendingOf<A>(result: Answer<A>): boolean {
-  return !AsyncResult.isSuccess(result)
-}
-
-function nameOf(result: Answer<Named>): string {
-  return valueOf(result)?.name ?? ""
-}
-
-function titleOf(result: Answer<Doc>): string {
-  return valueOf(result)?.title ?? ""
-}
-
-function authorIdOf(result: Answer<Doc>): Option.Option<string> {
-  return Option.fromNullishOr(valueOf(result)?.authorId)
-}
-
-function withNamed(props: { readonly region: Query.Handle<Named, never> }) {
-  return {
-    name: Reactive.map(props.region.result, nameOf),
-    ready: Reactive.map(props.region.result, readyOf),
-    pending: Reactive.map(props.region.result, pendingOf),
-  }
-}
-
-function withDocument(props: {
-  readonly region: Query.Handle<Doc, never>
-  readonly author: Query.Handle<Named, never>
-}) {
-  return {
-    name: Reactive.map(props.region.result, titleOf),
-    ready: Reactive.map(props.region.result, readyOf),
-    pending: Reactive.map(props.region.result, pendingOf),
-    authorText: Reactive.map(props.author.result, (result) => `Written by ${nameOf(result)}`),
-    authorReady: Reactive.map(props.author.result, readyOf),
-    authorPending: Reactive.map(props.author.result, pendingOf),
-  }
-}
-
-const NotFound = View.make("NotFound", {}, () => <h1>Not found</h1>)
-
-const companyLinks = Effect.fnUntraced(function* (props: CompanyPath) {
-  const router = yield* Router.Router
-  return {
-    next: router.link(departmentRoute, { company: props.company, department: "eng" }),
-    companyCrumb: router.link(companyRoute, { company: props.company }),
-  }
-})
-
-const departmentLinks = Effect.fnUntraced(function* (props: DepartmentPath) {
-  const router = yield* Router.Router
-  return {
-    next: router.link(teamRoute, {
-      company: props.company,
-      department: props.department,
-      team: "core",
-    }),
-    companyCrumb: router.link(companyRoute, { company: props.company }),
-    departmentCrumb: router.link(departmentRoute, {
+const withDepartmentCrumbs = (props: { readonly company: string; readonly department: string }) =>
+  Effect.map(Effect.service(Router.Router), (router) => ({
+    crumbCompany: router.link(companyRoute, { company: props.company }),
+    crumbDepartment: router.link(departmentRoute, {
       company: props.company,
       department: props.department,
     }),
-  }
-})
+  }))
 
-const teamLinks = Effect.fnUntraced(function* (props: TeamPath) {
-  const router = yield* Router.Router
-  return {
-    next: router.link(memberRoute, {
+export const DepartmentPage = compose(
+  withProps({ company: Schema.String, department: Schema.String }),
+  withEffectProps(withDepartmentCrumbs),
+)((props) => (
+  <div>
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <li>
+          <a href={props.crumbCompany.href} onClick={props.crumbCompany.onClick}>
+            {props.company}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbDepartment.href} onClick={props.crumbDepartment.onClick}>
+            {props.department}
+          </a>
+        </li>
+      </ol>
+    </nav>
+    <section role="region" aria-label="Company">
+      <CompanyLevel company={props.company} />
+      <section role="region" aria-label="Department">
+        <DepartmentLevel company={props.company} department={props.department} />
+      </section>
+    </section>
+  </div>
+))
+
+const withTeamCrumbs = (props: {
+  readonly company: string
+  readonly department: string
+  readonly team: string
+}) =>
+  Effect.map(Effect.service(Router.Router), (router) => ({
+    crumbCompany: router.link(companyRoute, { company: props.company }),
+    crumbDepartment: router.link(departmentRoute, {
       company: props.company,
       department: props.department,
-      team: props.team,
-      member: "ada",
     }),
-    companyCrumb: router.link(companyRoute, { company: props.company }),
-    departmentCrumb: router.link(departmentRoute, {
-      company: props.company,
-      department: props.department,
-    }),
-    teamCrumb: router.link(teamRoute, {
+    crumbTeam: router.link(teamRoute, {
       company: props.company,
       department: props.department,
       team: props.team,
     }),
-  }
-})
+  }))
 
-const memberLinks = Effect.fnUntraced(function* (props: MemberPath) {
-  const router = yield* Router.Router
-  return {
-    onboarding: router.link(documentRoute, {
-      company: props.company,
-      department: props.department,
-      team: props.team,
-      member: props.member,
-      doc: "onboarding",
-    }),
-    travel: router.link(documentRoute, {
-      company: props.company,
-      department: props.department,
-      team: props.team,
-      member: props.member,
-      doc: "travel",
-    }),
-    companyCrumb: router.link(companyRoute, { company: props.company }),
-    departmentCrumb: router.link(departmentRoute, {
-      company: props.company,
-      department: props.department,
-    }),
-    teamCrumb: router.link(teamRoute, {
-      company: props.company,
-      department: props.department,
-      team: props.team,
-    }),
-    memberCrumb: router.link(memberRoute, {
-      company: props.company,
-      department: props.department,
-      team: props.team,
-      member: props.member,
-    }),
-  }
-})
+export const TeamPage = compose(
+  withProps({ company: Schema.String, department: Schema.String, team: Schema.String }),
+  withEffectProps(withTeamCrumbs),
+)((props) => (
+  <div>
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <li>
+          <a href={props.crumbCompany.href} onClick={props.crumbCompany.onClick}>
+            {props.company}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbDepartment.href} onClick={props.crumbDepartment.onClick}>
+            {props.department}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbTeam.href} onClick={props.crumbTeam.onClick}>
+            {props.team}
+          </a>
+        </li>
+      </ol>
+    </nav>
+    <section role="region" aria-label="Company">
+      <CompanyLevel company={props.company} />
+      <section role="region" aria-label="Department">
+        <DepartmentLevel company={props.company} department={props.department} />
+        <section role="region" aria-label="Team">
+          <TeamLevel company={props.company} department={props.department} team={props.team} />
+        </section>
+      </section>
+    </section>
+  </div>
+))
 
-const documentLinks = Effect.fnUntraced(function* (props: DocumentPath) {
-  const router = yield* Router.Router
-  return {
-    companyCrumb: router.link(companyRoute, { company: props.company }),
-    departmentCrumb: router.link(departmentRoute, {
+const withMemberCrumbs = (props: {
+  readonly company: string
+  readonly department: string
+  readonly team: string
+  readonly member: string
+}) =>
+  Effect.map(Effect.service(Router.Router), (router) => ({
+    crumbCompany: router.link(companyRoute, { company: props.company }),
+    crumbDepartment: router.link(departmentRoute, {
       company: props.company,
       department: props.department,
     }),
-    teamCrumb: router.link(teamRoute, {
+    crumbTeam: router.link(teamRoute, {
       company: props.company,
       department: props.department,
       team: props.team,
     }),
-    memberCrumb: router.link(memberRoute, {
+    crumbMember: router.link(memberRoute, {
       company: props.company,
       department: props.department,
       team: props.team,
       member: props.member,
     }),
-    docCrumb: router.link(documentRoute, {
+  }))
+
+export const MemberPage = compose(
+  withProps({
+    company: Schema.String,
+    department: Schema.String,
+    team: Schema.String,
+    member: Schema.String,
+  }),
+  withEffectProps(withMemberCrumbs),
+)((props) => (
+  <div>
+    <nav aria-label="Breadcrumbs">
+      <ol>
+        <li>
+          <a href={props.crumbCompany.href} onClick={props.crumbCompany.onClick}>
+            {props.company}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbDepartment.href} onClick={props.crumbDepartment.onClick}>
+            {props.department}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbTeam.href} onClick={props.crumbTeam.onClick}>
+            {props.team}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbMember.href} onClick={props.crumbMember.onClick}>
+            {props.member}
+          </a>
+        </li>
+      </ol>
+    </nav>
+    <section role="region" aria-label="Company">
+      <CompanyLevel company={props.company} />
+      <section role="region" aria-label="Department">
+        <DepartmentLevel company={props.company} department={props.department} />
+        <section role="region" aria-label="Team">
+          <TeamLevel company={props.company} department={props.department} team={props.team} />
+          <section role="region" aria-label="Member">
+            <MemberLevel
+              company={props.company}
+              department={props.department}
+              team={props.team}
+              member={props.member}
+            />
+          </section>
+        </section>
+      </section>
+    </section>
+  </div>
+))
+
+const withDocumentCrumbs = (props: {
+  readonly company: string
+  readonly department: string
+  readonly team: string
+  readonly member: string
+  readonly doc: string
+}) =>
+  Effect.map(Effect.service(Router.Router), (router) => ({
+    crumbCompany: router.link(companyRoute, { company: props.company }),
+    crumbDepartment: router.link(departmentRoute, {
+      company: props.company,
+      department: props.department,
+    }),
+    crumbTeam: router.link(teamRoute, {
+      company: props.company,
+      department: props.department,
+      team: props.team,
+    }),
+    crumbMember: router.link(memberRoute, {
+      company: props.company,
+      department: props.department,
+      team: props.team,
+      member: props.member,
+    }),
+    crumbDocument: router.link(docRoute, {
       company: props.company,
       department: props.department,
       team: props.team,
       member: props.member,
       doc: props.doc,
     }),
-  }
-})
+  }))
 
-const DocumentPage = compose(
+export const DocumentPage = compose(
   withProps({
     company: Schema.String,
     department: Schema.String,
@@ -210,339 +267,57 @@ const DocumentPage = compose(
     member: Schema.String,
     doc: Schema.String,
   }),
-  withQuery("region", DocumentQuery, (props) => props.doc),
-  withQuery("author", AuthorQuery, (props) => Reactive.map(props.region.result, authorIdOf)),
-  withHandlers(withDocument),
-  withEffectProps(documentLinks),
+  withEffectProps(withDocumentCrumbs),
 )((props) => (
-  <section role="region" aria-label="Document">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <Show when={props.authorReady}>
-      <p>{props.authorText}</p>
-    </Show>
-    <Show when={props.authorPending}>
-      <p role="status">Loading author</p>
-    </Show>
+  <div>
     <nav aria-label="Breadcrumbs">
-      <a href={props.companyCrumb.href} onClick={props.companyCrumb.onClick}>
-        {props.company}
-      </a>
-      <a href={props.departmentCrumb.href} onClick={props.departmentCrumb.onClick}>
-        {props.department}
-      </a>
-      <a href={props.teamCrumb.href} onClick={props.teamCrumb.onClick}>
-        {props.team}
-      </a>
-      <a href={props.memberCrumb.href} onClick={props.memberCrumb.onClick}>
-        {props.member}
-      </a>
-      <a href={props.docCrumb.href} onClick={props.docCrumb.onClick}>
-        {props.doc}
-      </a>
+      <ol>
+        <li>
+          <a href={props.crumbCompany.href} onClick={props.crumbCompany.onClick}>
+            {props.company}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbDepartment.href} onClick={props.crumbDepartment.onClick}>
+            {props.department}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbTeam.href} onClick={props.crumbTeam.onClick}>
+            {props.team}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbMember.href} onClick={props.crumbMember.onClick}>
+            {props.member}
+          </a>
+        </li>
+        <li>
+          <a href={props.crumbDocument.href} onClick={props.crumbDocument.onClick}>
+            {props.doc}
+          </a>
+        </li>
+      </ol>
     </nav>
-  </section>
+    <section role="region" aria-label="Company">
+      <CompanyLevel company={props.company} />
+      <section role="region" aria-label="Department">
+        <DepartmentLevel company={props.company} department={props.department} />
+        <section role="region" aria-label="Team">
+          <TeamLevel company={props.company} department={props.department} team={props.team} />
+          <section role="region" aria-label="Member">
+            <MemberLevel
+              company={props.company}
+              department={props.department}
+              team={props.team}
+              member={props.member}
+            />
+            <section role="region" aria-label="Document">
+              <DocumentLevel doc={props.doc} />
+            </section>
+          </section>
+        </section>
+      </section>
+    </section>
+  </div>
 ))
-
-const withDocumentRoutes = () =>
-  Effect.map(
-    Router.outlet({
-      routes: [Router.on(documentRoute, DocumentPage)],
-      otherwise: NotFound,
-    }),
-    (inner) => ({ inner }),
-  )
-
-const MemberExact = compose(
-  withProps({
-    company: Schema.String,
-    department: Schema.String,
-    team: Schema.String,
-    member: Schema.String,
-  }),
-  withQuery("region", MemberQuery, (props) => props.member),
-  withHandlers(withNamed),
-  withEffectProps(memberLinks),
-)((props) => (
-  <section role="region" aria-label="Member">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.onboarding.href} onClick={props.onboarding.onClick}>
-        Onboarding
-      </a>{" "}
-      <a href={props.travel.href} onClick={props.travel.onClick}>
-        Travel
-      </a>
-    </p>
-    <nav aria-label="Breadcrumbs">
-      <a href={props.companyCrumb.href} onClick={props.companyCrumb.onClick}>
-        {props.company}
-      </a>
-      <a href={props.departmentCrumb.href} onClick={props.departmentCrumb.onClick}>
-        {props.department}
-      </a>
-      <a href={props.teamCrumb.href} onClick={props.teamCrumb.onClick}>
-        {props.team}
-      </a>
-      <a href={props.memberCrumb.href} onClick={props.memberCrumb.onClick}>
-        {props.member}
-      </a>
-    </nav>
-  </section>
-))
-
-const MemberLayout = compose(
-  withProps({
-    company: Schema.String,
-    department: Schema.String,
-    team: Schema.String,
-    member: Schema.String,
-  }),
-  withQuery("region", MemberQuery, (props) => props.member),
-  withHandlers(withNamed),
-  withEffectProps(memberLinks),
-  withDocumentRoutes,
-)((props) => (
-  <section role="region" aria-label="Member">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.onboarding.href} onClick={props.onboarding.onClick}>
-        Onboarding
-      </a>{" "}
-      <a href={props.travel.href} onClick={props.travel.onClick}>
-        Travel
-      </a>
-    </p>
-    {props.inner}
-  </section>
-))
-
-const withMemberRoutes = () =>
-  Effect.map(
-    Router.outlet({
-      routes: [Router.on(memberRoute, MemberExact), Router.on(memberLayout, MemberLayout)],
-      otherwise: NotFound,
-    }),
-    (inner) => ({ inner }),
-  )
-
-const TeamExact = compose(
-  withProps({ company: Schema.String, department: Schema.String, team: Schema.String }),
-  withQuery("region", TeamQuery, (props) => props.team),
-  withHandlers(withNamed),
-  withEffectProps(teamLinks),
-)((props) => (
-  <section role="region" aria-label="Team">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.next.href} onClick={props.next.onClick}>
-        Ada
-      </a>
-    </p>
-    <nav aria-label="Breadcrumbs">
-      <a href={props.companyCrumb.href} onClick={props.companyCrumb.onClick}>
-        {props.company}
-      </a>
-      <a href={props.departmentCrumb.href} onClick={props.departmentCrumb.onClick}>
-        {props.department}
-      </a>
-      <a href={props.teamCrumb.href} onClick={props.teamCrumb.onClick}>
-        {props.team}
-      </a>
-    </nav>
-  </section>
-))
-
-const TeamLayout = compose(
-  withProps({ company: Schema.String, department: Schema.String, team: Schema.String }),
-  withQuery("region", TeamQuery, (props) => props.team),
-  withHandlers(withNamed),
-  withEffectProps(teamLinks),
-  withMemberRoutes,
-)((props) => (
-  <section role="region" aria-label="Team">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.next.href} onClick={props.next.onClick}>
-        Ada
-      </a>
-    </p>
-    {props.inner}
-  </section>
-))
-
-const withTeamRoutes = () =>
-  Effect.map(
-    Router.outlet({
-      routes: [Router.on(teamRoute, TeamExact), Router.on(teamLayout, TeamLayout)],
-      otherwise: NotFound,
-    }),
-    (inner) => ({ inner }),
-  )
-
-const DepartmentExact = compose(
-  withProps({ company: Schema.String, department: Schema.String }),
-  withQuery("region", DepartmentQuery, (props) => props.department),
-  withHandlers(withNamed),
-  withEffectProps(departmentLinks),
-)((props) => (
-  <section role="region" aria-label="Department">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.next.href} onClick={props.next.onClick}>
-        Core team
-      </a>
-    </p>
-    <nav aria-label="Breadcrumbs">
-      <a href={props.companyCrumb.href} onClick={props.companyCrumb.onClick}>
-        {props.company}
-      </a>
-      <a href={props.departmentCrumb.href} onClick={props.departmentCrumb.onClick}>
-        {props.department}
-      </a>
-    </nav>
-  </section>
-))
-
-const DepartmentLayout = compose(
-  withProps({ company: Schema.String, department: Schema.String }),
-  withQuery("region", DepartmentQuery, (props) => props.department),
-  withHandlers(withNamed),
-  withEffectProps(departmentLinks),
-  withTeamRoutes,
-)((props) => (
-  <section role="region" aria-label="Department">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.next.href} onClick={props.next.onClick}>
-        Core team
-      </a>
-    </p>
-    {props.inner}
-  </section>
-))
-
-const withDepartmentRoutes = () =>
-  Effect.map(
-    Router.outlet({
-      routes: [
-        Router.on(departmentRoute, DepartmentExact),
-        Router.on(departmentLayout, DepartmentLayout),
-      ],
-      otherwise: NotFound,
-    }),
-    (inner) => ({ inner }),
-  )
-
-const CompanyExact = compose(
-  withProps({ company: Schema.String }),
-  withQuery("region", CompanyQuery, (props) => props.company),
-  withHandlers(withNamed),
-  withEffectProps(companyLinks),
-)((props) => (
-  <section role="region" aria-label="Company">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.next.href} onClick={props.next.onClick}>
-        Engineering
-      </a>
-    </p>
-    <nav aria-label="Breadcrumbs">
-      <a href={props.companyCrumb.href} onClick={props.companyCrumb.onClick}>
-        {props.company}
-      </a>
-    </nav>
-  </section>
-))
-
-const CompanyLayout = compose(
-  withProps({ company: Schema.String }),
-  withQuery("region", CompanyQuery, (props) => props.company),
-  withHandlers(withNamed),
-  withEffectProps(companyLinks),
-  withDepartmentRoutes,
-)((props) => (
-  <section role="region" aria-label="Company">
-    <Show when={props.ready}>
-      <h2>{props.name}</h2>
-    </Show>
-    <Show when={props.pending}>
-      <p role="status">Loading</p>
-    </Show>
-    <p>
-      <a href={props.next.href} onClick={props.next.onClick}>
-        Engineering
-      </a>
-    </p>
-    {props.inner}
-  </section>
-))
-
-const Home = compose(
-  withStore(Router.Router, (router) => ({
-    acme: router.link(companyRoute, { company: "acme" }),
-  })),
-)((props) => (
-  <section>
-    <h1>Handbook</h1>
-    <p>
-      <a href={props.acme.href} onClick={props.acme.onClick}>
-        Acme
-      </a>
-    </p>
-  </section>
-))
-
-const withPage = () =>
-  Effect.map(
-    Router.outlet({
-      routes: [
-        Router.on(homeRoute, Home),
-        Router.on(companyRoute, CompanyExact),
-        Router.on(companyLayout, CompanyLayout),
-      ],
-      otherwise: NotFound,
-    }),
-    (page) => ({ page }),
-  )
-
-export const Root = compose(withPage)((props) => <main>{props.page}</main>)

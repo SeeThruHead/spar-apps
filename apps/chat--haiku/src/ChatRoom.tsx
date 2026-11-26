@@ -1,124 +1,119 @@
-import { Effect, Option, Schedule, Schema, Stream } from "effect"
-import { Events, For, Handle, Reactive, Show, UiState, compose, withEffectProps } from "spar"
+import { Effect, Option, Schema } from "effect"
+import {
+  Events,
+  For,
+  Form,
+  Handle,
+  Reactive,
+  Show,
+  compose,
+  withEffect,
+  withEffectProps,
+  withHandlers,
+  withStore,
+} from "spar"
 import { ChatStore } from "./ChatStore.ts"
 import { ChatServer } from "./server/ChatServer.ts"
 
-const scrollSoon = (end: Handle.Handle) =>
-  Effect.andThen(Effect.sleep("16 millis"), Handle.scrollIntoView(end))
+const Draft = Schema.Struct({
+  text: Schema.String.check(
+    Schema.makeFilter((text) => text.trim().length > 0 || "Write a message"),
+  ),
+})
 
-const scrollWhenShown = (end: Handle.Handle) =>
-  Effect.andThen(
-    Effect.repeat(Handle.measure(end), {
-      until: Option.isSome,
-      schedule: Schedule.spaced("5 millis"),
+const withRefs = () => Effect.all({ log: Handle.make, end: Handle.make, input: Handle.make })
+
+const atBottom = (log: Handle.Handle, end: Handle.Handle) =>
+  Effect.map(Effect.all([Handle.measure(log), Handle.measure(end)]), ([frame, tail]) =>
+    Option.match(frame, {
+      onNone: () => true,
+      onSome: (box) =>
+        Option.match(tail, {
+          onNone: () => true,
+          onSome: (marker) => marker.y + marker.height - box.y - box.height <= 40,
+        }),
     }),
-    Handle.scrollIntoView(end),
   )
 
-const withChat = withEffectProps(
-  Effect.fnUntraced(function* () {
-    const store = yield* ChatStore
-    const server = yield* ChatServer
-    const draft = yield* UiState.make("draft", Schema.String, "")
-    const pinned = yield* UiState.make("pinned", Schema.Boolean, true)
-    const field = yield* Handle.make
-    const log = yield* Handle.make
-    const end = yield* Handle.make
+const scrollToEnd = (end: Handle.Handle) =>
+  Effect.andThen(Effect.yieldNow, Handle.scrollIntoView(end))
 
-    yield* store.commands.recovered()
-
-    const deliver = (id: number, text: string) =>
-      Effect.flatMap(server.send(text), (ok) => store.commands.settled({ id, ok }))
-
-    const atBottom = Effect.gen(function* () {
-      const viewport = yield* Handle.measure(log)
-      const last = yield* Handle.measure(end)
-
-      return Option.match(viewport, {
-        onNone: () => false,
-        onSome: (box) =>
-          Option.match(last, {
-            onNone: () => false,
-            onSome: (at) => at.y - (box.y + box.height) <= 40,
-          }),
-      })
-    })
-
-    yield* Effect.forkDetach(scrollWhenShown(end))
-
-    yield* Effect.forkDetach(
-      Stream.runForEach(server.incoming, (incoming) =>
-        Effect.gen(function* () {
-          const wasAtBottom = yield* pinned.get
-          yield* store.commands.received(incoming)
-          if (wasAtBottom) {
-            yield* Effect.forkDetach(scrollSoon(end))
-          }
-        }),
-      ),
-    )
-
-    const send = Effect.gen(function* () {
-      const text = (yield* draft.get).trim()
-      if (text.length === 0) return
-
-      const id = yield* store.select.nextId.get
-      yield* store.commands.sent({ id, text })
-      yield* UiState.set(draft, "")
-      yield* Handle.focus(field)
-      yield* Effect.forkDetach(scrollSoon(end))
-      yield* Effect.forkDetach(deliver(id, text))
-    })
-
-    const retry = (key: string) =>
+export const ChatRoom = compose(
+  withStore(ChatStore, (store) => ({
+    messages: store.select.messages,
+    nextId: store.select.nextId,
+    added: store.commands.added,
+    received: store.commands.received,
+    restored: store.commands.restored(),
+    retried: store.commands.retried,
+    sent: store.tasks.sent,
+  })),
+  withRefs,
+  withHandlers((props) => ({
+    onAdd: (text: string) =>
       Effect.gen(function* () {
-        const id = Number(key)
-        const all = yield* store.select.messages.get
-        const message = all.find((item) => item.id === id)
-        if (message !== undefined) {
-          yield* store.commands.retried(id)
-          yield* Effect.forkDetach(deliver(id, message.text))
-        }
-      })
+        const id = yield* props.nextId.get
 
-    const onScroll = Effect.gen(function* () {
-      const nearEnd = yield* atBottom
-      yield* UiState.set(pinned, nearEnd)
-    })
+        yield* props.added({ id, text })
+        yield* props.sent({ id, text })
+        yield* Handle.focus(props.input)
+        yield* scrollToEnd(props.end)
+      }),
+    retry: (id: string) =>
+      Effect.gen(function* () {
+        const all = yield* props.messages.get
+        const found = all.find((message) => message.id === id)
 
-    return {
-      messages: store.select.messages,
-      draft,
-      field,
-      log,
-      end,
-      onDraft: (typed: string) => UiState.set(draft, typed),
-      onSend: send,
-      onRetry: retry,
-      onScroll,
-    }
-  }),
-)
+        if (found === undefined) return
 
-export const ChatRoom = compose(withChat)((props) => (
+        yield* props.retried(id)
+        yield* props.sent({ id, text: found.text })
+      }),
+  })),
+  withEffectProps(
+    Effect.fnUntraced(function* (props) {
+      const form = yield* Form.make(Draft, { text: "" })
+
+      return {
+        field: form.field("text"),
+        onSubmit: form.submitThen(({ text }) => props.onAdd(text.trim()), form.reset),
+      }
+    }),
+  ),
+  withEffect((props) =>
+    Effect.gen(function* () {
+      const server = yield* ChatServer
+
+      yield* props.restored
+      yield* scrollToEnd(props.end)
+
+      return yield* Effect.forever(
+        Effect.gen(function* () {
+          const message = yield* server.incoming
+          const bottom = yield* atBottom(props.log, props.end)
+
+          yield* props.received(message)
+
+          if (bottom) yield* scrollToEnd(props.end)
+        }),
+      )
+    }),
+  ),
+)((props) => (
   <main class="chat">
     <h1>Chat room</h1>
-    <div
-      role="log"
-      aria-label="Messages"
-      class="messages"
-      ref={props.log}
-      onScroll={props.onScroll}
-    >
+    <div class="log" role="log" aria-label="Messages" ref={props.log}>
       <ul>
-        <For each={props.messages} by={(message) => String(message.id)}>
+        <For each={props.messages} by={(message) => message.id}>
           {(item, key) => (
-            <li class="message">
-              <strong>{Reactive.map(item, (message) => message.author)}</strong>
-              <span>{Reactive.map(item, (message) => message.text)}</span>
-              <span class="status">{Reactive.map(item, (message) => message.status)}</span>
+            <li>
+              <span class="author">{Reactive.map(item, (message) => message.author)}</span>
+              <span class="text">{Reactive.map(item, (message) => message.text)}</span>
+              <Show when={Reactive.map(item, (message) => message.own)}>
+                <span class="status">{Reactive.map(item, (message) => message.status ?? "")}</span>
+              </Show>
               <Show when={Reactive.map(item, (message) => message.status === "Failed")}>
-                <button type="button" onClick={() => props.onRetry(key)}>
+                <button type="button" onClick={props.retry(key)}>
                   Retry
                 </button>
               </Show>
@@ -126,17 +121,12 @@ export const ChatRoom = compose(withChat)((props) => (
           )}
         </For>
       </ul>
-      <div ref={props.end} />
+      <div class="end" aria-hidden="true" ref={props.end} />
     </div>
-    <form aria-label="Send message" onSubmit={Events.prevent(props.onSend)}>
+    <form aria-label="Send message" onSubmit={Events.prevent(props.onSubmit)}>
       <label>
-        Message{" "}
-        <input
-          type="text"
-          ref={props.field}
-          value={props.draft}
-          onInput={(event) => props.onDraft(event.currentTarget.value)}
-        />
+        Message
+        <input type="text" autocomplete="off" {...Form.text(props.field)} ref={props.input} />
       </label>
       <button type="submit">Send</button>
     </form>

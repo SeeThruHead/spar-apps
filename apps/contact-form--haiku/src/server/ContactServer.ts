@@ -1,31 +1,24 @@
-import { Context, Effect, Layer, Schema } from "effect"
-import { Problem, type Draft, serverProblems } from "../contact.ts"
+import { Context, Effect, Layer } from "effect"
+import { type Entry, type Problems, checkServer, hasProblem } from "../rules.ts"
 
-export class SendRejected extends Schema.TaggedError<
-  SendRejected,
-  { readonly brand: unique symbol }
->()("SendRejected", { problems: Schema.Array(Problem) }) {}
+export type Reply =
+  | { readonly _tag: "Accepted" }
+  | { readonly _tag: "Rejected"; readonly problems: Problems }
 
-// Kept at module level so every provided copy of the server numbers on from the same count.
-let sent = 0
+const replyFor = (entry: Entry): Reply => {
+  const problems = checkServer(entry)
 
-const sendMessage = Effect.fn("ContactServer.sendMessage")(function* (draft: Draft) {
-  yield* Effect.sleep("400 millis")
-
-  const problems = serverProblems(draft)
-
-  if (problems.length > 0) return yield* new SendRejected({ problems })
-
-  sent += 1
-
-  return `REF-${1000 + sent}`
-})
+  return hasProblem(problems) ? { _tag: "Rejected", problems } : { _tag: "Accepted" }
+}
 
 export class ContactServer extends Context.Service<
   ContactServer,
-  {
-    readonly sendMessage: (draft: Draft) => Effect.Effect<string, SendRejected>
-  }
->()("contact/ContactServer") {
-  static readonly layer = Layer.succeed(ContactServer, ContactServer.of({ sendMessage }))
-}
+  { readonly sendMessage: (entry: Entry) => Effect.Effect<Reply> }
+>()("contact/ContactServer") {}
+
+export const ContactServerLive = Layer.succeed(
+  ContactServer,
+  ContactServer.of({
+    sendMessage: (entry: Entry) => Effect.sleep("400 millis").pipe(Effect.as(replyFor(entry))),
+  }),
+)

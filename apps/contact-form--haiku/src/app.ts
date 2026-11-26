@@ -1,7 +1,9 @@
+import { Layer } from "effect"
 import "./styles.css"
-import { Contact } from "./ContactPanel.tsx"
-import { ContactServer } from "./server/ContactServer.ts"
+import { ContactPage } from "./ContactPage.tsx"
+import { ContactStore } from "./ContactStore.ts"
+import { ContactServerLive } from "./server/ContactServer.ts"
 
-export const Root = Contact
+export const Root = ContactPage
 
-export const layer = ContactServer.layer
+export const layer = Layer.merge(ContactStore.layer, ContactServerLive)

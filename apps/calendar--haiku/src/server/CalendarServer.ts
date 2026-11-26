@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Ref } from "effect"
-import type { Entry } from "../calendar.ts"
+import type { CalendarEvent } from "../model.ts"
 
-const seed: ReadonlyArray<Entry> = [
+const starting: ReadonlyArray<CalendarEvent> = [
   { date: "2026-11-03", time: "09:00", title: "Dentist" },
   { date: "2026-11-19", time: "08:30", title: "Standup" },
   { date: "2026-11-19", time: "12:00", title: "Lunch with Sam" },
@@ -14,23 +14,24 @@ const seed: ReadonlyArray<Entry> = [
 export class CalendarServer extends Context.Service<
   CalendarServer,
   {
-    readonly listEvents: (year: number, month: number) => Effect.Effect<ReadonlyArray<Entry>>
-    readonly addEvent: (date: string, time: string, title: string) => Effect.Effect<Entry>
+    readonly listEvents: (year: number, month: number) => Effect.Effect<ReadonlyArray<CalendarEvent>>
+    readonly addEvent: (date: string, time: string, title: string) => Effect.Effect<CalendarEvent>
   }
->()("calendar/Server") {
+>()("calendar/CalendarServer") {
   static readonly layer = Layer.effect(
     CalendarServer,
     Effect.gen(function* () {
-      const stored = yield* Ref.make(seed)
+      const events = yield* Ref.make<ReadonlyArray<CalendarEvent>>(starting)
 
       const listEvents = Effect.fn("CalendarServer.listEvents")(function* (
         year: number,
         month: number,
       ) {
         yield* Effect.sleep("300 millis")
-        const prefix = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-`
-        const all = yield* Ref.get(stored)
-        return all.filter((entry) => entry.date.startsWith(prefix))
+        const prefix = `${year}-${String(month).padStart(2, "0")}-`
+        const all = yield* Ref.get(events)
+
+        return all.filter((event) => event.date.startsWith(prefix))
       })
 
       const addEvent = Effect.fn("CalendarServer.addEvent")(function* (
@@ -39,9 +40,10 @@ export class CalendarServer extends Context.Service<
         title: string,
       ) {
         yield* Effect.sleep("300 millis")
-        const entry: Entry = { date, time, title }
-        yield* Ref.update(stored, (all) => [...all, entry])
-        return entry
+        const event: CalendarEvent = { date, time, title }
+        yield* Ref.update(events, (all) => [...all, event])
+
+        return event
       })
 
       return CalendarServer.of({ listEvents, addEvent })

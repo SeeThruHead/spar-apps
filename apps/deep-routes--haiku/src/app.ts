@@ -1,27 +1,13 @@
 import { Layer } from "effect"
-import { SecureRandom } from "effect/crypto"
 import { Router } from "spar"
 import "./styles.css"
-import {
-  AuthorQuery,
-  CompanyQuery,
-  DepartmentQuery,
-  DocumentQuery,
-  MemberQuery,
-  TeamQuery,
-} from "./queries.ts"
-import { Handbook } from "./server/Handbook.ts"
+import { Root as HandbookRoot } from "./Root.tsx"
+import { queries } from "./queries.ts"
+import { Server } from "./server/Server.ts"
 
-export { Root } from "./Pages.tsx"
+export const Root = HandbookRoot
 
-export const layer = Layer.mergeAll(
-  CompanyQuery.live,
-  DepartmentQuery.live,
-  TeamQuery.live,
-  MemberQuery.live,
-  DocumentQuery.live,
-  AuthorQuery.live,
-).pipe(
-  Layer.provideMerge(Layer.mergeAll(Handbook.layer, Router.Router.layerBrowser)),
-  Layer.provide(SecureRandom.layerWebCrypto),
+export const layer = queries.pipe(
+  Layer.provide(Server.layer),
+  Layer.provideMerge(Router.Router.layerBrowser),
 )

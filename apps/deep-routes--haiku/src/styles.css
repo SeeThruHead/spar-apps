@@ -1,14 +1,24 @@
 body {
+  margin: 0;
   font-family: system-ui, sans-serif;
-  margin: 2rem;
+  line-height: 1.5;
+}
+
+.handbook {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+nav ol {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
 }
 
 section[role="region"] {
-  border-left: 2px solid #bbb;
-  margin: 0.75rem 0 0.75rem 1rem;
-  padding-left: 1rem;
-}
-
-nav[aria-label="Breadcrumbs"] a + a::before {
-  content: " / ";
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #cbd5e1;
 }

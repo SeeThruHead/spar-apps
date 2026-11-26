@@ -1,7 +1,6 @@
 import "./styles.css"
-import { Staff } from "./Staff.tsx"
 import { StaffStore } from "./StaffStore.ts"
 
-export const Root = Staff
+export { Root } from "./StaffPage.tsx"
 
 export const layer = StaffStore.layer

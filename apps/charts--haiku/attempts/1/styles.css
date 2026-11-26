@@ -1,0 +1,47 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+  color: #1a202c;
+}
+
+.filters select {
+  margin-right: 0.5rem;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+th,
+td {
+  border: 1px solid #cbd5e0;
+  padding: 0.3rem 0.6rem;
+  text-align: right;
+}
+
+th {
+  text-align: left;
+}
+
+.bars,
+.lines {
+  width: 360px;
+  height: 240px;
+  margin-right: 2rem;
+}
+
+.lines polyline {
+  stroke-width: 2;
+}
+
+.results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.results > p,
+.results > table {
+  width: 100%;
+}

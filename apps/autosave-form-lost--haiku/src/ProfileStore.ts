@@ -1,72 +1,63 @@
-import { Schema } from "effect"
+import { Effect, Schema } from "effect"
 import { Store } from "spar"
-
-export const Profile = Schema.Struct({
-  name: Schema.String,
-  email: Schema.String,
-  phone: Schema.String,
-  city: Schema.String,
-  bio: Schema.String,
-})
-
-export type Profile = typeof Profile.Type
-
-export const startingProfile: Profile = {
-  name: "Ada Lovelace",
-  email: "ada@example.test",
-  phone: "555-0100",
-  city: "London",
-  bio: "Writes about engines.",
-}
+import { Profile, startingProfile } from "./Profile.ts"
 
 const State = Schema.Struct({
   saved: Profile,
-  edits: Schema.Int,
-  due: Schema.Int,
-  sent: Schema.Int,
-  answered: Schema.Int,
+  saving: Schema.Boolean,
+  dirty: Schema.Boolean,
+  due: Schema.Finite,
 })
 
 type State = typeof State.Type
 
+const Row = Schema.Struct({ key: Schema.String, text: Schema.String })
+
+type Row = typeof Row.Type
+
+const initialState: State = { saved: startingProfile, saving: false, dirty: false, due: 0 }
+
+const rowsOf = (saved: Profile): ReadonlyArray<Row> => [
+  { key: "Name", text: `Name: ${saved.name}` },
+  { key: "Email", text: `Email: ${saved.email}` },
+  { key: "Phone", text: `Phone: ${saved.phone}` },
+  { key: "City", text: `City: ${saved.city}` },
+  { key: "Bio", text: `Bio: ${saved.bio}` },
+]
+
 const statusOf = (state: State): string => {
-  if (state.edits > state.sent) {
-    return "Unsaved changes"
-  }
-  if (state.sent > state.answered) {
-    return "Saving…"
-  }
+  if (state.dirty) return "Unsaved changes"
+  if (state.saving) return "Saving…"
   return "Saved"
 }
 
 export class ProfileStore extends Store.Tag<ProfileStore>()("profile/ProfileStore", {
   state: State,
-  initialState: { saved: startingProfile, edits: 0, due: 0, sent: 0, answered: 0 },
+  initialState,
   actions: {
-    edited: Store.action(Schema.Void, (state: State): State => ({
+    edited: Store.action(Schema.Void, (state: State): State => ({ ...state, dirty: true })),
+    saveStarted: Store.action(Schema.Void, (state: State): State => ({
       ...state,
-      edits: state.edits + 1,
+      saving: true,
+      dirty: false,
     })),
-    dueMarked: Store.action(Schema.Int, (state: State, edits: number): State => ({
-      ...state,
-      due: Math.max(state.due, edits),
-    })),
-    sendStarted: Store.action(Schema.Void, (state: State): State => ({
-      ...state,
-      sent: state.edits,
-    })),
-    answeredWith: Store.action(Profile, (state: State, saved: Profile): State => ({
+    saveAnswered: Store.action(Profile, (state: State, saved: Profile): State => ({
       ...state,
       saved,
-      answered: state.sent,
+      saving: false,
     })),
   },
   selectors: {
-    saved: Store.selector(Profile, (state: State) => state.saved),
+    rows: Store.selector(Schema.Array(Row), (state: State) => rowsOf(state.saved)),
     status: Store.selector(Schema.String, statusOf),
-    edits: Store.selector(Schema.Int, (state: State) => state.edits),
-    due: Store.selector(Schema.Int, (state: State) => state.due),
-    sent: Store.selector(Schema.Int, (state: State) => state.sent),
-    answered: Store.selector(Schema.Int, (state: State) => state.answered),
+    due: Store.selector(Schema.Finite, (state: State) => state.due),
+  },
+  tasks: {
+    quiet: Store.task(Schema.Void, {
+      result: Schema.Void,
+      run: (_: void) => Effect.sleep("500 millis"),
+      finish: (state: State): State => ({ ...state, due: state.due + 1 }),
+      mode: "switch",
+    }),
   },
 }) {}

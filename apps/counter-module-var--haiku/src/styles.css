@@ -3,18 +3,13 @@ body {
   margin: 2rem;
 }
 
-.counter {
-  align-items: center;
+section[role="group"] {
   display: flex;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.counter span {
-  min-width: 5rem;
-}
-
-.counter output {
-  min-width: 3rem;
-  text-align: right;
+section[role="group"] p {
+  margin: 0.25rem 0;
+  min-width: 4rem;
 }

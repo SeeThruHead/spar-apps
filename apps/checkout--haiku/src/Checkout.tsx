@@ -1,75 +1,131 @@
-import { Effect, Schema } from "effect"
-import { Events, Form, Reactive, Show, compose, withStore } from "spar"
+import { Effect, Option, Schema } from "effect"
+import { AsyncResult } from "effect/reactivity"
 import { TextField } from "@spar/ui"
+import { Events, For, Form, Reactive, Show, UiState, compose, withHandlers, withQuery, withStore } from "spar"
 import { CartStore } from "./CartStore.ts"
-import { OrdersQuery } from "./Orders.ts"
-import { Server } from "./server/Server.ts"
+import { type Order } from "./domain.ts"
+import { ServerOrdersQuery } from "./ServerOrders.ts"
 
-const EmailForm = Schema.Struct({
+const Contact = Schema.Struct({
   email: Schema.String.check(
     Schema.makeFilter((email) => email.includes("@") || "Email must contain @"),
   ),
 })
 
-const orderStateOf = ([running, placed]: readonly [boolean, number | null]): string => {
-  if (running) return "Placing order"
+const orderStateOf = (placing: boolean, placed: number | null): string => {
+  if (placing) return "Placing order"
   if (placed === null) return ""
   return `Order ${placed} placed`
 }
 
-const withOrder = Effect.fnUntraced(function* () {
+const withOrderForm = Effect.fnUntraced(function* () {
   const store = yield* CartStore
-  const server = yield* Server
-  const services = yield* Effect.context<OrdersQuery>()
-  const form = yield* Form.make(EmailForm, { email: "" })
-  const state = yield* Reactive.zip(store.select.placing, store.select.placed)
-
-  const placeWhatIsIn = Effect.gen(function* () {
-    const lines = yield* store.select.lines.get
-
-    if (lines.length === 0) return yield* store.commands.emptyCartTried()
-
-    const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
-
-    yield* store.commands.orderStarted()
-    const receipt = yield* server.placeOrder({ lines, total })
-    yield* Effect.provideContext(OrdersQuery.invalidate, services)
-    yield* store.commands.orderPlaced(receipt.number)
-  })
+  const form = yield* Form.make(Contact, { email: "" })
+  const notice = yield* UiState.make("notice", Schema.String, "")
 
   return {
-    field: form.field("email"),
-    placing: store.select.placing,
-    orderState: Reactive.map(state, orderStateOf),
-    onSubmit: form.submitThen(() => placeWhatIsIn, Effect.void),
+    email: form.field("email"),
+    notice,
+    onSubmit: form.submitThen(
+      () =>
+        Effect.gen(function* () {
+          const empty = yield* store.select.empty.get
+
+          if (empty) {
+            yield* UiState.set(notice, "Your cart is empty")
+            return
+          }
+
+          yield* UiState.set(notice, "")
+          yield* store.tasks.placeOrder()
+        }),
+      Effect.void,
+    ),
+  }
+})
+
+const withOrderState = Effect.fnUntraced(function* () {
+  const store = yield* CartStore
+  const both = yield* Reactive.zip(store.running.placeOrder, store.select.placed)
+
+  return {
+    orderState: Reactive.map(both, ([placing, placed]) => orderStateOf(placing, placed)),
   }
 })
 
 export const Checkout = compose(
   withStore(CartStore, (store) => ({
-    problem: store.select.problem,
-    hasProblem: store.select.hasProblem,
+    lines: store.select.lines,
+    total: Reactive.map(store.select.total, (sum) => `$${sum}`),
+    placing: store.running.placeOrder,
+    onAdd: (id: string) => store.commands.added(id),
+    onRemove: (id: string) => store.commands.removed(id),
   })),
-  withOrder,
+  withQuery("orders", ServerOrdersQuery, () => undefined),
+  withHandlers((props) => ({
+    serverOrders: Reactive.map(props.orders.result, (result) =>
+      Option.getOrElse(AsyncResult.value(result), (): ReadonlyArray<Order> => []),
+    ),
+  })),
+  withHandlers((props) => ({
+    received: Reactive.map(props.serverOrders, (all) => String(all.length)),
+  })),
+  withOrderForm,
+  withOrderState,
 )((props) => (
-  <form aria-label="Checkout" onSubmit={Events.prevent(props.onSubmit)}>
-    <TextField
-      id="checkout-email"
-      label="Email"
-      hint="Where the order is sent"
-      type="text"
-      field={props.field}
-    />
+  <main>
+    <h1>Your cart</h1>
+    <ul aria-label="Cart">
+      <For each={props.lines} by={(line) => line.id}>
+        {(line, id) => (
+          <li>
+            <span>{Reactive.map(line, (now) => now.name)}</span>{" "}
+            <output aria-label={Reactive.map(line, (now) => `${now.name} quantity`)}>
+              {Reactive.map(line, (now) => String(now.quantity))}
+            </output>{" "}
+            <button type="button" onClick={props.onAdd(id)}>
+              {Reactive.map(line, (now) => `Add one ${now.name}`)}
+            </button>{" "}
+            <button type="button" onClick={props.onRemove(id)}>
+              {Reactive.map(line, (now) => `Remove one ${now.name}`)}
+            </button>
+          </li>
+        )}
+      </For>
+    </ul>
     <p>
+      Total <output aria-label="Total">{props.total}</output>
+    </p>
+    <form aria-label="Checkout" onSubmit={Events.prevent(props.onSubmit)}>
+      <TextField
+        id="checkout-email"
+        label="Email"
+        hint="Where the receipt goes"
+        type="text"
+        field={props.email}
+      />
       <button type="submit" disabled={props.placing}>
         Place order
       </button>
-    </p>
+    </form>
+    <Show when={Reactive.map(props.notice, (text) => text !== "")}>
+      <p role="alert">{props.notice}</p>
+    </Show>
     <p>
       <output aria-label="Order state">{props.orderState}</output>
     </p>
-    <Show when={props.hasProblem}>
-      <p role="alert">{props.problem}</p>
-    </Show>
-  </form>
+    <section aria-label="Server orders">
+      <h2>Server orders</h2>
+      <p>
+        Orders received <output aria-label="Orders received">{props.received}</output>
+      </p>
+      <ul>
+        <For each={props.serverOrders} by={(order) => String(order.number)}>
+          {(order) => (
+            <li>{Reactive.map(order, (now) => `Order ${now.number}, $${now.total}`)}</li>
+          )}
+        </For>
+      </ul>
+    </section>
+  </main>
 ))

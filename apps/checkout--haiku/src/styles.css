@@ -1,17 +1,24 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 2rem;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 ul {
   padding-left: 1.25rem;
 }
 
-button {
-  cursor: pointer;
+form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin: 1rem 0;
 }
 
 [role="alert"] {
   color: #b00020;
+}
+
+section {
+  margin-top: 2rem;
 }

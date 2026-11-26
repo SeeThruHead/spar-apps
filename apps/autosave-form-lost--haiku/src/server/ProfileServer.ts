@@ -1,12 +1,14 @@
-import { Context, Effect, Layer } from "effect"
-import type { Profile } from "../ProfileStore.ts"
+import { Context, Effect, Layer, Ref } from "effect"
+import { Profile, startingProfile } from "../Profile.ts"
 
-const tidied = (profile: Profile): Profile => ({
-  name: profile.name.trim(),
-  email: profile.email.trim(),
-  phone: profile.phone.trim(),
-  city: profile.city.trim(),
-  bio: profile.bio.trim(),
+const trimmed = (text: string): string => text.replace(/^ +| +$/g, "")
+
+const stored = (profile: Profile): Profile => ({
+  name: trimmed(profile.name),
+  email: trimmed(profile.email),
+  phone: trimmed(profile.phone),
+  city: trimmed(profile.city),
+  bio: trimmed(profile.bio),
 })
 
 export class ProfileServer extends Context.Service<
@@ -16,10 +18,14 @@ export class ProfileServer extends Context.Service<
   static readonly layer = Layer.effect(
     ProfileServer,
     Effect.gen(function* () {
+      const held = yield* Ref.make(startingProfile)
+
       return ProfileServer.of({
-        saveProfile: Effect.fnUntraced(function* (profile: Profile) {
+        saveProfile: Effect.fn("ProfileServer.saveProfile")(function* (profile: Profile) {
           yield* Effect.sleep("600 millis")
-          return tidied(profile)
+          const answer = stored(profile)
+          yield* Ref.set(held, answer)
+          return answer
         }),
       })
     }),
